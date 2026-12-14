@@ -1,0 +1,2 @@
+from_name,to_name,mode,amount,fare_basis,time_band,traveled_at,vehicle_type,waited_min
+Sealdah Station,Example Toto Stand,toto,12,per_person,morning,2026-12-14T08:30:00+05:30,toto,5

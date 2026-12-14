@@ -1,0 +1,2 @@
+from_name,to_name,mode,operator,vehicle_type,fare_basis,fare_type,official_fare,seed_fare_low,seed_fare_high,typical_minutes,distance_km,reliability,directions_en,directions_bn,schedule_type,interval_min,first,last,reverse,notes,last_verified_at
+Sealdah Station,Example Toto Stand,toto,,toto,per_person,negotiated,,10,15,10,1.5,0.8,Exit by the main gate|Cross the road to the stand,প্রধান গেট দিয়ে বের হন|রাস্তা পার হয়ে স্ট্যান্ডে যান,fills_up,,05:30,22:00,true,,2026-12-14

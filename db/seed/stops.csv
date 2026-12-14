@@ -1,0 +1,3 @@
+name,name_bn,aliases,type,lat,lng,landmark_hint,landmark_hint_bn,photo_urls,parent_name,zone,region_code,last_verified_at
+Sealdah Station,শিয়ালদহ স্টেশন,Sealdah|Sealdaha,station,22.5697,88.3704,Main entrance faces the flyover,,,,kolkata,WB,2026-12-14
+Example Toto Stand,উদাহরণ টোটো স্ট্যান্ড,Example Stand,toto_stand,22.5715,88.3742,Opposite the main exit,,,,kolkata,WB,2026-12-14
