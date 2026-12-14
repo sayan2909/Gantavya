@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import Settings, get_settings
-from app.routers import internal, journeys, legs, places, stops
+from app.routers import admin, fares, internal, journeys, legs, places, reports, stops, trips
 
 _STATUS_CODES: dict[int, str] = {
     HTTPStatus.BAD_REQUEST: "bad_request",
@@ -82,6 +82,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(stops.router, prefix="/api/v1")
     application.include_router(legs.router, prefix="/api/v1")
     application.include_router(journeys.router, prefix="/api/v1")
+    application.include_router(fares.router, prefix="/api/v1")
+    application.include_router(trips.router, prefix="/api/v1")
+    application.include_router(reports.router, prefix="/api/v1")
+    application.include_router(admin.router, prefix="/api/v1")
     application.include_router(internal.router, prefix="/api/v1")
 
     return application
