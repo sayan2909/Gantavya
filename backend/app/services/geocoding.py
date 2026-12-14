@@ -88,6 +88,74 @@ def _parse_photon_features(features: list[dict[str, Any]]) -> list[PlaceAutocomp
     return items
 
 
+def _parse_nominatim_places(items_raw: list[dict[str, Any]]) -> list[PlaceAutocompleteItem]:
+    items: list[PlaceAutocompleteItem] = []
+    for row in items_raw:
+        try:
+            lat = float(row["lat"])
+            lng = float(row["lon"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        addr = row.get("address") or {}
+        raw_display = str(row.get("display_name") or "")
+        display_parts = [p.strip() for p in raw_display.split(",") if p.strip()]
+        name = (
+            row.get("name")
+            or addr.get("city")
+            or addr.get("town")
+            or addr.get("village")
+            or (display_parts[0] if display_parts else None)
+        )
+        if not name:
+            continue
+        sub_parts = [
+            str(addr[k]).strip()
+            for k in ("suburb", "county", "state_district", "state")
+            if addr.get(k) and str(addr[k]).strip() != str(name).strip()
+        ]
+        if not sub_parts and len(display_parts) > 1:
+            sub_parts = display_parts[1:3]
+        items.append(
+            PlaceAutocompleteItem(
+                kind="place",
+                id=None,
+                name=str(name).strip(),
+                name_bn=None,
+                lat=lat,
+                lng=lng,
+                type=row.get("type"),
+                landmark_hint=None,
+                subtitle=", ".join(dict.fromkeys(sub_parts[:2])) or None,
+            )
+        )
+        if len(items) >= PHOTON_LIMIT:
+            break
+    return items
+
+
+def _fetch_nominatim_places(query: str) -> list[PlaceAutocompleteItem]:
+    try:
+        with httpx.Client(timeout=4.0) as client:
+            response = client.get(
+                "https://nominatim.openstreetmap.org/search",
+                params={
+                    "q": query.strip(),
+                    "format": "jsonv2",
+                    "limit": PHOTON_LIMIT,
+                    "countrycodes": "in",
+                    "addressdetails": 1,
+                },
+                headers={"User-Agent": "Raasta/1.0"},
+            )
+        response.raise_for_status()
+        payload = response.json()
+        if isinstance(payload, list):
+            return _parse_nominatim_places(payload)
+    except (httpx.HTTPError, ValueError):
+        return []
+    return []
+
+
 def _fetch_photon_places(
     query: str,
     lang: Lang,
@@ -98,31 +166,33 @@ def _fetch_photon_places(
     if cache_key in _photon_cache:
         return _photon_cache[cache_key]
 
-    if not photon_url:
-        return []
+    items: list[PlaceAutocompleteItem] = []
+    if photon_url:
+        url = f"{photon_url.rstrip('/')}/api"
+        params = {
+            "q": query.strip(),
+            "limit": PHOTON_LIMIT,
+            "lat": KOLKATA_LAT,
+            "lon": KOLKATA_LNG,
+            "lang": lang if lang == "en" else "en",
+        }
+        try:
+            if http_client is not None:
+                response = http_client.get(url, params=params, timeout=2.5)
+            else:
+                with httpx.Client(timeout=2.5) as client:
+                    response = client.get(url, params=params)
+            response.raise_for_status()
+            payload = response.json()
+            items = _parse_photon_features(payload.get("features") or [])
+        except (httpx.HTTPError, ValueError):
+            items = []
 
-    url = f"{photon_url.rstrip('/')}/api"
-    params = {
-        "q": query.strip(),
-        "limit": PHOTON_LIMIT,
-        "lat": KOLKATA_LAT,
-        "lon": KOLKATA_LNG,
-        "lang": lang if lang == "en" else "en",
-    }
+    if not items and http_client is None:
+        items = _fetch_nominatim_places(query)
 
-    try:
-        if http_client is not None:
-            response = http_client.get(url, params=params, timeout=3.0)
-        else:
-            with httpx.Client(timeout=3.0) as client:
-                response = client.get(url, params=params)
-        response.raise_for_status()
-        payload = response.json()
-    except (httpx.HTTPError, ValueError):
-        return []
-
-    items = _parse_photon_features(payload.get("features") or [])
-    _photon_cache[cache_key] = items
+    if items:
+        _photon_cache[cache_key] = items
     return items
 
 
@@ -195,34 +265,71 @@ def reverse_geocode_place(
         return cached.model_copy(update={"lat": lat, "lng": lng})
 
     fallback_name = "বর্তমান অবস্থান" if lang == "bn" else "Current location"
-    if not photon_url:
-        return ReversePlaceResponse(name=fallback_name, lat=lat, lng=lng)
+    if photon_url:
+        url = f"{photon_url.rstrip('/')}/reverse"
+        params = {"lat": lat, "lon": lng, "lang": "en"}
+        try:
+            if http_client is not None:
+                response = http_client.get(url, params=params, timeout=2.5)
+            else:
+                with httpx.Client(timeout=2.5) as client:
+                    response = client.get(url, params=params)
+            response.raise_for_status()
+            payload = response.json()
+            for feature in payload.get("features") or []:
+                props = feature.get("properties") or {}
+                primary, subtitle = _format_reverse_name(props)
+                if primary:
+                    result = ReversePlaceResponse(
+                        name=primary,
+                        subtitle=subtitle,
+                        lat=lat,
+                        lng=lng,
+                    )
+                    _reverse_cache[cache_key] = result
+                    return result
+        except (httpx.HTTPError, ValueError):
+            pass
 
-    url = f"{photon_url.rstrip('/')}/reverse"
-    params = {"lat": lat, "lon": lng, "lang": "en"}
-    try:
-        if http_client is not None:
-            response = http_client.get(url, params=params, timeout=3.0)
-        else:
-            with httpx.Client(timeout=3.0) as client:
-                response = client.get(url, params=params)
-        response.raise_for_status()
-        payload = response.json()
-    except (httpx.HTTPError, ValueError):
-        return ReversePlaceResponse(name=fallback_name, lat=lat, lng=lng)
-
-    features = payload.get("features") or []
-    for feature in features:
-        props = feature.get("properties") or {}
-        primary, subtitle = _format_reverse_name(props)
-        if primary:
-            result = ReversePlaceResponse(
-                name=primary,
-                subtitle=subtitle,
-                lat=lat,
-                lng=lng,
-            )
-            _reverse_cache[cache_key] = result
-            return result
+    if http_client is None:
+        try:
+            with httpx.Client(timeout=4.0) as client:
+                nom = client.get(
+                    "https://nominatim.openstreetmap.org/reverse",
+                    params={
+                        "lat": lat,
+                        "lon": lng,
+                        "format": "jsonv2",
+                        "addressdetails": 1,
+                    },
+                    headers={"User-Agent": "Raasta/1.0"},
+                )
+            nom.raise_for_status()
+            nom_json = nom.json()
+            addr = nom_json.get("address") or {}
+            nom_parts: list[str] = []
+            for key in (
+                "neighbourhood",
+                "suburb",
+                "city_district",
+                "town",
+                "city",
+                "state_district",
+                "state",
+            ):
+                val = addr.get(key)
+                if val and str(val).strip() not in nom_parts:
+                    nom_parts.append(str(val).strip())
+            if nom_parts:
+                result = ReversePlaceResponse(
+                    name=", ".join(nom_parts[:2]),
+                    subtitle=", ".join(nom_parts[2:4]) or None,
+                    lat=lat,
+                    lng=lng,
+                )
+                _reverse_cache[cache_key] = result
+                return result
+        except (httpx.HTTPError, ValueError):
+            pass
 
     return ReversePlaceResponse(name=fallback_name, lat=lat, lng=lng)

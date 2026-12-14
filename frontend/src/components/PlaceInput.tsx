@@ -291,7 +291,11 @@ export function PlaceInput({
     setGpsStatus(null);
     setLocating(true);
 
-    const applyGpsCoords = async (lat: number, lng: number, city?: string | null) => {
+    const applyGpsCoords = async (
+      lat: number,
+      lng: number,
+      options?: { city?: string | null; approx?: boolean },
+    ) => {
       const fixedLat = Number(lat.toFixed(6));
       const fixedLng = Number(lng.toFixed(6));
       const resolved = await reversePlace(fixedLat, fixedLng, locale).catch(() => null);
@@ -303,7 +307,7 @@ export function PlaceInput({
       const gpsPlace: SelectedPlace = {
         kind: resolved?.stop_id ? "stop" : "gps",
         id: resolved?.stop_id ?? null,
-        name: resolvedName || city || t("myLocationName"),
+        name: resolvedName || options?.city || t("myLocationName"),
         name_bn: resolved?.name_bn ?? null,
         lat: fixedLat,
         lng: fixedLng,
@@ -311,6 +315,9 @@ export function PlaceInput({
       };
       onSelect(gpsPlace);
       setQuery(pickStopName(gpsPlace, locale));
+      if (options?.approx) {
+        setGpsStatus(t("locationApproxHint"));
+      }
       setIsOpen(false);
     };
 
@@ -320,9 +327,11 @@ export function PlaceInput({
           const pos = await getPosition({
             enableHighAccuracy: true,
             timeout: 5000,
-            maximumAge: 60000,
+            maximumAge: 0,
           });
-          await applyGpsCoords(pos.coords.latitude, pos.coords.longitude);
+          await applyGpsCoords(pos.coords.latitude, pos.coords.longitude, {
+            approx: pos.coords.accuracy > 3000,
+          });
           return;
         } catch (err) {
           const geoErr = err as GeolocationPositionError | undefined;
@@ -334,9 +343,11 @@ export function PlaceInput({
             const pos = await getPosition({
               enableHighAccuracy: false,
               timeout: 10000,
-              maximumAge: 300000,
+              maximumAge: 0,
             });
-            await applyGpsCoords(pos.coords.latitude, pos.coords.longitude);
+            await applyGpsCoords(pos.coords.latitude, pos.coords.longitude, {
+              approx: pos.coords.accuracy > 3000,
+            });
             return;
           } catch (retryErr) {
             const retryGeoErr = retryErr as GeolocationPositionError | undefined;
@@ -350,7 +361,7 @@ export function PlaceInput({
 
       const approx = await fetchApproxNetworkLocation();
       if (approx) {
-        await applyGpsCoords(approx.lat, approx.lng, approx.city);
+        await applyGpsCoords(approx.lat, approx.lng, { city: approx.city, approx: true });
         return;
       }
 
