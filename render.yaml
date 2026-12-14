@@ -2,7 +2,7 @@ services:
   - type: web
     name: raasta-api
     runtime: docker
-    rootDir: api
+    rootDir: backend
     dockerfilePath: ./Dockerfile
     plan: free
     healthCheckPath: /health

@@ -18,7 +18,7 @@ from app.services.imports import (
 )
 from app.services.routing import haversine_m
 
-DEFAULT_SEED_DIR = Path(__file__).resolve().parents[3] / "db" / "seed"
+DEFAULT_SEED_DIR = Path(__file__).resolve().parents[2] / "db" / "seed"
 
 
 class _DemoResult:
@@ -37,7 +37,7 @@ def _det_uuid(key: str) -> str:
 
 
 class DemoConnection:
-    """In-memory connection backed by db/seed/*.csv for local no-DB demos."""
+    """In-memory connection backed by backend/db/seed/*.csv for local no-DB demos."""
 
     def __init__(self, seed_dir: Path = DEFAULT_SEED_DIR) -> None:
         self.stops: dict[str, dict[str, Any]] = {}

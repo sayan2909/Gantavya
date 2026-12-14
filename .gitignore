@@ -2,27 +2,27 @@
 .env
 .env.local
 .env.*.local
-api/.env
-web/.env
-web/.env.local
+backend/.env
+frontend/.env
+frontend/.env.local
 
 # Python
 __pycache__/
 *.py[cod]
 *$py.class
 .venv/
-api/.venv/
+backend/.venv/
 .pytest_cache/
 .ruff_cache/
 
 # Node / Next.js
 node_modules/
-web/node_modules/
-web/.next/
-web/out/
-web/next-env.d.ts
-web/public/sw.js
-web/public/sw.js.map
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+frontend/public/sw.js
+frontend/public/sw.js.map
 *.tsbuildinfo
 
 # OS / Editor

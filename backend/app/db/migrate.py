@@ -8,7 +8,7 @@ from psycopg.rows import dict_row
 
 from app.core.config import get_settings
 
-DEFAULT_MIGRATIONS_DIR = Path(__file__).resolve().parents[3] / "db" / "migrations"
+DEFAULT_MIGRATIONS_DIR = Path(__file__).resolve().parents[2] / "db" / "migrations"
 
 
 def ensure_migrations_table(conn: Connection) -> None:

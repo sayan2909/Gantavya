@@ -36,7 +36,7 @@ def db_conn(test_database_url: str) -> Iterator[Connection]:
 
 @pytest.fixture(scope="session")
 def seed_dir() -> Path:
-    return Path(__file__).resolve().parents[2] / "db" / "seed"
+    return Path(__file__).resolve().parents[1] / "db" / "seed"
 
 
 class _RollbackTest(Exception):
