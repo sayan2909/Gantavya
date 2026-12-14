@@ -70,7 +70,7 @@
     "locating": "Locating...",
     "myLocationName": "Current location",
     "locationDenied": "Location access denied. Please type a stop, area, or lat, lng coordinates.",
-    "locationUnavailable": "Could not detect GPS location. Try typing a stop or town name (e.g. Habra).",
+    "locationUnavailable": "Live GPS signal is unavailable on this device. Please type your town or station.",
     "locationApproxHint": "Approximate network location — type your town or station if this is not your area.",
     "locationApprox": "Approximate location ({lat}, {lng})",
     "locationGps": "GPS ({lat}, {lng})",

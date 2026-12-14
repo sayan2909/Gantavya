@@ -31,68 +31,6 @@ function getPosition(options: PositionOptions): Promise<GeolocationPosition> {
   });
 }
 
-async function fetchApproxNetworkLocation(): Promise<{
-  lat: number;
-  lng: number;
-  city: string | null;
-} | null> {
-  try {
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 4500);
-    const res = await fetch("https://get.geojs.io/v1/ip/geo.json", {
-      signal: controller.signal,
-    });
-    window.clearTimeout(timer);
-    if (res.ok) {
-      const data = (await res.json()) as {
-        latitude?: string | number;
-        longitude?: string | number;
-        city?: string;
-      };
-      const lat = Number(data.latitude);
-      const lng = Number(data.longitude);
-      if (Number.isFinite(lat) && Number.isFinite(lng)) {
-        return {
-          lat: Number(lat.toFixed(6)),
-          lng: Number(lng.toFixed(6)),
-          city: typeof data.city === "string" && data.city.trim() ? data.city.trim() : null,
-        };
-      }
-    }
-  } catch {
-    // ignore and try secondary endpoint
-  }
-
-  try {
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 4500);
-    const res = await fetch("https://ipwho.is/", { signal: controller.signal });
-    window.clearTimeout(timer);
-    if (res.ok) {
-      const data = (await res.json()) as {
-        success?: boolean;
-        latitude?: number;
-        longitude?: number;
-        city?: string;
-      };
-      if (
-        data.success !== false &&
-        typeof data.latitude === "number" &&
-        typeof data.longitude === "number"
-      ) {
-        return {
-          lat: Number(data.latitude.toFixed(6)),
-          lng: Number(data.longitude.toFixed(6)),
-          city: typeof data.city === "string" && data.city.trim() ? data.city.trim() : null,
-        };
-      }
-    }
-  } catch {
-    // ignore network failure
-  }
-  return null;
-}
-
 async function reverseGeocodeBrowser(
   lat: number,
   lng: number,
@@ -291,11 +229,7 @@ export function PlaceInput({
     setGpsStatus(null);
     setLocating(true);
 
-    const applyGpsCoords = async (
-      lat: number,
-      lng: number,
-      options?: { city?: string | null; approx?: boolean },
-    ) => {
+    const applyGpsCoords = async (lat: number, lng: number, accuracy?: number) => {
       const fixedLat = Number(lat.toFixed(6));
       const fixedLng = Number(lng.toFixed(6));
       const resolved = await reversePlace(fixedLat, fixedLng, locale).catch(() => null);
@@ -307,7 +241,7 @@ export function PlaceInput({
       const gpsPlace: SelectedPlace = {
         kind: resolved?.stop_id ? "stop" : "gps",
         id: resolved?.stop_id ?? null,
-        name: resolvedName || options?.city || t("myLocationName"),
+        name: resolvedName || t("myLocationName"),
         name_bn: resolved?.name_bn ?? null,
         lat: fixedLat,
         lng: fixedLng,
@@ -315,61 +249,50 @@ export function PlaceInput({
       };
       onSelect(gpsPlace);
       setQuery(pickStopName(gpsPlace, locale));
-      if (options?.approx) {
+      if (accuracy !== undefined && accuracy > 5000) {
         setGpsStatus(t("locationApproxHint"));
       }
       setIsOpen(false);
     };
 
     try {
-      if (typeof navigator !== "undefined" && navigator.geolocation) {
+      if (typeof navigator === "undefined" || !navigator.geolocation) {
+        setGpsStatus(t("locationUnsupported"));
+        return;
+      }
+
+      try {
+        const pos = await getPosition({
+          enableHighAccuracy: true,
+          timeout: 12000,
+          maximumAge: 0,
+        });
+        await applyGpsCoords(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
+        return;
+      } catch (err) {
+        const geoErr = err as GeolocationPositionError | undefined;
+        if (geoErr?.code === 1) {
+          setGpsStatus(t("locationDenied"));
+          return;
+        }
         try {
           const pos = await getPosition({
-            enableHighAccuracy: true,
-            timeout: 5000,
-            maximumAge: 0,
+            enableHighAccuracy: false,
+            timeout: 10000,
+            maximumAge: 60000,
           });
-          await applyGpsCoords(pos.coords.latitude, pos.coords.longitude, {
-            approx: pos.coords.accuracy > 3000,
-          });
+          await applyGpsCoords(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
           return;
-        } catch (err) {
-          const geoErr = err as GeolocationPositionError | undefined;
-          if (geoErr?.code === 1) {
+        } catch (retryErr) {
+          const retryGeoErr = retryErr as GeolocationPositionError | undefined;
+          if (retryGeoErr?.code === 1) {
             setGpsStatus(t("locationDenied"));
             return;
-          }
-          try {
-            const pos = await getPosition({
-              enableHighAccuracy: false,
-              timeout: 10000,
-              maximumAge: 0,
-            });
-            await applyGpsCoords(pos.coords.latitude, pos.coords.longitude, {
-              approx: pos.coords.accuracy > 3000,
-            });
-            return;
-          } catch (retryErr) {
-            const retryGeoErr = retryErr as GeolocationPositionError | undefined;
-            if (retryGeoErr?.code === 1) {
-              setGpsStatus(t("locationDenied"));
-              return;
-            }
           }
         }
       }
 
-      const approx = await fetchApproxNetworkLocation();
-      if (approx) {
-        await applyGpsCoords(approx.lat, approx.lng, { city: approx.city, approx: true });
-        return;
-      }
-
-      setGpsStatus(
-        typeof navigator !== "undefined" && !navigator.geolocation
-          ? t("locationUnsupported")
-          : t("locationUnavailable"),
-      );
+      setGpsStatus(t("locationUnavailable"));
     } finally {
       setLocating(false);
     }
