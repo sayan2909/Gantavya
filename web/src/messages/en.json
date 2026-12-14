@@ -285,6 +285,24 @@
     "termsAccuracyTitle": "Estimates only",
     "termsAccuracyBody": "Fares shown are approximate estimates with ranges and confidence labels, not guaranteed quotes."
   },
+  "pwa": {
+    "offlineTitle": "You are offline",
+    "offlineBody": "You do not have a network connection right now. Your saved trips are still available offline.",
+    "viewSavedTrips": "Open saved trips",
+    "tripsTitle": "Saved trips",
+    "tripsEmpty": "No trips saved offline yet. Open any route guide and tap 'Save trip offline'.",
+    "openGuide": "Open guide",
+    "hideGuide": "Hide guide",
+    "deleteTrip": "Delete",
+    "dataSaver": "Data saver",
+    "dataSaverOn": "Data saver: On",
+    "dataSaverOff": "Data saver: Off",
+    "dataSaverHint": "Hides stop photos and disables the map to save mobile data.",
+    "installTitle": "Install Raasta",
+    "installBody": "Add Raasta to your home screen for quick offline access.",
+    "installButton": "Install",
+    "dismiss": "Not now"
+  },
   "dev": {
     "title": "Component Foundation Preview",
     "englishSection": "English (en)",

@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Noto_Sans_Bengali } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { AppHeader } from "@/components/AppHeader";
+import { InstallPrompt } from "@/components/InstallPrompt";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { Providers } from "@/components/Providers";
 import "./globals.css";
@@ -23,6 +24,15 @@ const notoBengali = Noto_Sans_Bengali({
 export const metadata: Metadata = {
   title: "Raasta",
   description: "Transport guide for Kolkata with India-wide baseline estimates.",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    title: "Raasta",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0f4c81",
 };
 
 export default async function RootLayout({
@@ -40,6 +50,9 @@ export default async function RootLayout({
           <Providers>
             <OfflineBanner />
             <AppHeader />
+            <div className="px-4">
+              <InstallPrompt />
+            </div>
             {children}
           </Providers>
         </NextIntlClientProvider>

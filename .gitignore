@@ -21,6 +21,8 @@ web/node_modules/
 web/.next/
 web/out/
 web/next-env.d.ts
+web/public/sw.js
+web/public/sw.js.map
 *.tsbuildinfo
 
 # OS / Editor
