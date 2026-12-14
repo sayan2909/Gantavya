@@ -1,9 +1,11 @@
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from psycopg import Connection
 
+from app.core.ratelimit import check_write_limits
+from app.core.security import require_active_user, verify_turnstile_if_configured
 from app.db.pool import db_session
 from app.db.queries import reads as read_queries
 from app.routers._mappers import (
@@ -14,7 +16,9 @@ from app.routers._mappers import (
     format_iso,
     pick_localized_hint,
 )
+from app.schemas.auth import SuggestStopRequest
 from app.schemas.common import Confidence, Lang
+from app.schemas.contributions import OkResponse
 from app.schemas.reads import (
     CoverageResponse,
     HubItem,
@@ -24,6 +28,7 @@ from app.schemas.reads import (
     StopOutgoingLeg,
     StopsNearResponse,
 )
+from app.services.imports import VALID_STOP_TYPES, build_search_text
 
 router = APIRouter(tags=["stops"])
 
@@ -201,3 +206,53 @@ def get_coverage(
         route_pages_count=int(stats.get("route_pages_count") or 0),
         confidence_mix=mix,
     )
+
+
+@router.post("/stops", response_model=OkResponse)
+def post_suggest_stop(
+    body: SuggestStopRequest,
+    request: Request,
+    user: Annotated[dict[str, Any], Depends(require_active_user)],
+    conn: Annotated[Connection, Depends(db_session)],
+    x_device_id: Annotated[str | None, Header(alias="X-Device-Id")] = None,
+) -> OkResponse:
+    verify_turnstile_if_configured(request, body.turnstile_token)
+    check_write_limits(request, x_device_id, user_id=str(user["id"]))
+
+    stop_type = body.type.strip().lower()
+    if stop_type not in VALID_STOP_TYPES:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "invalid_stop_type", "message": f"Invalid stop type: {body.type}"},
+        )
+
+    search_text = build_search_text(body.name, body.name_bn, body.aliases)
+    with conn.transaction():
+        row = conn.execute(
+            """
+            INSERT INTO stops (
+                name, name_bn, aliases, search_text, type, location,
+                landmark_hint, landmark_hint_bn, zone, region_code,
+                source, status, created_by
+            ) VALUES (
+                %s, %s, %s, %s, %s, ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography,
+                %s, %s, %s, %s, 'community', 'pending', %s::uuid
+            )
+            RETURNING id::text AS id
+            """,
+            (
+                body.name.strip(),
+                body.name_bn,
+                body.aliases,
+                search_text,
+                stop_type,
+                body.lng,
+                body.lat,
+                body.landmark_hint,
+                body.landmark_hint_bn,
+                body.zone.strip().lower(),
+                body.region_code.strip().upper(),
+                user["id"],
+            ),
+        ).fetchone()
+    return OkResponse(ok=True, id=str(row["id"]) if row else None)

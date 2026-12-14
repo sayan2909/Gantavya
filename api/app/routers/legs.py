@@ -1,9 +1,11 @@
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from psycopg import Connection
 
+from app.core.ratelimit import check_write_limits
+from app.core.security import require_active_user, verify_turnstile_if_configured
 from app.db.pool import db_session
 from app.db.queries import reads as read_queries
 from app.routers._mappers import (
@@ -14,8 +16,11 @@ from app.routers._mappers import (
     format_iso,
     localize_directions,
 )
+from app.schemas.auth import SuggestLegRequest
 from app.schemas.common import Lang
+from app.schemas.contributions import OkResponse
 from app.schemas.reads import LegDetailResponse
+from app.services.imports import VALID_MODES
 
 router = APIRouter(tags=["legs"])
 
@@ -53,3 +58,56 @@ def get_leg_detail(
         schedule=build_schedule(row),
         fare_history=[build_fare_observation_item(item) for item in history],
     )
+
+
+@router.post("/legs", response_model=OkResponse)
+def post_suggest_leg(
+    body: SuggestLegRequest,
+    request: Request,
+    user: Annotated[dict[str, Any], Depends(require_active_user)],
+    conn: Annotated[Connection, Depends(db_session)],
+    x_device_id: Annotated[str | None, Header(alias="X-Device-Id")] = None,
+) -> OkResponse:
+    verify_turnstile_if_configured(request, body.turnstile_token)
+    check_write_limits(request, x_device_id, user_id=str(user["id"]))
+
+    if body.from_stop == body.to_stop:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "invalid_leg", "message": "from_stop and to_stop must differ"},
+        )
+    mode = body.mode.strip().lower()
+    if mode not in VALID_MODES:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "invalid_mode", "message": f"Invalid mode: {body.mode}"},
+        )
+
+    with conn.transaction():
+        row = conn.execute(
+            """
+            INSERT INTO legs (
+                from_stop, to_stop, mode, operator, vehicle_type,
+                fare_basis, fare_type, seed_fare_low, seed_fare_high,
+                typical_minutes, notes, status, source, created_by
+            ) VALUES (
+                %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'pending', 'community', %s::uuid
+            )
+            RETURNING id::text AS id
+            """,
+            (
+                body.from_stop,
+                body.to_stop,
+                mode,
+                body.operator,
+                body.vehicle_type,
+                body.fare_basis,
+                body.fare_type,
+                body.seed_fare_low,
+                body.seed_fare_high,
+                body.typical_minutes,
+                body.notes,
+                user["id"],
+            ),
+        ).fetchone()
+    return OkResponse(ok=True, id=str(row["id"]) if row else None)

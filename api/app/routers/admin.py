@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Upl
 from fastapi.responses import PlainTextResponse
 from psycopg import Connection
 
-from app.core.security import require_admin_token
+from app.core.security import Actor, require_moderator_or_admin
 from app.db.pool import db_session
 from app.routers._mappers import format_iso
 from app.routers.journeys import rebuild_cached_graph
@@ -75,7 +75,7 @@ _LEG_UPDATE_COLUMNS = {
 def write_audit_log(
     conn: Connection,
     *,
-    actor: str,
+    actor: Actor,
     action: str,
     target_type: str,
     target_id: UUID | None,
@@ -84,23 +84,24 @@ def write_audit_log(
 ) -> None:
     conn.execute(
         """
-        INSERT INTO audit_log (actor, action, target_type, target_id, before, after)
-        VALUES (%s, %s, %s, %s, %s::jsonb, %s::jsonb)
+        INSERT INTO audit_log (actor, action, target_type, target_id, before, after, user_id)
+        VALUES (%s, %s, %s, %s, %s::jsonb, %s::jsonb, %s::uuid)
         """,
         (
-            actor,
+            actor.label,
             action,
             target_type,
             target_id,
             json.dumps(before, default=str) if before is not None else None,
             json.dumps(after, default=str) if after is not None else None,
+            actor.user_id,
         ),
     )
 
 
 @router.get("/queue", response_model=AdminQueueResponse)
 def get_admin_queue(
-    _actor: Annotated[str, Depends(require_admin_token)],
+    _actor: Annotated[Actor, Depends(require_moderator_or_admin)],
     conn: Annotated[Connection, Depends(db_session)],
 ) -> AdminQueueResponse:
     held_rows = conn.execute(
@@ -181,7 +182,7 @@ def _moderate_fare(
     *,
     fare_id: UUID,
     new_status: str,
-    actor: str,
+    actor: Actor,
 ) -> tuple[str, dict[str, Any]]:
     before = conn.execute(
         """
@@ -219,7 +220,7 @@ def _moderate_fare(
 def post_accept_fare(
     fare_id: UUID,
     request: Request,
-    actor: Annotated[str, Depends(require_admin_token)],
+    actor: Annotated[Actor, Depends(require_moderator_or_admin)],
     conn: Annotated[Connection, Depends(db_session)],
 ) -> AdminActionResponse:
     leg_id, _ = _moderate_fare(conn, fare_id=fare_id, new_status="accepted", actor=actor)
@@ -231,7 +232,7 @@ def post_accept_fare(
 @router.post("/fares/{fare_id}/reject", response_model=AdminActionResponse)
 def post_reject_fare(
     fare_id: UUID,
-    actor: Annotated[str, Depends(require_admin_token)],
+    actor: Annotated[Actor, Depends(require_moderator_or_admin)],
     conn: Annotated[Connection, Depends(db_session)],
 ) -> AdminActionResponse:
     _moderate_fare(conn, fare_id=fare_id, new_status="rejected", actor=actor)
@@ -241,7 +242,7 @@ def post_reject_fare(
 @router.post("/reports/{report_id}/resolve", response_model=AdminActionResponse)
 def post_resolve_report(
     report_id: UUID,
-    actor: Annotated[str, Depends(require_admin_token)],
+    actor: Annotated[Actor, Depends(require_moderator_or_admin)],
     conn: Annotated[Connection, Depends(db_session)],
     body: ResolveReportRequest | None = None,
 ) -> AdminActionResponse:
@@ -275,7 +276,7 @@ def patch_admin_stop(
     stop_id: UUID,
     body: StopPatchRequest,
     request: Request,
-    actor: Annotated[str, Depends(require_admin_token)],
+    actor: Annotated[Actor, Depends(require_moderator_or_admin)],
     conn: Annotated[Connection, Depends(db_session)],
 ) -> AdminActionResponse:
     before = conn.execute(
@@ -329,7 +330,7 @@ def patch_admin_leg(
     leg_id: UUID,
     body: LegPatchRequest,
     request: Request,
-    actor: Annotated[str, Depends(require_admin_token)],
+    actor: Annotated[Actor, Depends(require_moderator_or_admin)],
     conn: Annotated[Connection, Depends(db_session)],
 ) -> AdminActionResponse:
     before = conn.execute(
@@ -379,7 +380,7 @@ async def post_admin_import(
     kind: Annotated[ImportKind, Query()],
     file: Annotated[UploadFile, File(...)],
     request: Request,
-    actor: Annotated[str, Depends(require_admin_token)],
+    actor: Annotated[Actor, Depends(require_moderator_or_admin)],
     conn: Annotated[Connection, Depends(db_session)],
 ) -> AdminImportResponse:
     raw_bytes = await file.read()
@@ -419,10 +420,139 @@ async def post_admin_import(
 @router.get("/import/template/{kind}", response_class=PlainTextResponse)
 def get_import_template(
     kind: ImportKind,
-    _actor: Annotated[str, Depends(require_admin_token)],
+    _actor: Annotated[Actor, Depends(require_moderator_or_admin)],
 ) -> PlainTextResponse:
     return PlainTextResponse(
         content=CSV_TEMPLATES[kind],
         media_type="text/csv",
         headers={"Content-Disposition": f'attachment; filename="{kind}.csv"'},
     )
+
+
+def _moderate_entity(
+    conn: Connection,
+    *,
+    table: str,
+    entity_id: UUID,
+    new_status: str,
+    actor: Actor,
+    request: Request | None = None,
+) -> AdminActionResponse:
+    before = conn.execute(
+        f"SELECT id::text AS id, status FROM {table} WHERE id = %s",
+        (entity_id,),
+    ).fetchone()
+    if before is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "not_found", "message": f"{table[:-1].title()} not found"},
+        )
+    after = {**before, "status": new_status}
+    with conn.transaction():
+        conn.execute(f"UPDATE {table} SET status = %s WHERE id = %s", (new_status, entity_id))
+        write_audit_log(
+            conn,
+            actor=actor,
+            action=f"{table[:-1]}_{new_status}",
+            target_type=table[:-1],
+            target_id=entity_id,
+            before=before,
+            after=after,
+        )
+    if new_status == "verified" and request is not None:
+        rebuild_cached_graph(request.app, conn)
+    return AdminActionResponse(ok=True, id=str(entity_id), status=new_status)
+
+
+@router.post("/stops/{stop_id}/verify", response_model=AdminActionResponse)
+def post_verify_stop(
+    stop_id: UUID,
+    request: Request,
+    actor: Annotated[Actor, Depends(require_moderator_or_admin)],
+    conn: Annotated[Connection, Depends(db_session)],
+) -> AdminActionResponse:
+    return _moderate_entity(
+        conn,
+        table="stops",
+        entity_id=stop_id,
+        new_status="verified",
+        actor=actor,
+        request=request,
+    )
+
+
+@router.post("/stops/{stop_id}/reject", response_model=AdminActionResponse)
+def post_reject_stop(
+    stop_id: UUID,
+    actor: Annotated[Actor, Depends(require_moderator_or_admin)],
+    conn: Annotated[Connection, Depends(db_session)],
+) -> AdminActionResponse:
+    return _moderate_entity(
+        conn,
+        table="stops",
+        entity_id=stop_id,
+        new_status="rejected",
+        actor=actor,
+    )
+
+
+@router.post("/legs/{leg_id}/verify", response_model=AdminActionResponse)
+def post_verify_leg(
+    leg_id: UUID,
+    request: Request,
+    actor: Annotated[Actor, Depends(require_moderator_or_admin)],
+    conn: Annotated[Connection, Depends(db_session)],
+) -> AdminActionResponse:
+    return _moderate_entity(
+        conn,
+        table="legs",
+        entity_id=leg_id,
+        new_status="verified",
+        actor=actor,
+        request=request,
+    )
+
+
+@router.post("/legs/{leg_id}/reject", response_model=AdminActionResponse)
+def post_reject_leg(
+    leg_id: UUID,
+    actor: Annotated[Actor, Depends(require_moderator_or_admin)],
+    conn: Annotated[Connection, Depends(db_session)],
+) -> AdminActionResponse:
+    return _moderate_entity(
+        conn,
+        table="legs",
+        entity_id=leg_id,
+        new_status="rejected",
+        actor=actor,
+    )
+
+
+@router.post("/users/{user_id}/ban", response_model=AdminActionResponse)
+def post_ban_user(
+    user_id: UUID,
+    actor: Annotated[Actor, Depends(require_moderator_or_admin)],
+    conn: Annotated[Connection, Depends(db_session)],
+) -> AdminActionResponse:
+    before = conn.execute(
+        "SELECT id::text AS id, email, banned FROM users WHERE id = %s",
+        (user_id,),
+    ).fetchone()
+    if before is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "not_found", "message": "User not found"},
+        )
+    after = {**before, "banned": True}
+    with conn.transaction():
+        conn.execute("UPDATE users SET banned = true WHERE id = %s", (user_id,))
+        write_audit_log(
+            conn,
+            actor=actor,
+            action="user_ban",
+            target_type="user",
+            target_id=user_id,
+            before=before,
+            after=after,
+        )
+    return AdminActionResponse(ok=True, id=str(user_id), status="banned")

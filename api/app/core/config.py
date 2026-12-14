@@ -23,6 +23,11 @@ class Settings(BaseSettings):
     ors_api_key: str = ""
     turnstile_secret: str = ""
     app_env: AppEnv = "local"
+    jwt_secret: str = ""
+    google_client_id: str = ""
+    email_api_key: str = ""
+    email_from: str = ""
+    admin_emails: str = ""
 
     @field_validator("app_env", mode="before")
     @classmethod
@@ -37,6 +42,11 @@ class Settings(BaseSettings):
     def cors_origin_list(self) -> list[str]:
         """Parse comma-separated CORS_ORIGINS into a clean list."""
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @property
+    def admin_email_set(self) -> set[str]:
+        """Parse comma-separated ADMIN_EMAILS into lowercase emails."""
+        return {email.strip().lower() for email in self.admin_emails.split(",") if email.strip()}
 
 
 def get_settings() -> Settings:

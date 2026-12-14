@@ -1,12 +1,12 @@
 import json
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from psycopg import Connection
 
 from app.core.ratelimit import check_write_limits
-from app.core.security import require_device_id, verify_turnstile_if_configured
+from app.core.security import get_current_user, require_device_id, verify_turnstile_if_configured
 from app.db.pool import db_session
 from app.schemas.contributions import FareReportRequest, OkResponse
 from app.services.fares import SANITY_MAX_RATIO, SANITY_MIN_RATIO, WEIGHT_ANON_COMMUNITY
@@ -27,18 +27,30 @@ def _compute_reference(leg: dict[str, object]) -> float | None:
     return None
 
 
+def compute_signed_in_weight(trust_score: float) -> float:
+    return min(1.2, max(0.3, 0.6 * trust_score))
+
+
 @router.post("/fares", response_model=OkResponse)
 def post_fare_report(
     body: FareReportRequest,
     request: Request,
     device_id: Annotated[str, Depends(require_device_id)],
     conn: Annotated[Connection, Depends(db_session)],
+    user: Annotated[dict[str, Any] | None, Depends(get_current_user)] = None,
 ) -> OkResponse:
     if body.hp.strip():
         return OkResponse(ok=True)
 
+    if user is not None and user.get("banned"):
+        raise HTTPException(
+            status_code=403,
+            detail={"code": "forbidden", "message": "Account is suspended"},
+        )
+
     verify_turnstile_if_configured(request, body.turnstile_token)
-    check_write_limits(request, device_id)
+    user_id = str(user["id"]) if user is not None else None
+    check_write_limits(request, device_id, user_id=user_id)
 
     leg = conn.execute(
         """
@@ -84,15 +96,20 @@ def post_fare_report(
 
     traveled_at = body.traveled_at or datetime.now(UTC)
     context_dict = body.context.model_dump(exclude_none=True) if body.context else {}
+    weight = (
+        compute_signed_in_weight(float(user.get("trust_score") or 1.0))
+        if user is not None
+        else WEIGHT_ANON_COMMUNITY
+    )
 
     with conn.transaction():
         conn.execute(
             """
             INSERT INTO fare_observations (
                 leg_id, amount, fare_basis, vehicle_type, time_band,
-                traveled_at, source, device_id, weight, status, context
+                traveled_at, source, device_id, weight, status, context, user_id
             ) VALUES (
-                %s, %s, %s, %s, %s, %s, 'community', %s, %s, %s, %s::jsonb
+                %s, %s, %s, %s, %s, %s, 'community', %s, %s, %s, %s::jsonb, %s::uuid
             )
             """,
             (
@@ -103,9 +120,10 @@ def post_fare_report(
                 body.time_band,
                 traveled_at,
                 device_id,
-                WEIGHT_ANON_COMMUNITY,
+                weight,
                 status,
                 json.dumps(context_dict),
+                user_id,
             ),
         )
 

@@ -6,6 +6,8 @@ SEARCH_LIMIT_PER_IP_MIN = 300
 WRITE_LIMIT_PER_DEVICE_HOUR = 10
 WRITE_LIMIT_PER_IP_HOUR = 60
 WRITE_LIMIT_PER_USER_HOUR = 20
+OTP_LIMIT_PER_EMAIL_HOUR = 3
+OTP_LIMIT_PER_IP_HOUR = 5
 
 _minute_counters: TTLCache[str, int] = TTLCache(maxsize=50000, ttl=60)
 _hour_counters: TTLCache[str, int] = TTLCache(maxsize=50000, ttl=3600)
@@ -52,3 +54,9 @@ def check_write_limits(
         _increment(_hour_counters, f"write:dev:{device_id}", WRITE_LIMIT_PER_DEVICE_HOUR)
     if user_id:
         _increment(_hour_counters, f"write:user:{user_id}", WRITE_LIMIT_PER_USER_HOUR)
+
+
+def check_otp_request_limits(request: Request, email: str) -> None:
+    ip = get_client_ip(request)
+    _increment(_hour_counters, f"otp:ip:{ip}", OTP_LIMIT_PER_IP_HOUR)
+    _increment(_hour_counters, f"otp:email:{email.lower()}", OTP_LIMIT_PER_EMAIL_HOUR)

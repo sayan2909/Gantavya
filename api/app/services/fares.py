@@ -27,6 +27,12 @@ CHANGE_MIN_REPORTS = 3
 CHANGE_MAX_BAND_RATIO = 0.2
 CHANGE_DIFF_RATIO = 0.15
 OFFICIAL_FARE_TYPES = frozenset({"fixed", "tariff_card"})
+TRUST_BASE = 1.0
+TRUST_MIN = 0.1
+TRUST_MAX = 2.0
+TRUST_GOOD_STEP = 0.05
+TRUST_REJECT_PENALTY = 0.2
+TRUST_ACCURACY_BAND = 0.15
 
 
 @dataclass(frozen=True)
@@ -377,6 +383,82 @@ def recompute_leg(conn: Connection, leg_id: str, *, now: datetime | None = None)
     return recompute_all(conn, leg_ids=[leg_id], now=now)
 
 
+def compute_user_trust_score(
+    observations: list[ObservationInput],
+    leg_medians: dict[str, float],
+    mod_accepted_ids: set[str],
+) -> float:
+    """Compute user trust_score from accepted/rejected observations per section 6A."""
+    score = TRUST_BASE
+    for obs in observations:
+        if obs.status == "accepted":
+            med = leg_medians.get(obs.leg_id)
+            accurate = (
+                med is not None
+                and med > 0
+                and abs(float(obs.amount) - med) / med <= TRUST_ACCURACY_BAND
+            )
+            if accurate or obs.id in mod_accepted_ids:
+                score += TRUST_GOOD_STEP
+        elif obs.status == "rejected":
+            score -= TRUST_REJECT_PENALTY
+    return round(min(TRUST_MAX, max(TRUST_MIN, score)), 2)
+
+
+def _recompute_user_trust_scores(
+    conn: Connection,
+    leg_medians: dict[str, float],
+) -> int:
+    user_obs_rows = conn.execute(
+        """
+        SELECT
+            id::text AS id,
+            leg_id::text AS leg_id,
+            amount,
+            fare_basis,
+            traveled_at,
+            source,
+            device_id,
+            status,
+            context,
+            weight,
+            user_id::text AS user_id
+        FROM fare_observations
+        WHERE user_id IS NOT NULL
+        """
+    ).fetchall()
+    if not user_obs_rows:
+        return 0
+
+    mod_rows = conn.execute(
+        """
+        SELECT target_id::text AS target_id
+        FROM audit_log
+        WHERE action = 'fare_accepted' AND target_id IS NOT NULL
+        """
+    ).fetchall()
+    mod_accepted_ids = {str(r["target_id"]) for r in mod_rows}
+
+    by_user: dict[str, list[ObservationInput]] = {}
+    for row in user_obs_rows:
+        obs = _row_to_observation_input(row)
+        if obs.user_id:
+            by_user.setdefault(obs.user_id, []).append(obs)
+
+    for uid, obs_list in by_user.items():
+        new_score = compute_user_trust_score(obs_list, leg_medians, mod_accepted_ids)
+        conn.execute(
+            "UPDATE users SET trust_score = %s WHERE id = %s::uuid",
+            (new_score, uid),
+        )
+    return len(by_user)
+
+
+def _cleanup_expired_auth_tokens(conn: Connection) -> None:
+    conn.execute("DELETE FROM email_otps WHERE expires_at < now()")
+    conn.execute("DELETE FROM refresh_tokens WHERE expires_at < now()")
+
+
 def recompute_all(
     conn: Connection,
     *,
@@ -415,7 +497,8 @@ def recompute_all(
                 device_id,
                 status,
                 context,
-                weight
+                weight,
+                user_id::text AS user_id
             FROM fare_observations
             WHERE leg_id = ANY(%s::uuid[])
               AND status = 'accepted'
@@ -449,7 +532,8 @@ def recompute_all(
                 device_id,
                 status,
                 context,
-                weight
+                weight,
+                user_id::text AS user_id
             FROM fare_observations
             WHERE status = 'accepted'
             """
@@ -463,11 +547,14 @@ def recompute_all(
     recomputed = 0
     held_total = 0
     reports_created = 0
+    leg_medians: dict[str, float] = {}
 
     with conn.transaction():
         for leg_row in leg_rows:
             leg = _row_to_leg_input(leg_row)
             result = aggregate_leg_fare(leg, obs_by_leg.get(leg.id, []), now=ref_now)
+            if result.median is not None:
+                leg_medians[leg.id] = float(result.median)
 
             if result.held_observation_ids:
                 conn.execute(
@@ -541,6 +628,10 @@ def recompute_all(
                 ),
             )
             recomputed += 1
+
+        if leg_ids is None:
+            _recompute_user_trust_scores(conn, leg_medians)
+            _cleanup_expired_auth_tokens(conn)
 
     return {
         "recomputed_legs": recomputed,
