@@ -1,3 +1,11 @@
 name,name_bn,aliases,type,lat,lng,landmark_hint,landmark_hint_bn,photo_urls,parent_name,zone,region_code,last_verified_at
-Sealdah Station,শিয়ালদহ স্টেশন,Sealdah|Sealdaha,station,22.5697,88.3704,Main entrance faces the flyover,,,,kolkata,WB,2026-12-14
-Example Toto Stand,উদাহরণ টোটো স্ট্যান্ড,Example Stand,toto_stand,22.5715,88.3742,Opposite the main exit,,,,kolkata,WB,2026-12-14
+Sealdah Station,শিয়ালদহ স্টেশন,Sealdah|Sealdaha,station,22.5697,88.3704,Main entrance faces the flyover and metro gate,মূল গেট ফ্লাইওভার ও মেট্রোর দিকে,,,kolkata,WB,2026-12-14
+Howrah Station,হাওড়া স্টেশন,Howrah|Howrah Junction,station,22.5839,88.3426,Old complex exit near bus terminus and subway,পুরনো কমপ্লেক্স বাস স্ট্যান্ড ও সাবওয়ের কাছে,,,kolkata,WB,2026-12-14
+Netaji Subhas Chandra Bose International Airport,কলকাতা এয়ারপোর্ট,Kolkata Airport|Dum Dum Airport|CCU,airport,22.6547,88.4467,Arrival Gate 3A cab and bus bay,অ্যারাইভাল গেট ৩এ বাস ও ক্যাব বে,,,kolkata,WB,2026-12-14
+Esplanade,এসপ্ল্যানেড,Esplanade Metro|Dharmatala,metro_station,22.5649,88.3518,Metro Gate 2 beside Curzon Park,কার্জন পার্কের পাশে মেট্রো গেট ২,,,kolkata,WB,2026-12-14
+Park Street,পার্ক স্ট্রিট,Park Street Metro,metro_station,22.5551,88.3517,Near Park Street and Chowringhee crossing,পার্ক স্ট্রিট ও চৌরঙ্গী মোড়ের কাছে,,,kolkata,WB,2026-12-14
+Shyambazar 5-Point,শ্যামবাজার পাঁচমাথা,Shyambazar|Shyambazar Metro,crossing,22.6016,88.3736,Five-point crossing near Netaji statue,নেতাজি মূর্তির কাছে পাঁচমাথার মোড়,,,kolkata,WB,2026-12-14
+Ultadanga Hudco,উল্টোডাঙা হুদকো,Ultadanga|Bidhannagar Road,bus_stand,22.5936,88.3937,Below Hudco flyover towards Salt Lake,হুদকো ফ্লাইওভারের নিচে সল্টলেকের দিকে,,,kolkata,WB,2026-12-14
+Salt Lake Sector V,সল্টলেক সেক্টর ৫,Sector V|Sector 5|Wipro More,metro_station,22.5797,88.4316,Near Wipro More and Sector V Metro,উইপ্রো মোড় ও সেক্টর ৫ মেট্রোর কাছে,,,kolkata,WB,2026-12-14
+Karunamoyee Bus Terminus,করুণাময়ী বাস টার্মিনাস,Karunamoyee,bus_terminus,22.5834,88.4209,Central bus terminus opposite Book Fair ground,বইমেলা মাঠের বিপরীতে বাস টার্মিনাস,,,kolkata,WB,2026-12-14
+Babughat Ferry Ghat,বাবুঘাট ফেরি ঘাট,Babughat|Outram Ghat,ferry_ghat,22.5671,88.3402,Hooghly riverside jetty opposite Eden Gardens,ইডেন গার্ডেন্সের বিপরীতে গঙ্গার ঘাট,,,kolkata,WB,2026-12-14

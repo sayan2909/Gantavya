@@ -1,2 +1,15 @@
 from_name,to_name,mode,amount,fare_basis,time_band,traveled_at,vehicle_type,waited_min
-Sealdah Station,Example Toto Stand,toto,12,per_person,morning,2026-12-14T08:30:00+05:30,toto,5
+Babughat Ferry Ghat,Esplanade,toto,12,per_person,morning,2026-12-10T08:30:00+05:30,toto,5
+Babughat Ferry Ghat,Esplanade,toto,12,per_person,day,2026-12-11T13:15:00+05:30,toto,4
+Babughat Ferry Ghat,Esplanade,toto,15,per_person,evening,2026-12-12T18:45:00+05:30,toto,7
+Ultadanga Hudco,Salt Lake Sector V,shared_auto,15,per_person,morning,2026-12-08T09:00:00+05:30,shared_auto,4
+Ultadanga Hudco,Salt Lake Sector V,shared_auto,18,per_person,day,2026-12-09T14:00:00+05:30,shared_auto,5
+Ultadanga Hudco,Salt Lake Sector V,shared_auto,18,per_person,evening,2026-12-10T18:20:00+05:30,shared_auto,6
+Ultadanga Hudco,Salt Lake Sector V,shared_auto,16,per_person,morning,2026-12-11T09:10:00+05:30,shared_auto,4
+Ultadanga Hudco,Salt Lake Sector V,shared_auto,15,per_person,day,2026-12-12T12:30:00+05:30,shared_auto,3
+Ultadanga Hudco,Salt Lake Sector V,shared_auto,20,per_person,night,2026-12-13T21:15:00+05:30,shared_auto,8
+Sealdah Station,Esplanade,yellow_taxi,120,per_vehicle,day,2026-12-11T11:30:00+05:30,Ambassador,3
+Sealdah Station,Esplanade,yellow_taxi,130,per_vehicle,evening,2026-12-12T19:00:00+05:30,Ambassador,5
+Salt Lake Sector V,Karunamoyee Bus Terminus,toto,10,per_person,morning,2026-12-12T09:15:00+05:30,toto,4
+Salt Lake Sector V,Karunamoyee Bus Terminus,toto,12,per_person,evening,2026-12-13T17:45:00+05:30,toto,5
+Salt Lake Sector V,Karunamoyee Bus Terminus,toto,10,per_person,day,2026-12-13T14:20:00+05:30,toto,3

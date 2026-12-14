@@ -6,6 +6,7 @@ from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
 from app.core.config import get_settings
+from app.db.demo import get_demo_conn
 
 _pool: ConnectionPool | None = None
 
@@ -60,6 +61,10 @@ def get_conn() -> Iterator[Connection]:
 
 
 def db_session() -> Iterator[Connection]:
-    """FastAPI dependency yielding a pooled database connection."""
+    """FastAPI dependency yielding a pooled database connection (or local demo store)."""
+    settings = get_settings()
+    if not settings.database_url and settings.app_env == "local":
+        yield get_demo_conn()  # type: ignore[misc]
+        return
     with get_conn() as conn:
         yield conn
