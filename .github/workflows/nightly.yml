@@ -1,0 +1,35 @@
+name: Nightly Recompute and Backup
+
+on:
+  schedule:
+    - cron: "30 20 * * *" # 02:00 IST daily
+  workflow_dispatch:
+
+jobs:
+  recompute-and-backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recompute leg fares and trust scores
+        env:
+          API_URL: ${{ secrets.API_URL }}
+          INTERNAL_JOB_TOKEN: ${{ secrets.INTERNAL_JOB_TOKEN }}
+        run: |
+          curl -fsS -X POST "${API_URL%/}/api/v1/internal/recompute" \
+            -H "X-Internal-Token: ${INTERNAL_JOB_TOKEN}" \
+            -H "Content-Type: application/json"
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Run pg_dump backup
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          pg_dump "$DATABASE_URL" --no-owner --no-acl -Fc -f raasta-backup.dump
+
+      - name: Upload backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: raasta-db-backup-${{ github.run_number }}
+          path: raasta-backup.dump
+          retention-days: 7
