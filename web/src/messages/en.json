@@ -136,6 +136,46 @@
     "sharedBanner": "Shared Raasta journey snapshot",
     "loading": "Loading journey guide..."
   },
+  "stopPage": {
+    "outgoingLegs": "Routes from this stop",
+    "noOutgoing": "No verified outgoing routes yet.",
+    "recentFares": "Recent fare reports",
+    "noRecentFares": "No recent fare reports yet.",
+    "lastVerified": "Last verified: {date}",
+    "searchFromHere": "Plan a trip from here"
+  },
+  "hubsPage": {
+    "title": "Kolkata Transport Hubs",
+    "subtitle": "Howrah, Sealdah, Airport and major interchange guides.",
+    "outgoingCount": "{count, plural, =0 {No routes yet} =1 {1 outgoing route} other {# outgoing routes}}",
+    "empty": "Hub data will appear here once stops are imported.",
+    "curatedRoutes": "Popular corridors"
+  },
+  "routePage": {
+    "lastVerified": "Last verified: {date}",
+    "corridor": "{from} to {to}",
+    "openInteractive": "Customise search & group size",
+    "noJourneys": "No journeys available yet for this corridor."
+  },
+  "aboutPage": {
+    "title": "About Raasta",
+    "intro": "Raasta helps commuters navigate local Indian transport — autos, totos, buses, metro, and cabs — with transparent fare ranges and confidence labels.",
+    "creditsTitle": "Credits & Attribution",
+    "creditsBody": "Map data and place fallback powered by OpenStreetMap contributors and Photon.",
+    "disclaimerTitle": "Disclaimer",
+    "disclaimerBody": "Fares shown are approximate estimates derived from published tariffs and commuter reports, not live metered quotes.",
+    "helpLink": "Read FAQ & Help"
+  },
+  "helpPage": {
+    "title": "Help & FAQ",
+    "q1": "Why does Raasta show a fare range instead of one exact number?",
+    "a1": "Local auto and toto fares vary by time of day, traffic, and negotiation. Showing approx, a range, and a confidence label keeps expectations honest.",
+    "q2": "What is the difference between Ticket total and True total?",
+    "a2": "Ticket total counts scheduled public transit tickets (metro, train, bus, tram, flight). True total adds last-mile local rides divided per person.",
+    "q3": "Found outdated info?",
+    "a3": "Report a fare or wrong information without signing in.",
+    "reportLink": "Contribute or report a problem"
+  },
   "dev": {
     "title": "Component Foundation Preview",
     "englishSection": "English (en)",

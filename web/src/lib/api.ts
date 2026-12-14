@@ -353,10 +353,15 @@ export function autocompletePlaces(q: string, lang: "en" | "bn") {
   return apiFetch(`/places/autocomplete?${params.toString()}`, AutocompleteResponseSchema);
 }
 
-export function getStopsNear(near: string, radius = 1000, type?: string) {
+export function getStopsNear(
+  near: string,
+  radius = 1000,
+  type?: string,
+  revalidate?: number,
+) {
   const params = new URLSearchParams({ near, radius: String(radius) });
   if (type) params.set("type", type);
-  return apiFetch(`/stops?${params.toString()}`, StopsNearResponseSchema);
+  return apiFetch(`/stops?${params.toString()}`, StopsNearResponseSchema, { revalidate });
 }
 
 export function getStopDetail(id: string, lang: "en" | "bn" = "en", revalidate?: number) {
