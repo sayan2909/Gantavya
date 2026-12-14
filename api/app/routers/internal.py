@@ -6,6 +6,7 @@ from psycopg import Connection
 from pydantic import BaseModel
 
 from app.db.pool import db_session
+from app.routers.journeys import rebuild_cached_graph
 from app.services.fares import recompute_all
 
 router = APIRouter(tags=["internal"])
@@ -36,4 +37,5 @@ def post_internal_recompute(
         )
 
     summary = recompute_all(conn)
+    rebuild_cached_graph(request.app, conn)
     return RecomputeResponse(ok=True, **summary)

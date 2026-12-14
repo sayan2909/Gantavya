@@ -210,6 +210,8 @@ class _FakeFareConn:
 
     def execute(self, sql: str, params: tuple[Any, ...] = ()) -> _FakeResult:
         normalized = " ".join(sql.split())
+        if "l.from_stop::text AS from_stop" in normalized:
+            return _FakeResult([])
         if "FROM legs l LEFT JOIN leg_fares" in normalized:
             return _FakeResult(
                 [
