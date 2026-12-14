@@ -116,6 +116,16 @@ export const AutocompleteResponseSchema = z.object({
   results: z.array(AutocompleteItemSchema),
 });
 
+export const ReversePlaceResponseSchema = z.object({
+  name: z.string(),
+  name_bn: z.string().nullable().optional(),
+  subtitle: z.string().nullable().optional(),
+  stop_id: z.string().nullable().optional(),
+  lat: z.number(),
+  lng: z.number(),
+});
+export type ReversePlaceResponse = z.infer<typeof ReversePlaceResponseSchema>;
+
 export const NearStopSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -459,6 +469,11 @@ export async function apiFetch<T>(
 export function autocompletePlaces(q: string, lang: "en" | "bn") {
   const params = new URLSearchParams({ q, lang });
   return apiFetch(`/places/autocomplete?${params.toString()}`, AutocompleteResponseSchema);
+}
+
+export function reversePlace(lat: number, lng: number, lang: "en" | "bn") {
+  const params = new URLSearchParams({ lat: String(lat), lng: String(lng), lang });
+  return apiFetch(`/places/reverse?${params.toString()}`, ReversePlaceResponseSchema);
 }
 
 export function getStopsNear(

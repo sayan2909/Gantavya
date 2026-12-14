@@ -83,3 +83,10 @@ async def test_demo_seed_data_serves_autocomplete_search_routes_and_admin() -> N
         )
         assert gps_search.status_code == 200
         assert len(gps_search.json()["journeys"]) >= 1
+
+        rev = await client.get(
+            "/api/v1/places/reverse",
+            params={"lat": 22.5697, "lng": 88.3704, "lang": "en"},
+        )
+        assert rev.status_code == 200
+        assert rev.json()["name"] == "Sealdah Station"

@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
-import { autocompletePlaces, type AutocompleteItem } from "@/lib/api";
+import { autocompletePlaces, reversePlace, type AutocompleteItem } from "@/lib/api";
 import { pickStopName } from "@/lib/format";
 
 export interface SelectedPlace {
@@ -149,15 +149,11 @@ export function PlaceInput({
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [gpsStatus, setGpsStatus] = useState<string | null>(null);
-  const [gpsSource, setGpsSource] = useState<"gps" | "approx" | null>(null);
   const [locating, setLocating] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setQuery(value ? pickStopName(value, locale) : "");
-    if (!value || value.kind !== "gps") {
-      setGpsSource(null);
-    }
   }, [value, locale]);
 
   useEffect(() => {
@@ -230,18 +226,23 @@ export function PlaceInput({
     setGpsStatus(null);
     setLocating(true);
 
-    const applyGpsCoords = (lat: number, lng: number, source: "gps" | "approx", city?: string | null) => {
+    const applyGpsCoords = async (lat: number, lng: number, city?: string | null) => {
+      const fixedLat = Number(lat.toFixed(6));
+      const fixedLng = Number(lng.toFixed(6));
+      const resolved = await reversePlace(fixedLat, fixedLng, locale).catch(() => null);
+      const fallbackName = city || t("myLocationName");
+      const resolvedName = resolved?.name || fallbackName;
       const gpsPlace: SelectedPlace = {
-        kind: "gps",
-        id: null,
-        name: city ? `${t("myLocationName")} (${city})` : t("myLocationName"),
-        name_bn: null,
-        lat: Number(lat.toFixed(6)),
-        lng: Number(lng.toFixed(6)),
+        kind: resolved?.stop_id ? "stop" : "gps",
+        id: resolved?.stop_id ?? null,
+        name: resolvedName,
+        name_bn: resolved?.name_bn ?? null,
+        lat: fixedLat,
+        lng: fixedLng,
+        landmark_hint: resolved?.subtitle ?? null,
       };
       onSelect(gpsPlace);
-      setGpsSource(source);
-      setQuery(gpsPlace.name);
+      setQuery(pickStopName(gpsPlace, locale));
       setIsOpen(false);
     };
 
@@ -253,7 +254,7 @@ export function PlaceInput({
             timeout: 5000,
             maximumAge: 60000,
           });
-          applyGpsCoords(pos.coords.latitude, pos.coords.longitude, "gps");
+          await applyGpsCoords(pos.coords.latitude, pos.coords.longitude);
           return;
         } catch (err) {
           const geoErr = err as GeolocationPositionError | undefined;
@@ -267,7 +268,7 @@ export function PlaceInput({
               timeout: 10000,
               maximumAge: 300000,
             });
-            applyGpsCoords(pos.coords.latitude, pos.coords.longitude, "gps");
+            await applyGpsCoords(pos.coords.latitude, pos.coords.longitude);
             return;
           } catch (retryErr) {
             const retryGeoErr = retryErr as GeolocationPositionError | undefined;
@@ -281,7 +282,7 @@ export function PlaceInput({
 
       const approx = await fetchApproxNetworkLocation();
       if (approx) {
-        applyGpsCoords(approx.lat, approx.lng, "approx", approx.city);
+        await applyGpsCoords(approx.lat, approx.lng, approx.city);
         return;
       }
 
@@ -305,7 +306,6 @@ export function PlaceInput({
       lng: coords.lng,
     };
     onSelect(coordPlace);
-    setGpsSource("gps");
     setQuery(coordPlace.name);
     setIsOpen(false);
   }
@@ -364,14 +364,6 @@ export function PlaceInput({
         }}
         className="min-h-[48px] w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2.5 text-base text-ink transition placeholder:text-ink-muted focus:border-highlight focus:bg-surface"
       />
-
-      {value && value.kind === "gps" ? (
-        <p className="text-xs font-medium text-highlight">
-          {gpsSource === "approx"
-            ? t("locationApprox", { lat: value.lat, lng: value.lng })
-            : t("locationGps", { lat: value.lat, lng: value.lng })}
-        </p>
-      ) : null}
 
       {gpsStatus ? (
         <p role="alert" className="text-xs font-medium text-amber-800">

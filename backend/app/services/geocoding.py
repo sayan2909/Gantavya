@@ -6,7 +6,7 @@ from psycopg import Connection
 
 from app.db.queries import reads as read_queries
 from app.schemas.common import Lang
-from app.schemas.reads import PlaceAutocompleteItem
+from app.schemas.reads import PlaceAutocompleteItem, ReversePlaceResponse
 
 KOLKATA_LAT = 22.5726
 KOLKATA_LNG = 88.3639
@@ -20,11 +20,16 @@ _photon_cache: TTLCache[tuple[str, str], list[PlaceAutocompleteItem]] = TTLCache
     maxsize=1024,
     ttl=PHOTON_TTL_SECONDS,
 )
+_reverse_cache: TTLCache[tuple[float, float, str], ReversePlaceResponse] = TTLCache(
+    maxsize=1024,
+    ttl=PHOTON_TTL_SECONDS,
+)
 
 
 def clear_photon_cache() -> None:
     """Clear the in-memory Photon geocoding cache (useful in tests)."""
     _photon_cache.clear()
+    _reverse_cache.clear()
 
 
 def _localize_stop_item(row: dict[str, Any], lang: Lang) -> PlaceAutocompleteItem:
@@ -142,3 +147,82 @@ def autocomplete_places(
         results.extend(places)
 
     return results
+
+
+def _format_reverse_name(props: dict[str, Any]) -> tuple[str | None, str | None]:
+    parts: list[str] = []
+    for key in ("name", "street", "locality", "suburb", "district", "city", "town", "state"):
+        val = props.get(key)
+        if not val:
+            continue
+        text = str(val).strip()
+        if text and text not in parts:
+            parts.append(text)
+    if not parts:
+        return None, None
+    primary = ", ".join(parts[:2])
+    subtitle = ", ".join(parts[2:4]) or None
+    return primary, subtitle
+
+
+def reverse_geocode_place(
+    conn: Connection,
+    *,
+    lat: float,
+    lng: float,
+    lang: Lang = "en",
+    photon_url: str = "",
+    http_client: httpx.Client | None = None,
+) -> ReversePlaceResponse:
+    """Resolve coordinates to a nearby stop or human-readable Photon place name."""
+    near_stops = read_queries.find_near_stops(conn, lat, lng, radius_m=400.0, limit=1)
+    if near_stops:
+        stop = near_stops[0]
+        return ReversePlaceResponse(
+            name=str(stop["name"]),
+            name_bn=stop.get("name_bn"),
+            subtitle=stop.get("landmark_hint_bn")
+            if lang == "bn" and stop.get("landmark_hint_bn")
+            else stop.get("landmark_hint"),
+            stop_id=str(stop["id"]),
+            lat=lat,
+            lng=lng,
+        )
+
+    cache_key = (round(lat, 4), round(lng, 4), lang)
+    if cache_key in _reverse_cache:
+        cached = _reverse_cache[cache_key]
+        return cached.model_copy(update={"lat": lat, "lng": lng})
+
+    fallback_name = "বর্তমান অবস্থান" if lang == "bn" else "Current location"
+    if not photon_url:
+        return ReversePlaceResponse(name=fallback_name, lat=lat, lng=lng)
+
+    url = f"{photon_url.rstrip('/')}/reverse"
+    params = {"lat": lat, "lon": lng, "lang": "en"}
+    try:
+        if http_client is not None:
+            response = http_client.get(url, params=params, timeout=3.0)
+        else:
+            with httpx.Client(timeout=3.0) as client:
+                response = client.get(url, params=params)
+        response.raise_for_status()
+        payload = response.json()
+    except (httpx.HTTPError, ValueError):
+        return ReversePlaceResponse(name=fallback_name, lat=lat, lng=lng)
+
+    features = payload.get("features") or []
+    for feature in features:
+        props = feature.get("properties") or {}
+        primary, subtitle = _format_reverse_name(props)
+        if primary:
+            result = ReversePlaceResponse(
+                name=primary,
+                subtitle=subtitle,
+                lat=lat,
+                lng=lng,
+            )
+            _reverse_cache[cache_key] = result
+            return result
+
+    return ReversePlaceResponse(name=fallback_name, lat=lat, lng=lng)

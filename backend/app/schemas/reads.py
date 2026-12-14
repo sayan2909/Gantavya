@@ -21,6 +21,15 @@ class PlaceAutocompleteResponse(BaseModel):
     results: list[PlaceAutocompleteItem] = Field(default_factory=list)
 
 
+class ReversePlaceResponse(BaseModel):
+    name: str
+    name_bn: str | None = None
+    subtitle: str | None = None
+    stop_id: str | None = None
+    lat: float
+    lng: float
+
+
 class NearStopItem(BaseModel):
     id: str
     name: str
