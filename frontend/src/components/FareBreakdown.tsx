@@ -14,7 +14,7 @@ export function FareBreakdown({ journey }: { journey: Journey }) {
   const totalReports = journey.legs.reduce((sum, leg) => sum + (leg.fare?.n_reports ?? 0), 0);
 
   return (
-    <section className="space-y-3 rounded-2xl border border-border bg-surface p-4 shadow-sm">
+    <section className="space-y-3 rounded-3xl border border-border bg-surface p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-bold text-ink">{t("fareBreakdown")}</h2>
         <ConfidenceBadge
@@ -26,15 +26,15 @@ export function FareBreakdown({ journey }: { journey: Journey }) {
 
       {journey.fare.true_cost !== null ? (
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <div className="rounded-xl bg-surface-muted p-3">
+          <div className="rounded-2xl border border-border/60 bg-surface-muted/70 p-3.5">
             <p className="text-xs font-medium text-ink-muted">{t("ticketTotal")}</p>
-            <p className="mt-0.5 text-lg font-bold text-ink">
+            <p className="mt-0.5 text-lg font-extrabold text-ink">
               {formatRupees(journey.fare.ticket_total ?? 0)}
             </p>
           </div>
-          <div className="rounded-xl border border-brand/30 bg-blue-50/50 p-3">
+          <div className="rounded-2xl border border-blue-200 bg-[#eef5ff] p-3.5">
             <p className="text-xs font-medium text-ink-muted">{t("trueCost")}</p>
-            <p className="mt-0.5 text-lg font-bold text-ink">
+            <p className="mt-0.5 text-lg font-extrabold text-ink">
               {tCommon("approx", { amount: formatRupees(journey.fare.true_cost) })}
             </p>
             {range ? (

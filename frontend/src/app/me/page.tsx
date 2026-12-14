@@ -68,48 +68,48 @@ export default function MePage() {
   }
 
   return (
-    <main className="mx-auto max-w-xl space-y-5 px-4 py-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold text-ink">{t("meTitle")}</h1>
+    <main className="mx-auto max-w-2xl space-y-6 px-4 py-7 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-5 shadow-sm sm:p-6">
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t("meTitle")}</h1>
         <button
           type="button"
           onClick={async () => {
             await logout();
             router.replace("/");
           }}
-          className="tap-target rounded-xl border border-border bg-surface px-3.5 py-2 text-sm font-semibold text-ink hover:bg-surface-muted"
+          className="tap-target rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink shadow-sm transition hover:bg-surface-muted"
         >
           {tNav("signOut")}
         </button>
       </div>
 
-      <section className="space-y-2 rounded-2xl border border-border bg-surface p-4 text-sm shadow-sm">
-        <p>
-          <span className="font-semibold text-ink-muted">{t("emailField")}: </span>
-          <span className="font-medium text-ink">{user.email}</span>
-        </p>
-        <p>
-          <span className="font-semibold text-ink-muted">{t("roleField")}: </span>
-          <span className="font-medium text-ink">{user.role}</span>
-        </p>
-        <p>
-          <span className="font-semibold text-ink-muted">{t("trustField")}: </span>
-          <span className="font-medium text-ink">{user.trust_score.toFixed(2)}</span>
-        </p>
+      <section className="grid grid-cols-1 gap-3 rounded-3xl border border-border bg-surface p-5 text-sm shadow-sm sm:grid-cols-3">
+        <div className="rounded-2xl bg-surface-muted/70 p-3">
+          <span className="block text-xs font-semibold text-ink-muted">{t("emailField")}</span>
+          <span className="mt-0.5 block truncate font-bold text-ink">{user.email}</span>
+        </div>
+        <div className="rounded-2xl bg-surface-muted/70 p-3">
+          <span className="block text-xs font-semibold text-ink-muted">{t("roleField")}</span>
+          <span className="mt-0.5 block font-bold uppercase text-ink">{user.role}</span>
+        </div>
+        <div className="rounded-2xl bg-[#eef5ff] p-3">
+          <span className="block text-xs font-semibold text-ink-muted">{t("trustField")}</span>
+          <span className="mt-0.5 block font-extrabold text-highlight">{user.trust_score.toFixed(2)}</span>
+        </div>
       </section>
 
       <form
         onSubmit={handleSave}
-        className="space-y-4 rounded-2xl border border-border bg-surface p-4 shadow-sm"
+        className="space-y-4 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6"
       >
-        <label className="block space-y-1 text-sm font-semibold text-ink">
+        <label className="block space-y-1.5 text-sm font-semibold text-ink">
           <span>{t("displayNameLabel")}</span>
           <input
             type="text"
             maxLength={100}
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            className="min-h-[48px] w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-base"
+            className="min-h-[48px] w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2.5 text-base text-ink transition focus:border-highlight focus:bg-surface"
           />
         </label>
 
@@ -121,10 +121,10 @@ export default function MePage() {
                 key={lang}
                 type="button"
                 onClick={() => setLanguage(lang)}
-                className={`tap-target rounded-xl border text-sm font-semibold ${
+                className={`tap-target rounded-full border text-sm font-semibold transition ${
                   language === lang
-                    ? "border-brand bg-brand text-brand-ink"
-                    : "border-border bg-surface-muted text-ink"
+                    ? "border-brand bg-brand text-brand-ink shadow-sm"
+                    : "border-border bg-surface-muted/60 text-ink hover:bg-surface-muted"
                 }`}
               >
                 {lang === "bn" ? "বাংলা (bn)" : "English (en)"}
@@ -142,7 +142,7 @@ export default function MePage() {
         <button
           type="submit"
           disabled={saving}
-          className="tap-target w-full rounded-xl bg-brand px-4 py-3 text-base font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-50"
+          className="tap-target w-full rounded-full bg-brand px-5 py-3 text-base font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover disabled:opacity-50"
         >
           {saving ? "..." : t("saveProfile")}
         </button>
@@ -151,21 +151,21 @@ export default function MePage() {
       <div className="flex flex-wrap gap-2">
         <Link
           href="/trips"
-          className="tap-target inline-flex items-center rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink"
+          className="tap-target inline-flex items-center rounded-full border border-border bg-surface px-5 py-2 text-sm font-semibold text-ink shadow-sm transition hover:bg-surface-muted"
         >
           {t("savedTripsLink")}
         </Link>
         {user.role === "admin" || user.role === "moderator" ? (
           <Link
             href="/admin"
-            className="tap-target inline-flex items-center rounded-xl border border-brand bg-surface px-4 py-2 text-sm font-semibold text-brand"
+            className="tap-target inline-flex items-center rounded-full border border-brand bg-surface px-5 py-2 text-sm font-semibold text-brand transition hover:bg-surface-muted"
           >
             {t("adminLink")}
           </Link>
         ) : null}
       </div>
 
-      <section className="space-y-3 rounded-2xl border border-red-300 bg-red-50 p-4">
+      <section className="space-y-3 rounded-3xl border border-red-300 bg-red-50 p-5">
         <h2 className="text-base font-bold text-red-900">{t("deleteSectionTitle")}</h2>
         <p className="text-sm text-red-900/90">{t("deleteSectionBody")}</p>
 
@@ -173,7 +173,7 @@ export default function MePage() {
           <button
             type="button"
             onClick={() => setConfirmDelete(true)}
-            className="tap-target rounded-xl border border-red-700 bg-surface px-4 py-2 text-sm font-bold text-red-700"
+            className="tap-target rounded-full border border-red-700 bg-surface px-5 py-2 text-sm font-bold text-red-700 transition hover:bg-red-50"
           >
             {t("deleteButton")}
           </button>
@@ -183,14 +183,14 @@ export default function MePage() {
               type="button"
               disabled={deleting}
               onClick={handleDelete}
-              className="tap-target rounded-xl bg-red-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+              className="tap-target rounded-full bg-red-700 px-5 py-2 text-sm font-bold text-white disabled:opacity-50"
             >
               {deleting ? "..." : t("deleteConfirm")}
             </button>
             <button
               type="button"
               onClick={() => setConfirmDelete(false)}
-              className="tap-target rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink"
+              className="tap-target rounded-full border border-border bg-surface px-5 py-2 text-sm font-semibold text-ink"
             >
               {t("cancel")}
             </button>

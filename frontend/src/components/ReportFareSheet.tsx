@@ -104,7 +104,7 @@ export function ReportFareSheet({ onQueuedOrSaved }: { onQueuedOrSaved?: () => v
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-4 rounded-2xl border border-border bg-surface p-4 shadow-sm"
+      className="space-y-5 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6"
     >
       <div className="sr-only" aria-hidden="true">
         <input
@@ -169,10 +169,10 @@ export function ReportFareSheet({ onQueuedOrSaved }: { onQueuedOrSaved?: () => v
               key={preset}
               type="button"
               onClick={() => setAmount(String(preset))}
-              className={`min-h-[40px] rounded-lg border px-3 text-sm font-semibold ${
+              className={`min-h-[40px] rounded-full border px-3.5 text-sm font-semibold transition ${
                 amount === String(preset)
-                  ? "border-brand bg-brand text-brand-ink"
-                  : "border-border bg-surface-muted text-ink"
+                  ? "border-brand bg-brand text-brand-ink shadow-sm"
+                  : "border-border bg-surface-muted/60 text-ink hover:bg-surface-muted"
               }`}
             >
               ₹{preset}
@@ -189,7 +189,7 @@ export function ReportFareSheet({ onQueuedOrSaved }: { onQueuedOrSaved?: () => v
             required
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="min-h-[48px] w-full rounded-xl border border-border bg-surface px-3 py-2 text-base text-ink"
+            className="min-h-[48px] w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2.5 text-base text-ink transition focus:border-highlight focus:bg-surface"
           />
         </label>
 
@@ -199,10 +199,10 @@ export function ReportFareSheet({ onQueuedOrSaved }: { onQueuedOrSaved?: () => v
               key={basis}
               type="button"
               onClick={() => setFareBasis(basis)}
-              className={`tap-target rounded-xl border text-sm font-semibold ${
+              className={`tap-target rounded-full border text-sm font-semibold transition ${
                 fareBasis === basis
-                  ? "border-brand bg-brand text-brand-ink"
-                  : "border-border bg-surface text-ink"
+                  ? "border-brand bg-brand text-brand-ink shadow-sm"
+                  : "border-border bg-surface text-ink hover:bg-surface-muted"
               }`}
             >
               {basis === "per_person" ? tCommon("perPerson") : tCommon("perVehicle")}
@@ -219,10 +219,10 @@ export function ReportFareSheet({ onQueuedOrSaved }: { onQueuedOrSaved?: () => v
               key={band}
               type="button"
               onClick={() => setTimeBand(band)}
-              className={`tap-target rounded-xl border px-2 text-xs font-semibold sm:text-sm ${
+              className={`tap-target rounded-full border px-2 text-xs font-semibold transition sm:text-sm ${
                 timeBand === band
-                  ? "border-brand bg-brand text-brand-ink"
-                  : "border-border bg-surface text-ink"
+                  ? "border-brand bg-brand text-brand-ink shadow-sm"
+                  : "border-border bg-surface text-ink hover:bg-surface-muted"
               }`}
             >
               {t(band)}
@@ -242,9 +242,10 @@ export function ReportFareSheet({ onQueuedOrSaved }: { onQueuedOrSaved?: () => v
       <button
         type="submit"
         disabled={submitting || !legId || !amount}
-        className="tap-target w-full rounded-xl bg-brand px-4 py-3 text-base font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-50"
+        className="tap-target flex w-full items-center justify-center gap-2 rounded-full bg-brand px-5 py-3 text-base font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover disabled:opacity-50"
       >
-        {submitting ? "..." : t("submitFare")}
+        <span>{submitting ? "..." : t("submitFare")}</span>
+        <span aria-hidden="true">→</span>
       </button>
     </form>
   );

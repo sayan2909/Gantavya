@@ -19,19 +19,19 @@ export default function SharedJourneyPage() {
   });
 
   return (
-    <main className="mx-auto max-w-2xl space-y-4 px-4 py-5">
-      <div className="rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-900">
+    <main className="mx-auto max-w-4xl space-y-5 px-4 py-7 sm:px-6">
+      <div className="rounded-2xl border border-blue-200 bg-[#eef5ff] px-4 py-3 text-xs font-semibold text-blue-900">
         {t("sharedBanner")}
       </div>
 
       {query.isPending ? (
-        <div className="h-64 animate-pulse rounded-2xl bg-surface-muted" />
+        <div className="h-64 animate-pulse rounded-3xl bg-surface-muted" />
       ) : query.isError || !query.data ? (
-        <div className="rounded-2xl border border-border bg-surface p-6 text-center">
+        <div className="rounded-3xl border border-border bg-surface p-8 text-center shadow-sm">
           <p className="text-sm text-ink-muted">{t("notFound")}</p>
           <Link
             href="/"
-            className="tap-target mt-4 inline-flex items-center rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-brand-ink"
+            className="tap-target mt-4 inline-flex items-center rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink"
           >
             {t("backToResults")}
           </Link>

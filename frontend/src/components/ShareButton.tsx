@@ -50,19 +50,19 @@ export function ShareButton({ journey }: { journey: Journey }) {
         type="button"
         onClick={handleShare}
         disabled={busy}
-        className="tap-target inline-flex w-full items-center justify-center rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:bg-surface-muted disabled:opacity-60"
+        className="tap-target inline-flex w-full items-center justify-center rounded-full border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-surface-muted disabled:opacity-60"
       >
         {busy ? t("sharing") : t("share")}
       </button>
 
       {shareUrl ? (
-        <div className="flex flex-wrap gap-2 rounded-xl border border-border bg-surface-muted p-2.5">
+        <div className="flex flex-wrap gap-2 rounded-2xl border border-border bg-surface-muted p-2.5">
           {whatsappHref ? (
             <a
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="tap-target inline-flex flex-1 items-center justify-center rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white"
+              className="tap-target inline-flex flex-1 items-center justify-center rounded-full bg-emerald-700 px-3 py-2 text-xs font-semibold text-white"
             >
               {t("shareWhatsapp")}
             </a>
@@ -70,7 +70,7 @@ export function ShareButton({ journey }: { journey: Journey }) {
           <button
             type="button"
             onClick={handleCopy}
-            className="tap-target inline-flex flex-1 items-center justify-center rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-ink"
+            className="tap-target inline-flex flex-1 items-center justify-center rounded-full border border-border bg-surface px-3 py-2 text-xs font-semibold text-ink"
           >
             {copied ? t("copied") : t("copyLink")}
           </button>

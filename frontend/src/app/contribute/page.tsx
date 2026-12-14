@@ -218,12 +218,12 @@ export default function ContributePage() {
 
   function renderSignInGate() {
     return (
-      <div className="space-y-3 rounded-2xl border border-border bg-surface p-5 text-center shadow-sm">
+      <div className="space-y-3 rounded-3xl border border-border bg-surface p-6 text-center shadow-sm">
         <h2 className="text-base font-bold text-ink">{t("signInRequiredTitle")}</h2>
         <p className="text-sm text-ink-muted">{t("signInRequiredBody")}</p>
         <Link
           href="/login?returnTo=/contribute"
-          className="tap-target inline-flex items-center justify-center rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-brand-ink"
+          className="tap-target inline-flex items-center justify-center rounded-full bg-brand px-6 py-2.5 text-sm font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover"
         >
           {t("signInCta")}
         </Link>
@@ -232,10 +232,12 @@ export default function ContributePage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl space-y-5 px-4 py-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold text-ink">{t("title")}</h1>
-        <p className="text-sm text-ink-muted">{t("subtitle")}</p>
+    <main className="mx-auto max-w-4xl space-y-6 px-4 py-7 sm:px-6">
+      <header className="space-y-2 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-6 shadow-sm">
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+          {t("title")}
+        </h1>
+        <p className="text-sm leading-relaxed text-ink-muted sm:text-base">{t("subtitle")}</p>
       </header>
 
       {queuedCount > 0 ? (
@@ -260,10 +262,10 @@ export default function ContributePage() {
             role="tab"
             aria-selected={tab === item.id}
             onClick={() => setTab(item.id)}
-            className={`tap-target flex-1 rounded-xl border px-3 py-2 text-xs font-bold sm:text-sm ${
+            className={`tap-target flex-1 rounded-full border px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
               tab === item.id
-                ? "border-brand bg-brand text-brand-ink"
-                : "border-border bg-surface text-ink"
+                ? "border-brand bg-brand text-brand-ink shadow-sm"
+                : "border-border bg-surface text-ink hover:bg-surface-muted"
             }`}
           >
             {item.label}
@@ -276,7 +278,7 @@ export default function ContributePage() {
       {tab === "problem" ? (
         <form
           onSubmit={handleProblemSubmit}
-          className="space-y-4 rounded-2xl border border-border bg-surface p-4 shadow-sm"
+          className="space-y-4 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6"
         >
           <div className="sr-only" aria-hidden="true">
             <input
@@ -302,10 +304,10 @@ export default function ContributePage() {
                   key={k.id}
                   type="button"
                   onClick={() => setProblemKind(k.id)}
-                  className={`tap-target rounded-xl border px-3 py-2 text-xs font-semibold ${
+                  className={`tap-target rounded-full border px-3 py-2 text-xs font-semibold transition ${
                     problemKind === k.id
-                      ? "border-brand bg-brand text-brand-ink"
-                      : "border-border bg-surface-muted text-ink"
+                      ? "border-brand bg-brand text-brand-ink shadow-sm"
+                      : "border-border bg-surface-muted/60 text-ink hover:bg-surface-muted"
                   }`}
                 >
                   {k.label}
@@ -322,7 +324,7 @@ export default function ContributePage() {
               value={problemNote}
               placeholder={t("problemNotePlaceholder")}
               onChange={(e) => setProblemNote(e.target.value)}
-              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-base"
+              className="w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2.5 text-base text-ink transition focus:border-highlight focus:bg-surface"
             />
           </label>
 
@@ -337,7 +339,7 @@ export default function ContributePage() {
           <button
             type="submit"
             disabled={problemBusy}
-            className="tap-target w-full rounded-xl bg-brand px-4 py-3 text-base font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-50"
+            className="tap-target w-full rounded-full bg-brand px-5 py-3 text-base font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover disabled:opacity-50"
           >
             {problemBusy ? "..." : t("submitProblem")}
           </button>
@@ -347,7 +349,7 @@ export default function ContributePage() {
       {tab === "missing" ? (
         <form
           onSubmit={handleMissingSubmit}
-          className="space-y-4 rounded-2xl border border-border bg-surface p-4 shadow-sm"
+          className="space-y-4 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6"
         >
           <h2 className="text-base font-bold text-ink">{t("missingStopTitle")}</h2>
           <div className="sr-only" aria-hidden="true">
@@ -368,7 +370,7 @@ export default function ContributePage() {
               value={missingName}
               placeholder={t("missingStopNamePlaceholder")}
               onChange={(e) => setMissingName(e.target.value)}
-              className="min-h-[48px] w-full rounded-xl border border-border bg-surface px-3 py-2 text-base"
+              className="min-h-[48px] w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2.5 text-base text-ink transition focus:border-highlight focus:bg-surface"
             />
           </label>
 
@@ -379,7 +381,7 @@ export default function ContributePage() {
               value={missingDetails}
               placeholder={t("missingDetailsPlaceholder")}
               onChange={(e) => setMissingDetails(e.target.value)}
-              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-base"
+              className="w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2.5 text-base text-ink transition focus:border-highlight focus:bg-surface"
             />
           </label>
 
@@ -394,7 +396,7 @@ export default function ContributePage() {
           <button
             type="submit"
             disabled={missingBusy}
-            className="tap-target w-full rounded-xl bg-brand px-4 py-3 text-base font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-50"
+            className="tap-target w-full rounded-full bg-brand px-5 py-3 text-base font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover disabled:opacity-50"
           >
             {missingBusy ? "..." : t("submitMissing")}
           </button>
@@ -407,7 +409,7 @@ export default function ContributePage() {
           : (
             <form
               onSubmit={handleAddStop}
-              className="space-y-4 rounded-2xl border border-border bg-surface p-4 shadow-sm"
+              className="space-y-4 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6"
             >
               <label className="block space-y-1 text-sm font-semibold text-ink">
                 <span>{t("stopNameLabel")}</span>
@@ -416,7 +418,7 @@ export default function ContributePage() {
                   required
                   value={stopName}
                   onChange={(e) => setStopName(e.target.value)}
-                  className="min-h-[48px] w-full rounded-xl border border-border bg-surface px-3 py-2 text-base"
+                  className="min-h-[48px] w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2 text-base focus:border-highlight focus:bg-surface"
                 />
               </label>
 
@@ -426,7 +428,7 @@ export default function ContributePage() {
                   type="text"
                   value={stopNameBn}
                   onChange={(e) => setStopNameBn(e.target.value)}
-                  className="min-h-[48px] w-full rounded-xl border border-border bg-surface px-3 py-2 text-base"
+                  className="min-h-[48px] w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2 text-base focus:border-highlight focus:bg-surface"
                 />
               </label>
 
@@ -435,7 +437,7 @@ export default function ContributePage() {
                 <select
                   value={stopType}
                   onChange={(e) => setStopType(e.target.value)}
-                  className="min-h-[48px] w-full rounded-xl border border-border bg-surface px-3 py-2 text-base"
+                  className="min-h-[48px] w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2 text-base focus:border-highlight focus:bg-surface"
                 >
                   {STOP_TYPES.map((st) => (
                     <option key={st} value={st}>
@@ -454,7 +456,7 @@ export default function ContributePage() {
                     required
                     value={stopLat}
                     onChange={(e) => setStopLat(e.target.value)}
-                    className="min-h-[48px] w-full rounded-xl border border-border bg-surface px-3 py-2 text-base"
+                    className="min-h-[48px] w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2 text-base focus:border-highlight focus:bg-surface"
                   />
                 </label>
                 <label className="block space-y-1 text-sm font-semibold text-ink">
@@ -465,7 +467,7 @@ export default function ContributePage() {
                     required
                     value={stopLng}
                     onChange={(e) => setStopLng(e.target.value)}
-                    className="min-h-[48px] w-full rounded-xl border border-border bg-surface px-3 py-2 text-base"
+                    className="min-h-[48px] w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2 text-base focus:border-highlight focus:bg-surface"
                   />
                 </label>
               </div>
@@ -476,7 +478,7 @@ export default function ContributePage() {
                   type="text"
                   value={stopHint}
                   onChange={(e) => setStopHint(e.target.value)}
-                  className="min-h-[48px] w-full rounded-xl border border-border bg-surface px-3 py-2 text-base"
+                  className="min-h-[48px] w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2 text-base focus:border-highlight focus:bg-surface"
                 />
               </label>
 
@@ -491,7 +493,7 @@ export default function ContributePage() {
               <button
                 type="submit"
                 disabled={stopBusy}
-                className="tap-target w-full rounded-xl bg-brand px-4 py-3 text-base font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-50"
+                className="tap-target w-full rounded-full bg-brand px-5 py-3 text-base font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover disabled:opacity-50"
               >
                 {stopBusy ? "..." : t("submitStop")}
               </button>
@@ -505,7 +507,7 @@ export default function ContributePage() {
           : (
             <form
               onSubmit={handleAddRoute}
-              className="space-y-4 rounded-2xl border border-border bg-surface p-4 shadow-sm"
+              className="space-y-4 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6"
             >
               <PlaceInput
                 label={t("fromStopLabel")}
@@ -525,7 +527,7 @@ export default function ContributePage() {
                 <select
                   value={routeMode}
                   onChange={(e) => setRouteMode(e.target.value)}
-                  className="min-h-[48px] w-full rounded-xl border border-border bg-surface px-3 py-2 text-base"
+                  className="min-h-[48px] w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2 text-base focus:border-highlight focus:bg-surface"
                 >
                   {ROUTE_MODES.map((m) => (
                     <option key={m} value={m}>
@@ -541,10 +543,10 @@ export default function ContributePage() {
                     key={basis}
                     type="button"
                     onClick={() => setRouteBasis(basis)}
-                    className={`tap-target rounded-xl border text-sm font-semibold ${
+                    className={`tap-target rounded-full border text-sm font-semibold transition ${
                       routeBasis === basis
-                        ? "border-brand bg-brand text-brand-ink"
-                        : "border-border bg-surface text-ink"
+                        ? "border-brand bg-brand text-brand-ink shadow-sm"
+                        : "border-border bg-surface text-ink hover:bg-surface-muted"
                     }`}
                   >
                     {basis === "per_person" ? tCommon("perPerson") : tCommon("perVehicle")}
@@ -561,7 +563,7 @@ export default function ContributePage() {
                   required
                   value={routeMinutes}
                   onChange={(e) => setRouteMinutes(e.target.value)}
-                  className="min-h-[48px] w-full rounded-xl border border-border bg-surface px-3 py-2 text-base"
+                  className="min-h-[48px] w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2 text-base focus:border-highlight focus:bg-surface"
                 />
               </label>
 
@@ -574,7 +576,7 @@ export default function ContributePage() {
                     max={20000}
                     value={routeLow}
                     onChange={(e) => setRouteLow(e.target.value)}
-                    className="min-h-[48px] w-full rounded-xl border border-border bg-surface px-3 py-2 text-base"
+                    className="min-h-[48px] w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2 text-base focus:border-highlight focus:bg-surface"
                   />
                 </label>
                 <label className="block space-y-1 text-sm font-semibold text-ink">
@@ -585,7 +587,7 @@ export default function ContributePage() {
                     max={20000}
                     value={routeHigh}
                     onChange={(e) => setRouteHigh(e.target.value)}
-                    className="min-h-[48px] w-full rounded-xl border border-border bg-surface px-3 py-2 text-base"
+                    className="min-h-[48px] w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2 text-base focus:border-highlight focus:bg-surface"
                   />
                 </label>
               </div>
@@ -601,7 +603,7 @@ export default function ContributePage() {
               <button
                 type="submit"
                 disabled={routeBusy}
-                className="tap-target w-full rounded-xl bg-brand px-4 py-3 text-base font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-50"
+                className="tap-target w-full rounded-full bg-brand px-5 py-3 text-base font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover disabled:opacity-50"
               >
                 {routeBusy ? "..." : t("submitRoute")}
               </button>

@@ -34,11 +34,11 @@ function JourneyPageContent() {
 
   if (!searchId || !journeyId) {
     return (
-      <div className="rounded-2xl border border-border bg-surface p-6 text-center">
+      <div className="rounded-3xl border border-border bg-surface p-8 text-center shadow-sm">
         <p className="text-sm text-ink-muted">{t("notFound")}</p>
         <Link
           href="/"
-          className="tap-target mt-4 inline-flex items-center rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-brand-ink"
+          className="tap-target mt-4 inline-flex items-center rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink"
         >
           {t("backToResults")}
         </Link>
@@ -50,18 +50,18 @@ function JourneyPageContent() {
     return (
       <div className="space-y-3">
         <p className="text-sm text-ink-muted">{t("loading")}</p>
-        <div className="h-64 animate-pulse rounded-2xl bg-surface-muted" />
+        <div className="h-64 animate-pulse rounded-3xl bg-surface-muted" />
       </div>
     );
   }
 
   if (query.isError || !query.data) {
     return (
-      <div className="rounded-2xl border border-border bg-surface p-6 text-center">
+      <div className="rounded-3xl border border-border bg-surface p-8 text-center shadow-sm">
         <p className="text-sm text-ink-muted">{t("notFound")}</p>
         <Link
           href="/"
-          className="tap-target mt-4 inline-flex items-center rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-brand-ink"
+          className="tap-target mt-4 inline-flex items-center rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink"
         >
           {t("backToResults")}
         </Link>
@@ -74,8 +74,8 @@ function JourneyPageContent() {
 
 export default function JourneyPage() {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-5">
-      <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-surface-muted" />}>
+    <main className="mx-auto max-w-4xl px-4 py-7 sm:px-6">
+      <Suspense fallback={<div className="h-64 animate-pulse rounded-3xl bg-surface-muted" />}>
         <JourneyPageContent />
       </Suspense>
     </main>

@@ -37,12 +37,12 @@ export function JourneyCard({ journey, searchId, groupSize }: JourneyCardProps) 
   )}&group=${groupSize}`;
 
   return (
-    <article className="space-y-3 rounded-2xl border border-border bg-surface p-4 shadow-sm">
+    <article className="space-y-4 rounded-3xl border border-border bg-surface p-5 shadow-sm transition hover:border-slate-300 hover:shadow-md">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {labelInfo ? (
             <span
-              className={`rounded-md border px-2 py-0.5 text-xs font-bold ${labelInfo.cls}`}
+              className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${labelInfo.cls}`}
             >
               {tResults(labelInfo.key)}
             </span>
@@ -102,7 +102,7 @@ export function JourneyCard({ journey, searchId, groupSize }: JourneyCardProps) 
         {journey.legs.map((leg, idx) => (
           <span key={`${leg.leg_id ?? leg.mode}-${idx}`} className="inline-flex items-center gap-1.5">
             {idx > 0 ? <span aria-hidden="true" className="text-ink-muted">→</span> : null}
-            <span className="rounded-md bg-surface-muted px-2 py-1">
+            <span className="rounded-full border border-border bg-surface-muted/70 px-3 py-1 font-semibold">
               {tModes.has(leg.mode) ? tModes(leg.mode as never) : leg.mode}
             </span>
           </span>
@@ -128,9 +128,10 @@ export function JourneyCard({ journey, searchId, groupSize }: JourneyCardProps) 
 
       <Link
         href={detailHref}
-        className="tap-target inline-flex w-full items-center justify-center rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-brand-ink transition hover:bg-brand-hover"
+        className="tap-target inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover"
       >
-        {tResults("viewGuide")}
+        <span>{tResults("viewGuide")}</span>
+        <span aria-hidden="true">→</span>
       </Link>
     </article>
   );

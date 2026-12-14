@@ -41,14 +41,14 @@ export function LegTimeline({ legs, groupSize }: LegTimelineProps) {
         return (
           <li
             key={`${leg.leg_id ?? leg.mode}-${idx}`}
-            className="space-y-2.5 rounded-2xl border border-border bg-surface p-4 shadow-sm"
+            className="space-y-3 rounded-3xl border border-border bg-surface p-5 shadow-sm"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand text-xs font-bold text-brand-ink">
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-brand text-xs font-bold text-brand-ink">
                   {idx + 1}
                 </span>
-                <span className="rounded-md bg-surface-muted px-2.5 py-1 text-sm font-bold text-ink">
+                <span className="rounded-full border border-border bg-surface-muted/70 px-3 py-1 text-xs font-bold text-ink">
                   {tModes.has(leg.mode) ? tModes(leg.mode as never) : leg.mode}
                 </span>
                 <span className="text-sm font-semibold text-ink-muted">
@@ -133,7 +133,7 @@ export function LegTimeline({ legs, groupSize }: LegTimelineProps) {
               <div>
                 <Link
                   href={`/stop/${encodeURIComponent(leg.from.id)}`}
-                  className="inline-flex min-h-[36px] items-center text-xs font-semibold text-brand underline"
+                  className="inline-flex min-h-[36px] items-center text-xs font-semibold text-highlight underline"
                 >
                   {t("stopDetailsLink")}: {pickStopName(leg.from, locale)}
                 </Link>

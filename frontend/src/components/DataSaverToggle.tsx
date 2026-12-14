@@ -28,7 +28,7 @@ export function DataSaverToggle() {
       aria-checked={enabled}
       onClick={handleToggle}
       title={t("dataSaverHint")}
-      className={`tap-target inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+      className={`tap-target inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
         enabled
           ? "border-amber-700 bg-amber-100 text-amber-950"
           : "border-border bg-surface text-ink hover:bg-surface-muted"

@@ -60,22 +60,24 @@ export default async function StopDetailPage({
     : null;
 
   return (
-    <main className="mx-auto max-w-2xl space-y-5 px-4 py-5">
-      <header className="space-y-2 rounded-2xl border border-border bg-surface p-4 shadow-sm">
+    <main className="mx-auto max-w-4xl space-y-6 px-4 py-7 sm:px-6">
+      <header className="space-y-3 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-6 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h1 className="text-2xl font-bold text-ink">{pickStopName(stop, locale)}</h1>
+            <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+              {pickStopName(stop, locale)}
+            </h1>
             {stop.name_bn && locale === "en" ? (
-              <p className="text-sm text-ink-muted">{stop.name_bn}</p>
+              <p className="mt-0.5 text-sm text-ink-muted">{stop.name_bn}</p>
             ) : null}
           </div>
-          <span className="rounded-md bg-surface-muted px-2.5 py-1 text-xs font-semibold uppercase text-ink-muted">
+          <span className="rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">
             {stop.type.replace(/_/g, " ")}
           </span>
         </div>
 
         {stop.landmark_hint ? (
-          <p className="text-sm text-ink">{stop.landmark_hint}</p>
+          <p className="text-sm leading-relaxed text-ink">{stop.landmark_hint}</p>
         ) : null}
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -84,9 +86,10 @@ export default async function StopDetailPage({
           ) : null}
           <Link
             href="/"
-            className="tap-target inline-flex items-center rounded-xl bg-brand px-3.5 py-2 text-xs font-semibold text-brand-ink"
+            className="tap-target inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2 text-xs font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover"
           >
-            {t("searchFromHere")}
+            <span>{t("searchFromHere")}</span>
+            <span aria-hidden="true">→</span>
           </Link>
         </div>
       </header>
@@ -110,26 +113,26 @@ export default async function StopDetailPage({
       <section className="space-y-3">
         <h2 className="text-lg font-bold text-ink">{t("outgoingLegs")}</h2>
         {stop.outgoing_legs.length === 0 ? (
-          <p className="rounded-2xl border border-border bg-surface p-4 text-sm text-ink-muted">
+          <p className="rounded-3xl border border-border bg-surface p-5 text-sm text-ink-muted shadow-sm">
             {t("noOutgoing")}
           </p>
         ) : (
-          <ul className="space-y-2.5">
+          <ul className="space-y-3">
             {stop.outgoing_legs.map((leg) => {
               const range = leg.fare ? formatFareRange(leg.fare.low, leg.fare.high) : null;
               return (
                 <li
                   key={leg.id}
-                  className="space-y-2 rounded-2xl border border-border bg-surface p-4 shadow-sm"
+                  className="space-y-2.5 rounded-3xl border border-border bg-surface p-5 shadow-sm"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="rounded-md bg-surface-muted px-2 py-1 text-xs font-bold text-ink">
+                      <span className="rounded-full border border-border bg-surface-muted/70 px-3 py-1 text-xs font-bold text-ink">
                         {tModes.has(leg.mode) ? tModes(leg.mode as never) : leg.mode}
                       </span>
                       <Link
                         href={`/stop/${encodeURIComponent(leg.to_stop.id ?? "")}`}
-                        className="font-semibold text-brand hover:underline"
+                        className="font-bold text-highlight hover:underline"
                       >
                         → {pickStopName(leg.to_stop, locale)}
                       </Link>
@@ -168,15 +171,15 @@ export default async function StopDetailPage({
       <section className="space-y-3">
         <h2 className="text-lg font-bold text-ink">{t("recentFares")}</h2>
         {stop.recent_fares.length === 0 ? (
-          <p className="rounded-2xl border border-border bg-surface p-4 text-sm text-ink-muted">
+          <p className="rounded-3xl border border-border bg-surface p-5 text-sm text-ink-muted shadow-sm">
             {t("noRecentFares")}
           </p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="space-y-2.5">
             {stop.recent_fares.map((obs) => (
               <li
                 key={obs.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-surface px-4 py-3 text-sm shadow-sm"
               >
                 <span className="font-semibold text-ink">
                   {formatRupees(obs.amount)} ·{" "}

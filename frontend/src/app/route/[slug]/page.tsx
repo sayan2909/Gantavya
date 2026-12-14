@@ -73,35 +73,36 @@ export default async function RouteSlugPage({
   )}&pref=cheapest&group=1`;
 
   return (
-    <main className="mx-auto max-w-2xl space-y-5 px-4 py-5">
-      <header className="space-y-2 rounded-2xl border border-border bg-surface p-4 shadow-sm">
-        <h1 className="text-2xl font-bold text-ink">{title}</h1>
-        <p className="text-sm font-medium text-ink-muted">
+    <main className="mx-auto max-w-4xl space-y-6 px-4 py-7 sm:px-6">
+      <header className="space-y-3 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-6 shadow-sm">
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{title}</h1>
+        <p className="text-sm font-semibold text-highlight">
           {t("corridor", { from: fromName, to: toName })}
         </p>
-        {intro ? <p className="text-sm text-ink">{intro}</p> : null}
+        {intro ? <p className="max-w-2xl text-sm leading-relaxed text-ink-muted">{intro}</p> : null}
         <div className="pt-1">
           <Link
             href={interactiveHref}
-            className="tap-target inline-flex items-center rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-brand-ink"
+            className="tap-target inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-xs font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover"
           >
-            {t("openInteractive")}
+            <span>{t("openInteractive")}</span>
+            <span aria-hidden="true">→</span>
           </Link>
         </div>
       </header>
 
       {notice ? (
-        <p className="rounded-xl border border-amber-400 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+        <p className="rounded-2xl border border-amber-400 bg-amber-50 px-4 py-3 text-sm text-amber-950">
           {notice}
         </p>
       ) : null}
 
       {journeys.length === 0 ? (
-        <p className="rounded-2xl border border-border bg-surface p-5 text-sm text-ink-muted">
+        <p className="rounded-3xl border border-border bg-surface p-6 text-sm text-ink-muted shadow-sm">
           {t("noJourneys")}
         </p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-4">
           {journeys.map((journey) => {
             const range = formatFareRange(journey.fare.low, journey.fare.high);
             const totalReports = journey.legs.reduce(
@@ -122,13 +123,13 @@ export default async function RouteSlugPage({
             return (
               <li
                 key={journey.id}
-                className="space-y-2.5 rounded-2xl border border-border bg-surface p-4 shadow-sm"
+                className="space-y-3 rounded-3xl border border-border bg-surface p-5 shadow-sm"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <TierBadge tier={journey.tier} />
                     {journey.label ? (
-                      <span className="rounded bg-surface-muted px-2 py-0.5 text-xs font-bold text-ink">
+                      <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-bold text-ink">
                         {journey.label}
                       </span>
                     ) : null}
@@ -161,7 +162,7 @@ export default async function RouteSlugPage({
                   {journey.legs.map((leg, idx) => (
                     <span key={`${leg.mode}-${idx}`} className="inline-flex items-center gap-1.5">
                       {idx > 0 ? <span aria-hidden="true">→</span> : null}
-                      <span className="rounded bg-surface-muted px-2 py-0.5">
+                      <span className="rounded-full border border-border bg-surface-muted/70 px-3 py-1 font-semibold">
                         {tModes.has(leg.mode) ? tModes(leg.mode as never) : leg.mode}
                       </span>
                     </span>

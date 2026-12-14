@@ -17,7 +17,7 @@ export function TierBadge({ tier }: TierBadgeProps) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold ${TIER_STYLES[tier]}`}
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${TIER_STYLES[tier]}`}
     >
       <svg aria-hidden="true" className="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
         {tier === 1 ? (

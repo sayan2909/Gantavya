@@ -73,7 +73,7 @@ export function TripFeedbackSheet({ journey, searchId }: TripFeedbackSheetProps)
           setSubmitted(false);
           setOpen(true);
         }}
-        className="tap-target inline-flex w-full items-center justify-center rounded-xl border border-brand bg-surface px-4 py-2.5 text-sm font-semibold text-brand hover:bg-surface-muted"
+        className="tap-target inline-flex w-full items-center justify-center rounded-full border border-brand bg-surface px-4 py-2.5 text-sm font-semibold text-brand transition hover:bg-surface-muted"
       >
         {t("tookTrip")}
       </button>
@@ -81,7 +81,7 @@ export function TripFeedbackSheet({ journey, searchId }: TripFeedbackSheetProps)
       <dialog
         ref={dialogRef}
         onClose={() => setOpen(false)}
-        className="m-auto w-full max-w-md rounded-2xl border border-border bg-surface p-0 text-ink shadow-xl backdrop:bg-black/50"
+        className="m-auto w-full max-w-md rounded-3xl border border-border bg-surface p-0 text-ink shadow-xl backdrop:bg-black/50"
       >
         <div className="space-y-4 p-5">
           <div className="flex items-center justify-between gap-2">
@@ -119,7 +119,7 @@ export function TripFeedbackSheet({ journey, searchId }: TripFeedbackSheetProps)
                   max={1440}
                   value={actualMinutes}
                   onChange={(e) => setActualMinutes(e.target.value)}
-                  className="min-h-[44px] w-full rounded-xl border border-border bg-surface px-3 py-2 text-base"
+                  className="min-h-[44px] w-full rounded-xl border border-border bg-surface-muted/50 px-3 py-2 text-base text-ink transition focus:border-highlight focus:bg-surface"
                 />
               </label>
 
@@ -131,7 +131,7 @@ export function TripFeedbackSheet({ journey, searchId }: TripFeedbackSheetProps)
                   max={20000}
                   value={actualCost}
                   onChange={(e) => setActualCost(e.target.value)}
-                  className="min-h-[44px] w-full rounded-xl border border-border bg-surface px-3 py-2 text-base"
+                  className="min-h-[44px] w-full rounded-xl border border-border bg-surface-muted/50 px-3 py-2 text-base text-ink transition focus:border-highlight focus:bg-surface"
                 />
               </label>
 
@@ -143,7 +143,7 @@ export function TripFeedbackSheet({ journey, searchId }: TripFeedbackSheetProps)
                   max={600}
                   value={delayMinutes}
                   onChange={(e) => setDelayMinutes(e.target.value)}
-                  className="min-h-[44px] w-full rounded-xl border border-border bg-surface px-3 py-2 text-base"
+                  className="min-h-[44px] w-full rounded-xl border border-border bg-surface-muted/50 px-3 py-2 text-base text-ink transition focus:border-highlight focus:bg-surface"
                 />
               </label>
 
@@ -155,10 +155,10 @@ export function TripFeedbackSheet({ journey, searchId }: TripFeedbackSheetProps)
                       key={val}
                       type="button"
                       onClick={() => setRating(val)}
-                      className={`tap-target rounded-xl border text-sm font-bold ${
+                      className={`tap-target rounded-full border text-sm font-bold transition ${
                         rating === val
                           ? "border-brand bg-brand text-brand-ink"
-                          : "border-border bg-surface text-ink"
+                          : "border-border bg-surface text-ink hover:bg-surface-muted"
                       }`}
                     >
                       {val}
@@ -173,14 +173,14 @@ export function TripFeedbackSheet({ journey, searchId }: TripFeedbackSheetProps)
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-base"
+                  className="w-full rounded-xl border border-border bg-surface-muted/50 px-3 py-2 text-base text-ink transition focus:border-highlight focus:bg-surface"
                 />
               </label>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="tap-target w-full rounded-xl bg-brand px-4 py-3 text-sm font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-60"
+                className="tap-target w-full rounded-full bg-brand px-4 py-3 text-sm font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover disabled:opacity-60"
               >
                 {submitting ? "..." : t("submitFeedback")}
               </button>

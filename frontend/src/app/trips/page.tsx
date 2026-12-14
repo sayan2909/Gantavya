@@ -41,20 +41,22 @@ export default function SavedTripsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl space-y-5 px-4 py-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold text-ink">{t("tripsTitle")}</h1>
+    <main className="mx-auto max-w-4xl space-y-6 px-4 py-7 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-5 shadow-sm sm:p-6">
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+          {t("tripsTitle")}
+        </h1>
         <DataSaverToggle />
       </div>
 
       {loading ? (
-        <div className="h-32 animate-pulse rounded-2xl bg-surface-muted" />
+        <div className="h-32 animate-pulse rounded-3xl bg-surface-muted" />
       ) : trips.length === 0 ? (
-        <p className="rounded-2xl border border-border bg-surface p-5 text-sm text-ink-muted">
+        <p className="rounded-3xl border border-border bg-surface p-6 text-sm text-ink-muted shadow-sm">
           {t("tripsEmpty")}
         </p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-4">
           {trips.map((entry) => {
             const firstLeg = entry.journey.legs[0];
             const lastLeg = entry.journey.legs[entry.journey.legs.length - 1];
@@ -67,12 +69,12 @@ export default function SavedTripsPage() {
             return (
               <li
                 key={entry.snapshotHash}
-                className="space-y-3 rounded-2xl border border-border bg-surface p-4 shadow-sm"
+                className="space-y-4 rounded-3xl border border-border bg-surface p-5 shadow-sm"
               >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <h2 className="font-bold text-ink">{routeTitle}</h2>
-                    <p className="text-xs text-ink-muted">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <h2 className="text-lg font-bold tracking-tight text-ink">{routeTitle}</h2>
+                    <p className="text-xs font-medium text-ink-muted">
                       {tCommon("minutes", { count: entry.journey.total_minutes })}
                       {entry.journey.fare.true_cost !== null
                         ? ` · ${tCommon("approx", { amount: formatRupees(entry.journey.fare.true_cost) })}`
@@ -86,14 +88,14 @@ export default function SavedTripsPage() {
                       onClick={() =>
                         setExpandedHash(expanded ? null : entry.snapshotHash)
                       }
-                      className="tap-target rounded-xl border border-border bg-surface-muted px-3 py-1.5 text-xs font-semibold text-ink"
+                      className="tap-target rounded-full border border-border bg-surface-muted px-4 py-1.5 text-xs font-semibold text-ink transition hover:bg-slate-200/70"
                     >
                       {expanded ? t("hideGuide") : t("openGuide")}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(entry)}
-                      className="tap-target rounded-xl border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-800"
+                      className="tap-target rounded-full border border-red-300 bg-red-50 px-4 py-1.5 text-xs font-semibold text-red-800 transition hover:bg-red-100"
                     >
                       {t("deleteTrip")}
                     </button>

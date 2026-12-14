@@ -71,11 +71,11 @@ function ResultsContent() {
 
   if (!origin || !destination) {
     return (
-      <div className="rounded-2xl border border-border bg-surface p-6 text-center">
+      <div className="rounded-3xl border border-border bg-surface p-8 text-center shadow-sm">
         <p className="text-base text-ink-muted">{t("missingParams")}</p>
         <Link
           href="/"
-          className="tap-target mt-4 inline-flex items-center justify-center rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-brand-ink"
+          className="tap-target mt-4 inline-flex items-center justify-center rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-brand-ink shadow-sm transition hover:bg-brand-hover"
         >
           {t("editSearch")}
         </Link>
@@ -84,25 +84,25 @@ function ResultsContent() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-xl font-bold text-ink">{t("title")}</h1>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-5 shadow-sm sm:p-6">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t("title")}</h1>
           {originName && destName ? (
-            <p className="text-sm text-ink-muted">
+            <p className="text-sm font-medium text-ink-muted">
               {originName} → {destName}
             </p>
           ) : null}
         </div>
         <Link
           href="/"
-          className="tap-target inline-flex items-center rounded-xl border border-border bg-surface px-3 py-2 text-sm font-semibold text-ink hover:bg-surface-muted"
+          className="tap-target inline-flex items-center rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink shadow-sm transition hover:bg-surface-muted"
         >
           {t("editSearch")}
         </Link>
       </div>
 
-      <div className="space-y-3 rounded-2xl border border-border bg-surface p-3.5">
+      <div className="space-y-3 rounded-3xl border border-border bg-surface p-5 shadow-sm">
         <PreferenceChips value={preference} onChange={(p) => updateParam("pref", p)} />
         <GroupSizeStepper value={groupSize} onChange={(g) => updateParam("group", String(g))} />
       </div>
@@ -113,36 +113,36 @@ function ResultsContent() {
           {[1, 2, 3].map((idx) => (
             <div
               key={idx}
-              className="h-44 animate-pulse rounded-2xl border border-border bg-surface-muted"
+              className="h-44 animate-pulse rounded-3xl border border-border bg-surface-muted"
             />
           ))}
         </div>
       ) : query.isError ? (
-        <div className="space-y-3 rounded-2xl border border-red-300 bg-red-50 p-5 text-center">
+        <div className="space-y-3 rounded-3xl border border-red-300 bg-red-50 p-6 text-center">
           <h2 className="text-base font-bold text-red-900">{t("errorTitle")}</h2>
           <div className="flex flex-wrap justify-center gap-3">
             <button
               type="button"
               onClick={() => query.refetch()}
-              className="tap-target rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-brand-ink"
+              className="tap-target rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink"
             >
               {t("retry")}
             </button>
             <Link
               href="/contribute"
-              className="tap-target inline-flex items-center rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink"
+              className="tap-target inline-flex items-center rounded-full border border-border bg-surface px-5 py-2.5 text-sm font-semibold text-ink"
             >
               {t("addWhatYouKnow")}
             </Link>
           </div>
         </div>
       ) : query.data && query.data.journeys.length === 0 ? (
-        <div className="space-y-3 rounded-2xl border border-border bg-surface p-6 text-center">
+        <div className="space-y-3 rounded-3xl border border-border bg-surface p-8 text-center shadow-sm">
           <h2 className="text-base font-bold text-ink">{t("emptyTitle")}</h2>
           <p className="text-sm text-ink-muted">{t("emptyBody")}</p>
           <Link
             href="/contribute"
-            className="tap-target inline-flex items-center justify-center rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-brand-ink"
+            className="tap-target inline-flex items-center justify-center rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink shadow-sm transition hover:bg-brand-hover"
           >
             {t("addWhatYouKnow")}
           </Link>
@@ -174,8 +174,8 @@ function ResultsContent() {
 
 export default function ResultsPage() {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-5">
-      <Suspense fallback={<div className="h-44 animate-pulse rounded-2xl bg-surface-muted" />}>
+    <main className="mx-auto max-w-4xl px-4 py-7 sm:px-6">
+      <Suspense fallback={<div className="h-44 animate-pulse rounded-3xl bg-surface-muted" />}>
         <ResultsContent />
       </Suspense>
     </main>

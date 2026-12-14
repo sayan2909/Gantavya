@@ -63,10 +63,10 @@ export function JourneyGuideView({
   }
 
   return (
-    <div className="space-y-4">
-      <header className="space-y-2 rounded-2xl border border-border bg-surface p-4 shadow-sm">
+    <div className="space-y-5">
+      <header className="space-y-2 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-bold text-ink">{t("title")}</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t("title")}</h1>
           <TierBadge tier={journey.tier} />
         </div>
         <p className="text-sm text-ink-muted">
@@ -82,7 +82,7 @@ export function JourneyGuideView({
         <button
           type="button"
           onClick={handleToggleSave}
-          className={`tap-target rounded-xl border px-4 py-2.5 text-sm font-semibold ${
+          className={`tap-target rounded-full border px-4 py-2.5 text-sm font-semibold transition ${
             saved
               ? "border-emerald-700 bg-emerald-50 text-emerald-900"
               : "border-border bg-surface text-ink hover:bg-surface-muted"
@@ -99,7 +99,7 @@ export function JourneyGuideView({
       <LegTimeline legs={journey.legs} groupSize={groupSize} />
 
       {journey.booking_links.length > 0 ? (
-        <section className="space-y-2 rounded-2xl border border-border bg-surface p-4 shadow-sm">
+        <section className="space-y-3 rounded-3xl border border-border bg-surface p-5 shadow-sm">
           <h2 className="text-base font-bold text-ink">{t("bookingLinks")}</h2>
           <div className="flex flex-wrap gap-2">
             {journey.booking_links.map((link) => (
@@ -108,7 +108,7 @@ export function JourneyGuideView({
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="tap-target inline-flex items-center justify-center rounded-xl border border-border bg-surface-muted px-4 py-2 text-sm font-semibold text-ink hover:bg-slate-200"
+                className="tap-target inline-flex items-center justify-center rounded-full border border-border bg-surface-muted px-4 py-2 text-sm font-semibold text-ink transition hover:bg-slate-200"
               >
                 {link.label}
               </a>

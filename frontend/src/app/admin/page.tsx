@@ -133,9 +133,9 @@ export default function AdminPage() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-4 py-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold text-ink">{t("title")}</h1>
+    <main className="mx-auto max-w-4xl space-y-6 px-4 py-7 sm:px-6">
+      <header className="space-y-1 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-6 shadow-sm">
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{t("title")}</h1>
         {isStaffUser && user ? (
           <p className="text-sm font-semibold text-emerald-800">
             {t("signedInAs", { email: user.email, role: user.role })}
@@ -145,22 +145,22 @@ export default function AdminPage() {
 
       <form
         onSubmit={handleSaveToken}
-        className="space-y-3 rounded-2xl border border-border bg-surface p-4 shadow-sm"
+        className="space-y-3 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6"
       >
-        <label className="block space-y-1 text-sm font-semibold text-ink">
+        <label className="block space-y-1.5 text-sm font-semibold text-ink">
           <span>{t("tokenLabel")}</span>
           <input
             type="password"
             value={tokenInput}
             placeholder={t("tokenPlaceholder")}
             onChange={(e) => setTokenInput(e.target.value)}
-            className="min-h-[44px] w-full rounded-xl border border-border bg-surface px-3 py-2 text-base"
+            className="min-h-[48px] w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2 text-base text-ink transition focus:border-highlight focus:bg-surface"
           />
         </label>
         <div className="flex flex-wrap gap-2">
           <button
             type="submit"
-            className="tap-target rounded-xl bg-brand px-4 py-2 text-sm font-bold text-brand-ink"
+            className="tap-target rounded-full bg-brand px-5 py-2 text-sm font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover"
           >
             {t("saveToken")}
           </button>
@@ -168,7 +168,7 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={handleClearToken}
-              className="tap-target rounded-xl border border-border bg-surface-muted px-4 py-2 text-sm font-semibold text-ink"
+              className="tap-target rounded-full border border-border bg-surface-muted px-5 py-2 text-sm font-semibold text-ink transition hover:bg-slate-200/70"
             >
               {t("clearToken")}
             </button>
@@ -177,26 +177,26 @@ export default function AdminPage() {
       </form>
 
       {coverage ? (
-        <section className="space-y-3 rounded-2xl border border-border bg-surface p-4 shadow-sm">
+        <section className="space-y-4 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6">
           <h2 className="text-base font-bold text-ink">
             {t("coverageTitle")} ({coverage.zone})
           </h2>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <div className="rounded-xl bg-surface-muted p-3">
-              <p className="text-xs text-ink-muted">{t("stopsCount")}</p>
-              <p className="text-xl font-bold text-ink">{coverage.stops_count}</p>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-2xl bg-[#eef5ff] p-3.5">
+              <p className="text-xs font-medium text-ink-muted">{t("stopsCount")}</p>
+              <p className="text-2xl font-extrabold text-ink">{coverage.stops_count}</p>
             </div>
-            <div className="rounded-xl bg-surface-muted p-3">
-              <p className="text-xs text-ink-muted">{t("legsCount")}</p>
-              <p className="text-xl font-bold text-ink">{coverage.legs_count}</p>
+            <div className="rounded-2xl bg-[#fef8ea] p-3.5">
+              <p className="text-xs font-medium text-ink-muted">{t("legsCount")}</p>
+              <p className="text-2xl font-extrabold text-ink">{coverage.legs_count}</p>
             </div>
-            <div className="rounded-xl bg-surface-muted p-3">
-              <p className="text-xs text-ink-muted">{t("faresCount")}</p>
-              <p className="text-xl font-bold text-ink">{coverage.fare_observations_count}</p>
+            <div className="rounded-2xl bg-[#f3f6fb] p-3.5">
+              <p className="text-xs font-medium text-ink-muted">{t("faresCount")}</p>
+              <p className="text-2xl font-extrabold text-ink">{coverage.fare_observations_count}</p>
             </div>
-            <div className="rounded-xl bg-surface-muted p-3">
-              <p className="text-xs text-ink-muted">{t("routePagesCount")}</p>
-              <p className="text-xl font-bold text-ink">{coverage.route_pages_count}</p>
+            <div className="rounded-2xl bg-[#eef6f4] p-3.5">
+              <p className="text-xs font-medium text-ink-muted">{t("routePagesCount")}</p>
+              <p className="text-2xl font-extrabold text-ink">{coverage.route_pages_count}</p>
             </div>
           </div>
 
@@ -219,13 +219,13 @@ export default function AdminPage() {
 
       {hasCredentials ? (
         <>
-          <section className="space-y-3 rounded-2xl border border-border bg-surface p-4 shadow-sm">
+          <section className="space-y-4 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-base font-bold text-ink">{t("queueTitle")}</h2>
               <button
                 type="button"
                 onClick={loadQueue}
-                className="tap-target rounded-xl border border-border bg-surface-muted px-3 py-1.5 text-xs font-semibold text-ink"
+                className="tap-target rounded-full border border-border bg-surface-muted px-4 py-1.5 text-xs font-semibold text-ink transition hover:bg-slate-200/70"
               >
                 {t("refreshQueue")}
               </button>
@@ -257,14 +257,14 @@ export default function AdminPage() {
                         <button
                           type="button"
                           onClick={() => handleAcceptFare(item.id)}
-                          className="tap-target rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white"
+                          className="tap-target rounded-full bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white"
                         >
                           {t("accept")}
                         </button>
                         <button
                           type="button"
                           onClick={() => handleRejectFare(item.id)}
-                          className="tap-target rounded-lg bg-red-700 px-3 py-1.5 text-xs font-bold text-white"
+                          className="tap-target rounded-full bg-red-700 px-3.5 py-1.5 text-xs font-bold text-white"
                         >
                           {t("reject")}
                         </button>
@@ -293,7 +293,7 @@ export default function AdminPage() {
                       <button
                         type="button"
                         onClick={() => handleResolveReport(rep.id)}
-                        className="tap-target rounded-lg bg-brand px-3 py-1.5 text-xs font-bold text-brand-ink"
+                        className="tap-target rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-brand-ink"
                       >
                         {t("resolve")}
                       </button>
@@ -304,7 +304,7 @@ export default function AdminPage() {
             </div>
           </section>
 
-          <section className="space-y-3 rounded-2xl border border-border bg-surface p-4 shadow-sm">
+          <section className="space-y-4 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6">
             <h2 className="text-base font-bold text-ink">{t("importTitle")}</h2>
 
             <div className="flex flex-wrap gap-2">
@@ -313,7 +313,7 @@ export default function AdminPage() {
                   key={kind}
                   type="button"
                   onClick={() => downloadAdminTemplate(kind, adminToken || undefined)}
-                  className="tap-target rounded-xl border border-border bg-surface-muted px-3 py-1.5 text-xs font-semibold text-ink hover:bg-slate-200"
+                  className="tap-target rounded-full border border-border bg-surface-muted px-4 py-1.5 text-xs font-semibold text-ink transition hover:bg-slate-200"
                 >
                   {t("downloadTemplate", { kind })}
                 </button>
@@ -326,7 +326,7 @@ export default function AdminPage() {
                 <select
                   value={importKind}
                   onChange={(e) => setImportKind(e.target.value as CsvImportKind)}
-                  className="min-h-[44px] w-full rounded-xl border border-border bg-surface px-3 py-2 text-base"
+                  className="min-h-[48px] w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2 text-base focus:border-highlight focus:bg-surface"
                 >
                   {IMPORT_KINDS.map((kind) => (
                     <option key={kind} value={kind}>
@@ -346,7 +346,7 @@ export default function AdminPage() {
               <button
                 type="submit"
                 disabled={busy || !importFile}
-                className="tap-target w-full rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-brand-ink disabled:opacity-50"
+                className="tap-target w-full rounded-full bg-brand px-5 py-3 text-sm font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover disabled:opacity-50"
               >
                 {busy ? "..." : t("uploadCsv")}
               </button>
