@@ -228,8 +228,9 @@ export function PlaceInput({
   async function handleGps() {
     setGpsStatus(null);
     setLocating(true);
+    const MAX_ACCURACY_METERS = 3000;
 
-    const applyGpsCoords = async (lat: number, lng: number, accuracy?: number) => {
+    const applyGpsCoords = async (lat: number, lng: number) => {
       const fixedLat = Number(lat.toFixed(6));
       const fixedLng = Number(lng.toFixed(6));
       const resolved = await reversePlace(fixedLat, fixedLng, locale).catch(() => null);
@@ -249,9 +250,6 @@ export function PlaceInput({
       };
       onSelect(gpsPlace);
       setQuery(pickStopName(gpsPlace, locale));
-      if (accuracy !== undefined && accuracy > 5000) {
-        setGpsStatus(t("locationApproxHint"));
-      }
       setIsOpen(false);
     };
 
@@ -261,14 +259,13 @@ export function PlaceInput({
         return;
       }
 
+      let pos: GeolocationPosition | null = null;
       try {
-        const pos = await getPosition({
+        pos = await getPosition({
           enableHighAccuracy: true,
           timeout: 12000,
           maximumAge: 0,
         });
-        await applyGpsCoords(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
-        return;
       } catch (err) {
         const geoErr = err as GeolocationPositionError | undefined;
         if (geoErr?.code === 1) {
@@ -276,13 +273,11 @@ export function PlaceInput({
           return;
         }
         try {
-          const pos = await getPosition({
+          pos = await getPosition({
             enableHighAccuracy: false,
             timeout: 10000,
-            maximumAge: 60000,
+            maximumAge: 0,
           });
-          await applyGpsCoords(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
-          return;
         } catch (retryErr) {
           const retryGeoErr = retryErr as GeolocationPositionError | undefined;
           if (retryGeoErr?.code === 1) {
@@ -292,7 +287,14 @@ export function PlaceInput({
         }
       }
 
-      setGpsStatus(t("locationUnavailable"));
+      if (!pos || pos.coords.accuracy > MAX_ACCURACY_METERS) {
+        onSelect(null);
+        setQuery("");
+        setGpsStatus(t("locationUnavailable"));
+        return;
+      }
+
+      await applyGpsCoords(pos.coords.latitude, pos.coords.longitude);
     } finally {
       setLocating(false);
     }
