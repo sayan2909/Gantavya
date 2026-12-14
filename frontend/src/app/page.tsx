@@ -222,10 +222,10 @@ export default function HomePage() {
             width={960}
             height={640}
             fetchPriority="high"
-            className="h-full w-full object-cover object-right opacity-90"
+            className="h-full w-full object-cover object-right opacity-70"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/65 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-white to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/80 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white to-transparent" />
         </div>
 
         <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6 lg:pb-14 lg:pt-12">
@@ -308,7 +308,7 @@ export default function HomePage() {
               <search>
                 <form
                   onSubmit={handleSubmit}
-                  className="space-y-4 rounded-3xl border border-border/90 bg-surface/95 p-5 shadow-xl shadow-slate-900/5 backdrop-blur-sm sm:p-6"
+                  className="space-y-4 rounded-3xl border border-border bg-surface p-5 shadow-xl shadow-slate-900/10 sm:p-6"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="text-base font-bold text-ink">{tHome("searchHeading")}</h2>
@@ -356,7 +356,7 @@ export default function HomePage() {
               <div className="flex justify-end">
                 <Link
                   href="/route/howrah-to-esplanade"
-                  className="inline-flex items-center gap-3 rounded-full border border-border/90 bg-surface/95 py-2 pl-2.5 pr-4 shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
+                  className="inline-flex items-center gap-3 rounded-full border border-border bg-surface py-2 pl-2.5 pr-4 shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
                 >
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 text-sm">
                     🚇

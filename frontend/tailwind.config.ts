@@ -5,18 +5,18 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "var(--color-canvas)",
-        surface: "var(--color-surface)",
-        "surface-muted": "var(--color-surface-muted)",
-        ink: "var(--color-ink)",
-        "ink-muted": "var(--color-ink-muted)",
-        border: "var(--color-border)",
+        canvas: "rgb(var(--rgb-canvas) / <alpha-value>)",
+        surface: "rgb(var(--rgb-surface) / <alpha-value>)",
+        "surface-muted": "rgb(var(--rgb-surface-muted) / <alpha-value>)",
+        ink: "rgb(var(--rgb-ink) / <alpha-value>)",
+        "ink-muted": "rgb(var(--rgb-ink-muted) / <alpha-value>)",
+        border: "rgb(var(--rgb-border) / <alpha-value>)",
         brand: {
-          DEFAULT: "var(--color-brand)",
-          hover: "var(--color-brand-hover)",
-          ink: "var(--color-brand-ink)",
+          DEFAULT: "rgb(var(--rgb-brand) / <alpha-value>)",
+          hover: "rgb(var(--rgb-brand-hover) / <alpha-value>)",
+          ink: "rgb(var(--rgb-brand-ink) / <alpha-value>)",
         },
-        highlight: "var(--color-highlight)",
+        highlight: "rgb(var(--rgb-highlight) / <alpha-value>)",
         accent: {
           DEFAULT: "var(--color-accent)",
           soft: "var(--color-accent-soft)",

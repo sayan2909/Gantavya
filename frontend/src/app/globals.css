@@ -16,6 +16,18 @@
   --color-brand-ink: #ffffff;
   --color-highlight: #1d4ed8;
 
+  /* RGB triplets so Tailwind opacity modifiers (/40, /80, /95) work */
+  --rgb-canvas: 255 255 255;
+  --rgb-surface: 255 255 255;
+  --rgb-surface-muted: 244 247 251;
+  --rgb-ink: 15 23 42;
+  --rgb-ink-muted: 71 85 105;
+  --rgb-border: 226 232 240;
+  --rgb-brand: 15 41 74;
+  --rgb-brand-hover: 23 59 105;
+  --rgb-brand-ink: 255 255 255;
+  --rgb-highlight: 29 78 216;
+
   --color-accent: #b45309;
   --color-accent-soft: #fef3c7;
 
