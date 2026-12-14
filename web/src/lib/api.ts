@@ -247,6 +247,57 @@ export const SavedTripsResponseSchema = z.object({
   trips: z.array(SavedTripItemSchema),
 });
 
+export const HeldFareItemSchema = z.object({
+  id: z.string(),
+  leg_id: z.string(),
+  from_name: z.string().nullable().optional(),
+  to_name: z.string().nullable().optional(),
+  mode: z.string().nullable().optional(),
+  amount: z.number(),
+  fare_basis: z.enum(["per_person", "per_vehicle"]),
+  time_band: z.string().nullable().optional(),
+  traveled_at: z.string(),
+  device_id: z.string().nullable().optional(),
+  created_at: z.string(),
+});
+
+export const OpenReportItemSchema = z.object({
+  id: z.string(),
+  kind: z.string(),
+  target_type: z.string().nullable().optional(),
+  target_id: z.string().nullable().optional(),
+  note: z.string().nullable().optional(),
+  device_id: z.string().nullable().optional(),
+  status: z.string(),
+  created_at: z.string(),
+});
+
+export const AdminQueueResponseSchema = z.object({
+  held_fares: z.array(HeldFareItemSchema),
+  open_reports: z.array(OpenReportItemSchema),
+});
+export type AdminQueueResponse = z.infer<typeof AdminQueueResponseSchema>;
+
+export const AdminActionResponseSchema = z.object({
+  ok: z.boolean(),
+  id: z.string(),
+  status: z.string().nullable().optional(),
+});
+
+export const AdminImportResponseSchema = z.object({
+  kind: z.string(),
+  total_rows: z.number().int(),
+  imported: z.number().int(),
+  skipped_duplicates: z.number().int(),
+  errors: z.array(
+    z.object({
+      row_number: z.number().int(),
+      message: z.string(),
+    }),
+  ),
+});
+export type AdminImportResponse = z.infer<typeof AdminImportResponseSchema>;
+
 export const ShareJourneyResponseSchema = z.object({
   code: z.string(),
   url: z.string(),
@@ -636,4 +687,77 @@ export function suggestLeg(payload: SuggestLegPayload) {
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+function adminHeaders(adminToken?: string): HeadersInit | undefined {
+  return adminToken ? { "X-Admin-Token": adminToken } : undefined;
+}
+
+export function getAdminQueue(adminToken?: string) {
+  return apiFetch("/admin/queue", AdminQueueResponseSchema, {
+    headers: adminHeaders(adminToken),
+  });
+}
+
+export function acceptHeldFare(fareId: string, adminToken?: string) {
+  return apiFetch(`/admin/fares/${encodeURIComponent(fareId)}/accept`, AdminActionResponseSchema, {
+    method: "POST",
+    headers: adminHeaders(adminToken),
+  });
+}
+
+export function rejectHeldFare(fareId: string, adminToken?: string) {
+  return apiFetch(`/admin/fares/${encodeURIComponent(fareId)}/reject`, AdminActionResponseSchema, {
+    method: "POST",
+    headers: adminHeaders(adminToken),
+  });
+}
+
+export function resolveAdminReport(reportId: string, adminToken?: string) {
+  return apiFetch(
+    `/admin/reports/${encodeURIComponent(reportId)}/resolve`,
+    AdminActionResponseSchema,
+    {
+      method: "POST",
+      headers: adminHeaders(adminToken),
+    },
+  );
+}
+
+export type CsvImportKind = "stops" | "legs" | "fares" | "route_pages";
+
+export function importAdminCsv(kind: CsvImportKind, file: File, adminToken?: string) {
+  const form = new FormData();
+  form.append("file", file);
+  return apiFetch(`/admin/import?kind=${encodeURIComponent(kind)}`, AdminImportResponseSchema, {
+    method: "POST",
+    headers: adminHeaders(adminToken),
+    body: form,
+  });
+}
+
+export async function downloadAdminTemplate(
+  kind: CsvImportKind,
+  adminToken?: string,
+): Promise<void> {
+  const headers = new Headers(adminHeaders(adminToken));
+  if (typeof window !== "undefined") {
+    const token = accessTokenProvider?.();
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+  }
+  const res = await fetch(`${getApiBaseUrl()}/admin/import/template/${encodeURIComponent(kind)}`, {
+    headers,
+  });
+  if (!res.ok) {
+    throw new ApiClientError(res.status, "template_error", `Download failed (${res.status})`);
+  }
+  const blob = await res.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = objectUrl;
+  anchor.download = `${kind}.csv`;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(objectUrl);
 }
