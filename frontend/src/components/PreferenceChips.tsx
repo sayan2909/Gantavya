@@ -28,10 +28,10 @@ export function PreferenceChips({ value, onChange }: PreferenceChipsProps) {
           return (
             <label
               key={opt.value}
-              className={`tap-target flex cursor-pointer items-center justify-center rounded-xl border px-3 py-2 text-center text-sm font-semibold transition ${
+              className={`tap-target flex cursor-pointer items-center justify-center rounded-full border px-3 py-2 text-center text-sm font-semibold transition ${
                 checked
                   ? "border-brand bg-brand text-brand-ink shadow-sm"
-                  : "border-border bg-surface text-ink hover:bg-surface-muted"
+                  : "border-border bg-surface-muted/50 text-ink hover:bg-surface-muted"
               }`}
             >
               <input

@@ -34,7 +34,7 @@ export function InstallPrompt() {
   }
 
   return (
-    <aside className="mx-auto mt-3 flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand/30 bg-blue-50 px-4 py-3 text-sm">
+    <aside className="mx-auto mt-3 flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50/80 px-4 py-3 text-sm">
       <div>
         <p className="font-bold text-ink">{t("installTitle")}</p>
         <p className="text-xs text-ink-muted">{t("installBody")}</p>

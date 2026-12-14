@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" fill="none">
+  <defs>
+    <linearGradient id="bgb" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="28%" stop-color="#f0f7ff" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="320" fill="url(#bgb)"/>
+  <!-- City trees & transit plaza arches -->
+  <circle cx="520" cy="110" r="68" fill="#bbf7d0" fill-opacity="0.65"/>
+  <circle cx="660" cy="90" r="80" fill="#bfdbfe" fill-opacity="0.65"/>
+  <circle cx="810" cy="120" r="65" fill="#fde68a" fill-opacity="0.6"/>
+  <!-- Stylized commuters silhouettes in clean geometric editorial style -->
+  <g transform="translate(470 96)">
+    <circle cx="56" cy="34" r="20" fill="#1e293b"/>
+    <path d="M26 112c0-28 14-48 30-48s30 20 30 48v64H26v-64z" fill="#0f294a"/>
+    <rect x="18" y="76" width="16" height="44" rx="7" fill="#334155"/>
+  </g>
+  <g transform="translate(570 106)">
+    <circle cx="48" cy="30" r="18" fill="#0f172a"/>
+    <path d="M22 104c0-25 12-44 26-44s26 19 26 44v60H22v-60z" fill="#1d4ed8"/>
+  </g>
+  <g transform="translate(658 92)">
+    <circle cx="54" cy="34" r="20" fill="#1e293b"/>
+    <path d="M24 114c0-28 14-48 30-48s30 20 30 48v66H24v-66z" fill="#0f766e"/>
+    <rect x="74" y="76" width="16" height="46" rx="7" fill="#334155"/>
+  </g>
+  <!-- Transit pin -->
+  <g transform="translate(778 86)">
+    <path d="M36 0C16 0 0 16 0 36c0 27 36 62 36 62s36-35 36-62C72 16 56 0 36 0z" fill="#0f294a"/>
+    <circle cx="36" cy="34" r="14" fill="#ffffff"/>
+    <circle cx="36" cy="34" r="6" fill="#1d4ed8"/>
+  </g>
+</svg>

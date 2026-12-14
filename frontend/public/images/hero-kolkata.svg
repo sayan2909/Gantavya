@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="45%" stop-color="#dbeafe"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.15"/>
+    </linearGradient>
+    <linearGradient id="river" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="55%" stop-color="#93c5fd" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#1e3a8a" stop-opacity="0.75"/>
+    </linearGradient>
+    <linearGradient id="fadeLeft" x1="0" y1="0" x2="0.52" y2="0">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="65%" stop-color="#ffffff" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="640" fill="url(#sky)"/>
+  <circle cx="610" cy="245" r="130" fill="url(#sun)"/>
+  <!-- Distant skyline -->
+  <path d="M220 430V370h34v60h18V352h42v78h22v-54h38v54h40v-86h46v86h36v-64h52v64h38v-96h44v96h34v-72h58v72h42v-48h46v48H960v35H220z" fill="#94a3b8" fill-opacity="0.32"/>
+  <!-- Howrah Bridge Truss Silhouette -->
+  <g stroke="#1e293b" stroke-opacity="0.78" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M160 412H960" stroke-width="8"/>
+    <path d="M350 412V208h36v204M700 412V208h36v204" stroke-width="8" fill="none"/>
+    <path d="M210 412 L350 208 L543 324 L700 208 L860 412" stroke-width="6" fill="none"/>
+    <path d="M386 208 L543 324 L700 208" stroke-width="4" fill="none"/>
+    <path d="M265 332v80M308 270v142M430 236v176M485 280v132M543 324v88M598 280v132M652 236v176M775 270v142M820 332v80" stroke-width="2.5"/>
+    <path d="M265 332l43 80M308 270l42 142M386 208l44 204M430 236l55 176M485 280l58 132M598 280l-55 132M652 236l-54 176M700 208l-48 204M775 270l-39 142" stroke-width="1.8" stroke-opacity="0.55"/>
+  </g>
+  <!-- Hooghly River & Ferry -->
+  <rect y="430" width="960" height="210" fill="url(#river)"/>
+  <g fill="#f8fafc" fill-opacity="0.45">
+    <rect x="440" y="468" width="120" height="4" rx="2"/>
+    <rect x="610" y="492" width="180" height="4" rx="2"/>
+    <rect x="490" y="525" width="220" height="5" rx="2.5"/>
+  </g>
+  <g transform="translate(525 415)">
+    <path d="M10 22h110l-12 18H18z" fill="#0f294a"/>
+    <rect x="26" y="10" width="68" height="12" rx="3" fill="#ffffff"/>
+    <rect x="34" y="13" width="14" height="6" rx="1.5" fill="#60a5fa"/>
+    <rect x="53" y="13" width="14" height="6" rx="1.5" fill="#60a5fa"/>
+    <rect x="72" y="13" width="14" height="6" rx="1.5" fill="#60a5fa"/>
+  </g>
+  <!-- Metro train passing foreground viaduct -->
+  <g transform="translate(465 385)">
+    <rect x="0" y="0" width="188" height="22" rx="8" fill="#ffffff" stroke="#0f294a" stroke-width="2.5"/>
+    <rect x="0" y="13" width="188" height="5" fill="#1d4ed8"/>
+    <rect x="14" y="5" width="24" height="6" rx="2" fill="#93c5fd"/>
+    <rect x="46" y="5" width="24" height="6" rx="2" fill="#93c5fd"/>
+    <rect x="78" y="5" width="24" height="6" rx="2" fill="#93c5fd"/>
+    <rect x="110" y="5" width="24" height="6" rx="2" fill="#93c5fd"/>
+    <rect x="142" y="5" width="28" height="6" rx="2" fill="#93c5fd"/>
+  </g>
+  <!-- Yellow taxi + plane trail accent -->
+  <g transform="translate(740 400)">
+    <rect x="6" y="10" width="52" height="14" rx="4" fill="#f59e0b"/>
+    <path d="M16 10l6-8h20l6 8z" fill="#fbbf24"/>
+    <circle cx="17" cy="24" r="5" fill="#0f172a"/>
+    <circle cx="47" cy="24" r="5" fill="#0f172a"/>
+  </g>
+  <path d="M770 110 C820 140, 840 95, 895 72" stroke="#1d4ed8" stroke-opacity="0.45" stroke-width="2.5" stroke-dasharray="6 6" fill="none"/>
+  <path d="M892 64l18 4-11 13-2-7z" fill="#0f294a"/>
+  <rect width="960" height="640" fill="url(#fadeLeft)"/>
+</svg>

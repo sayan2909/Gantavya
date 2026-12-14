@@ -16,6 +16,7 @@ const config: Config = {
           hover: "var(--color-brand-hover)",
           ink: "var(--color-brand-ink)",
         },
+        highlight: "var(--color-highlight)",
         accent: {
           DEFAULT: "var(--color-accent)",
           soft: "var(--color-accent-soft)",

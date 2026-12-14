@@ -223,7 +223,7 @@ export function PlaceInput({
           if (value) onSelect(null);
           setIsOpen(true);
         }}
-        className="min-h-[48px] w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted"
+        className="min-h-[48px] w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2.5 text-base text-ink transition placeholder:text-ink-muted focus:border-highlight focus:bg-surface"
       />
 
       {gpsStatus ? (
