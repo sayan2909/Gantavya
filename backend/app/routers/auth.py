@@ -58,12 +58,10 @@ def _send_otp_email(
     email_from: str,
 ) -> None:
     if app_env == "local":
-        logger.info(
-            "Local dev OTP for %s: %s (expires in %d minutes)",
-            to_email,
-            code,
-            OTP_TTL_MINUTES,
-        )
+        msg = f"Local dev OTP for {to_email}: {code} (expires in {OTP_TTL_MINUTES} minutes)"
+        logger.info(msg)
+        logging.getLogger("uvicorn.error").info(msg)
+        print(f"[raasta-auth] {msg}", flush=True)
         return
 
     if not email_api_key or not email_from:

@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { TurnstileWidget } from "@/components/TurnstileWidget";
-import { loginWithGoogle, requestEmailOtp, verifyEmailOtp } from "@/lib/api";
+import { ApiClientError, loginWithGoogle, requestEmailOtp, verifyEmailOtp } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
 declare global {
@@ -70,8 +70,8 @@ function LoginContent() {
         const tokens = await loginWithGoogle(credential, true);
         await applyAuthTokens(tokens);
         router.replace(returnTo);
-      } catch {
-        setErrorMsg(t("invalidCode"));
+      } catch (err) {
+        setErrorMsg(err instanceof ApiClientError ? err.message : t("sendFailed"));
       } finally {
         setBusy(false);
       }
@@ -131,8 +131,8 @@ function LoginContent() {
       await requestEmailOtp(email.trim(), consent, turnstileToken ?? undefined);
       setStep("code");
       setResendSeconds(30);
-    } catch {
-      setErrorMsg(t("invalidCode"));
+    } catch (err) {
+      setErrorMsg(err instanceof ApiClientError ? err.message : t("sendFailed"));
     } finally {
       setBusy(false);
     }
@@ -155,21 +155,23 @@ function LoginContent() {
       const tokens = await verifyEmailOtp(email.trim(), code.trim(), consent);
       await applyAuthTokens(tokens);
       router.replace(returnTo);
-    } catch {
-      setErrorMsg(t("invalidCode"));
+    } catch (err) {
+      setErrorMsg(
+        err instanceof ApiClientError && err.status !== 401 ? err.message : t("invalidCode"),
+      );
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <div className="space-y-5 rounded-2xl border border-border bg-surface p-5 shadow-sm">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold text-ink">{t("loginTitle")}</h1>
-        <p className="text-sm text-ink-muted">{t("loginSubtitle")}</p>
+    <div className="space-y-6 rounded-3xl border border-border bg-surface p-6 shadow-xl shadow-slate-900/5 sm:p-7">
+      <header className="space-y-1.5">
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t("loginTitle")}</h1>
+        <p className="text-sm leading-relaxed text-ink-muted">{t("loginSubtitle")}</p>
       </header>
 
-      <label className="flex items-start gap-2.5 rounded-xl border border-border bg-surface-muted p-3 text-xs leading-relaxed text-ink">
+      <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border bg-surface-muted/60 p-3.5 text-xs leading-relaxed text-ink">
         <input
           type="checkbox"
           checked={consent}
@@ -178,11 +180,11 @@ function LoginContent() {
         />
         <span>
           {t("consentLabel")}{" "}
-          <Link href="/privacy" className="font-semibold text-brand underline">
+          <Link href="/privacy" className="font-semibold text-highlight underline">
             {t("privacyLink")}
           </Link>{" "}
           ·{" "}
-          <Link href="/terms" className="font-semibold text-brand underline">
+          <Link href="/terms" className="font-semibold text-highlight underline">
             {t("termsLink")}
           </Link>
         </span>
@@ -196,8 +198,8 @@ function LoginContent() {
       ) : null}
 
       {step === "email" ? (
-        <form onSubmit={handleRequestOtp} className="space-y-3">
-          <label className="block space-y-1 text-sm font-semibold text-ink">
+        <form onSubmit={handleRequestOtp} className="space-y-4">
+          <label className="block space-y-1.5 text-sm font-semibold text-ink">
             <span>{t("emailLabel")}</span>
             <input
               type="email"
@@ -206,14 +208,14 @@ function LoginContent() {
               value={email}
               placeholder={t("emailPlaceholder")}
               onChange={(e) => setEmail(e.target.value)}
-              className="min-h-[48px] w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-base"
+              className="min-h-[48px] w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2.5 text-base text-ink transition placeholder:text-ink-muted focus:border-highlight focus:bg-surface"
             />
           </label>
 
           <TurnstileWidget onToken={setTurnstileToken} />
 
           {errorMsg ? (
-            <p role="alert" className="text-sm font-medium text-red-700">
+            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700">
               {errorMsg}
             </p>
           ) : null}
@@ -221,18 +223,32 @@ function LoginContent() {
           <button
             type="submit"
             disabled={busy}
-            className="tap-target w-full rounded-xl bg-brand px-4 py-3 text-base font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-50"
+            className="tap-target flex w-full items-center justify-center gap-2 rounded-full bg-brand px-5 py-3 text-base font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover disabled:opacity-50"
           >
-            {busy ? "..." : t("sendCode")}
+            <span>{busy ? "..." : t("sendCode")}</span>
+            <span aria-hidden="true">→</span>
           </button>
         </form>
       ) : (
-        <form onSubmit={handleVerifyOtp} className="space-y-3">
-          <p className="text-xs font-medium text-ink-muted">
-            {email} · {t("codeExpiry")}
-          </p>
+        <form onSubmit={handleVerifyOtp} className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-blue-50/70 px-3.5 py-2 text-xs text-ink">
+            <span className="font-medium">
+              {email} · {t("codeExpiry")}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setStep("email");
+                setCode("");
+                setErrorMsg(null);
+              }}
+              className="font-semibold text-highlight underline"
+            >
+              {t("changeEmail")}
+            </button>
+          </div>
 
-          <label className="block space-y-1 text-sm font-semibold text-ink">
+          <label className="block space-y-1.5 text-sm font-semibold text-ink">
             <span>{t("codeLabel")}</span>
             <input
               type="text"
@@ -243,12 +259,12 @@ function LoginContent() {
               required
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-              className="min-h-[48px] w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-center text-xl font-bold tracking-[0.35em]"
+              className="min-h-[48px] w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2 text-center text-xl font-bold tracking-[0.35em] text-ink transition focus:border-highlight focus:bg-surface"
             />
           </label>
 
           {errorMsg ? (
-            <p role="alert" className="text-sm font-medium text-red-700">
+            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700">
               {errorMsg}
             </p>
           ) : null}
@@ -256,16 +272,17 @@ function LoginContent() {
           <button
             type="submit"
             disabled={busy || code.length !== 6}
-            className="tap-target w-full rounded-xl bg-brand px-4 py-3 text-base font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-50"
+            className="tap-target flex w-full items-center justify-center gap-2 rounded-full bg-brand px-5 py-3 text-base font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover disabled:opacity-50"
           >
-            {busy ? "..." : t("verifyCode")}
+            <span>{busy ? "..." : t("verifyCode")}</span>
+            <span aria-hidden="true">→</span>
           </button>
 
           <button
             type="button"
             disabled={busy || resendSeconds > 0}
             onClick={sendOtp}
-            className="tap-target w-full rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink disabled:opacity-50"
+            className="tap-target w-full rounded-full border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-surface-muted disabled:opacity-50"
           >
             {resendSeconds > 0 ? t("resendWait", { seconds: resendSeconds }) : t("resendNow")}
           </button>
@@ -277,8 +294,8 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <main className="mx-auto max-w-md px-4 py-6">
-      <Suspense fallback={<div className="h-72 animate-pulse rounded-2xl bg-surface-muted" />}>
+    <main className="mx-auto max-w-md px-4 py-10">
+      <Suspense fallback={<div className="h-80 animate-pulse rounded-3xl bg-surface-muted" />}>
         <LoginContent />
       </Suspense>
     </main>

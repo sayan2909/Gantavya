@@ -257,6 +257,8 @@
     "resendWait": "Resend available in {seconds}s",
     "resendNow": "Resend code",
     "verifyCode": "Verify & sign in",
+    "sendFailed": "Could not send code. Check that the backend API is running and try again.",
+    "changeEmail": "Use a different email",
     "invalidCode": "Invalid or expired code. Please try again.",
     "meTitle": "Your Account",
     "emailField": "Email",
