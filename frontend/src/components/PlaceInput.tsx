@@ -93,6 +93,71 @@ async function fetchApproxNetworkLocation(): Promise<{
   return null;
 }
 
+async function reverseGeocodeBrowser(
+  lat: number,
+  lng: number,
+  lang: "en" | "bn",
+): Promise<string | null> {
+  try {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 4500);
+    const res = await fetch(
+      `https://photon.komoot.io/reverse?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&lang=en`,
+      { signal: controller.signal },
+    );
+    window.clearTimeout(timer);
+    if (res.ok) {
+      const data = (await res.json()) as {
+        features?: Array<{ properties?: Record<string, unknown> }>;
+      };
+      const props = data.features?.[0]?.properties;
+      if (props) {
+        const parts: string[] = [];
+        for (const k of ["name", "street", "locality", "suburb", "district", "city", "town", "state"]) {
+          const val = props[k];
+          if (typeof val === "string" && val.trim() && !parts.includes(val.trim())) {
+            parts.push(val.trim());
+          }
+        }
+        if (parts.length > 0) {
+          return parts.slice(0, 2).join(", ");
+        }
+      }
+    }
+  } catch {
+    // try secondary reverse geocoder
+  }
+
+  try {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 4500);
+    const res = await fetch(
+      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(
+        lat,
+      )}&longitude=${encodeURIComponent(lng)}&localityLanguage=${lang}`,
+      { signal: controller.signal },
+    );
+    window.clearTimeout(timer);
+    if (res.ok) {
+      const data = (await res.json()) as {
+        locality?: string;
+        city?: string;
+        principalSubdivision?: string;
+      };
+      const parts = [data.locality, data.city, data.principalSubdivision]
+        .filter((x): x is string => Boolean(x && x.trim()))
+        .map((x) => x.trim())
+        .filter((val, idx, arr) => arr.indexOf(val) === idx);
+      if (parts.length > 0) {
+        return parts.slice(0, 2).join(", ");
+      }
+    }
+  } catch {
+    // ignore failure
+  }
+  return null;
+}
+
 const RECENT_KEY = "raasta_recent_places";
 const MAX_RECENT = 6;
 
@@ -230,12 +295,15 @@ export function PlaceInput({
       const fixedLat = Number(lat.toFixed(6));
       const fixedLng = Number(lng.toFixed(6));
       const resolved = await reversePlace(fixedLat, fixedLng, locale).catch(() => null);
-      const fallbackName = city || t("myLocationName");
-      const resolvedName = resolved?.name || fallbackName;
+      const generic = new Set(["Current location", "বর্তমান অবস্থান"]);
+      let resolvedName = resolved?.name && !generic.has(resolved.name) ? resolved.name : null;
+      if (!resolvedName) {
+        resolvedName = await reverseGeocodeBrowser(fixedLat, fixedLng, locale);
+      }
       const gpsPlace: SelectedPlace = {
         kind: resolved?.stop_id ? "stop" : "gps",
         id: resolved?.stop_id ?? null,
-        name: resolvedName,
+        name: resolvedName || city || t("myLocationName"),
         name_bn: resolved?.name_bn ?? null,
         lat: fixedLat,
         lng: fixedLng,
