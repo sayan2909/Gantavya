@@ -70,3 +70,16 @@ async def test_demo_seed_data_serves_autocomplete_search_routes_and_admin() -> N
             headers={"X-Admin-Token": "raasta-local-admin"},
         )
         assert queue.status_code == 200
+
+        gps_search = await client.post(
+            "/api/v1/journeys/search",
+            json={
+                "origin": {"lat": 22.5701, "lng": 88.3709},
+                "destination": {"stop_id": sector_id},
+                "preference": "cheapest",
+                "group_size": 1,
+                "lang": "en",
+            },
+        )
+        assert gps_search.status_code == 200
+        assert len(gps_search.json()["journeys"]) >= 1

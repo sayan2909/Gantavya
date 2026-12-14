@@ -15,6 +15,84 @@ export interface SelectedPlace {
   landmark_hint?: string | null;
 }
 
+function parseCoordinates(raw: string): { lat: number; lng: number } | null {
+  const match = raw.trim().match(/^(-?\d{1,2}(?:\.\d+)?)\s*[,\s]\s*(-?\d{1,3}(?:\.\d+)?)$/);
+  if (!match) return null;
+  const lat = Number(match[1]);
+  const lng = Number(match[2]);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  return { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) };
+}
+
+function getPosition(options: PositionOptions): Promise<GeolocationPosition> {
+  return new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(resolve, reject, options);
+  });
+}
+
+async function fetchApproxNetworkLocation(): Promise<{
+  lat: number;
+  lng: number;
+  city: string | null;
+} | null> {
+  try {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 4500);
+    const res = await fetch("https://get.geojs.io/v1/ip/geo.json", {
+      signal: controller.signal,
+    });
+    window.clearTimeout(timer);
+    if (res.ok) {
+      const data = (await res.json()) as {
+        latitude?: string | number;
+        longitude?: string | number;
+        city?: string;
+      };
+      const lat = Number(data.latitude);
+      const lng = Number(data.longitude);
+      if (Number.isFinite(lat) && Number.isFinite(lng)) {
+        return {
+          lat: Number(lat.toFixed(6)),
+          lng: Number(lng.toFixed(6)),
+          city: typeof data.city === "string" && data.city.trim() ? data.city.trim() : null,
+        };
+      }
+    }
+  } catch {
+    // ignore and try secondary endpoint
+  }
+
+  try {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 4500);
+    const res = await fetch("https://ipwho.is/", { signal: controller.signal });
+    window.clearTimeout(timer);
+    if (res.ok) {
+      const data = (await res.json()) as {
+        success?: boolean;
+        latitude?: number;
+        longitude?: number;
+        city?: string;
+      };
+      if (
+        data.success !== false &&
+        typeof data.latitude === "number" &&
+        typeof data.longitude === "number"
+      ) {
+        return {
+          lat: Number(data.latitude.toFixed(6)),
+          lng: Number(data.longitude.toFixed(6)),
+          city: typeof data.city === "string" && data.city.trim() ? data.city.trim() : null,
+        };
+      }
+    }
+  } catch {
+    // ignore network failure
+  }
+  return null;
+}
+
 const RECENT_KEY = "raasta_recent_places";
 const MAX_RECENT = 6;
 
@@ -71,11 +149,15 @@ export function PlaceInput({
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [gpsStatus, setGpsStatus] = useState<string | null>(null);
+  const [gpsSource, setGpsSource] = useState<"gps" | "approx" | null>(null);
   const [locating, setLocating] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setQuery(value ? pickStopName(value, locale) : "");
+    if (!value || value.kind !== "gps") {
+      setGpsSource(null);
+    }
   }, [value, locale]);
 
   useEffect(() => {
@@ -85,9 +167,12 @@ export function PlaceInput({
     return () => window.clearTimeout(timer);
   }, [query]);
 
+  const parsedCoords = parseCoordinates(debouncedQuery);
+  const hasSelection = Boolean(value);
+
   useEffect(() => {
     let active = true;
-    if (debouncedQuery.length < 2) {
+    if (hasSelection || debouncedQuery.length < 2 || parseCoordinates(debouncedQuery) !== null) {
       setSuggestions([]);
       setIsLoading(false);
       return;
@@ -106,7 +191,7 @@ export function PlaceInput({
     return () => {
       active = false;
     };
-  }, [debouncedQuery, locale]);
+  }, [debouncedQuery, hasSelection, locale]);
 
   useEffect(() => {
     function handleOutside(event: MouseEvent) {
@@ -141,40 +226,94 @@ export function PlaceInput({
     setIsOpen(false);
   }
 
-  function handleGps() {
+  async function handleGps() {
     setGpsStatus(null);
-    if (!navigator.geolocation) {
-      setGpsStatus(t("locationUnsupported"));
-      return;
-    }
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const gpsPlace: SelectedPlace = {
-          kind: "gps",
-          id: null,
-          name: t("myLocationName"),
-          name_bn: null,
-          lat: Number(pos.coords.latitude.toFixed(6)),
-          lng: Number(pos.coords.longitude.toFixed(6)),
-        };
-        onSelect(gpsPlace);
-        setQuery(gpsPlace.name);
-        setIsOpen(false);
-        setLocating(false);
-      },
-      () => {
-        setGpsStatus(t("locationDenied"));
-        setLocating(false);
-      },
-      { enableHighAccuracy: true, timeout: 8000 },
-    );
+
+    const applyGpsCoords = (lat: number, lng: number, source: "gps" | "approx", city?: string | null) => {
+      const gpsPlace: SelectedPlace = {
+        kind: "gps",
+        id: null,
+        name: city ? `${t("myLocationName")} (${city})` : t("myLocationName"),
+        name_bn: null,
+        lat: Number(lat.toFixed(6)),
+        lng: Number(lng.toFixed(6)),
+      };
+      onSelect(gpsPlace);
+      setGpsSource(source);
+      setQuery(gpsPlace.name);
+      setIsOpen(false);
+    };
+
+    try {
+      if (typeof navigator !== "undefined" && navigator.geolocation) {
+        try {
+          const pos = await getPosition({
+            enableHighAccuracy: true,
+            timeout: 5000,
+            maximumAge: 60000,
+          });
+          applyGpsCoords(pos.coords.latitude, pos.coords.longitude, "gps");
+          return;
+        } catch (err) {
+          const geoErr = err as GeolocationPositionError | undefined;
+          if (geoErr?.code === 1) {
+            setGpsStatus(t("locationDenied"));
+            return;
+          }
+          try {
+            const pos = await getPosition({
+              enableHighAccuracy: false,
+              timeout: 10000,
+              maximumAge: 300000,
+            });
+            applyGpsCoords(pos.coords.latitude, pos.coords.longitude, "gps");
+            return;
+          } catch (retryErr) {
+            const retryGeoErr = retryErr as GeolocationPositionError | undefined;
+            if (retryGeoErr?.code === 1) {
+              setGpsStatus(t("locationDenied"));
+              return;
+            }
+          }
+        }
+      }
+
+      const approx = await fetchApproxNetworkLocation();
+      if (approx) {
+        applyGpsCoords(approx.lat, approx.lng, "approx", approx.city);
+        return;
+      }
+
+      setGpsStatus(
+        typeof navigator !== "undefined" && !navigator.geolocation
+          ? t("locationUnsupported")
+          : t("locationUnavailable"),
+      );
+    } finally {
+      setLocating(false);
+    }
+  }
+
+  function handleSelectCoords(coords: { lat: number; lng: number }) {
+    const coordPlace: SelectedPlace = {
+      kind: "gps",
+      id: null,
+      name: `${coords.lat}, ${coords.lng}`,
+      name_bn: null,
+      lat: coords.lat,
+      lng: coords.lng,
+    };
+    onSelect(coordPlace);
+    setGpsSource("gps");
+    setQuery(coordPlace.name);
+    setIsOpen(false);
   }
 
   const stops = suggestions.filter((s) => s.kind === "stop");
   const places = suggestions.filter((s) => s.kind === "place");
   const showRecent = isOpen && debouncedQuery.length < 2 && recent.length > 0;
-  const showAutocomplete = isOpen && debouncedQuery.length >= 2;
+  const showAutocomplete = isOpen && (debouncedQuery.length >= 2 || parsedCoords !== null);
 
   return (
     <div ref={containerRef} className="relative space-y-1.5">
@@ -226,6 +365,14 @@ export function PlaceInput({
         className="min-h-[48px] w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2.5 text-base text-ink transition placeholder:text-ink-muted focus:border-highlight focus:bg-surface"
       />
 
+      {value && value.kind === "gps" ? (
+        <p className="text-xs font-medium text-highlight">
+          {gpsSource === "approx"
+            ? t("locationApprox", { lat: value.lat, lng: value.lng })
+            : t("locationGps", { lat: value.lat, lng: value.lng })}
+        </p>
+      ) : null}
+
       {gpsStatus ? (
         <p role="alert" className="text-xs font-medium text-amber-800">
           {gpsStatus}
@@ -261,7 +408,17 @@ export function PlaceInput({
 
           {showAutocomplete ? (
             <>
-              {isLoading ? (
+              {parsedCoords ? (
+                <button
+                  type="button"
+                  onClick={() => handleSelectCoords(parsedCoords)}
+                  className="flex min-h-[44px] w-full flex-col items-start justify-center rounded-lg px-2.5 py-2 text-left text-sm hover:bg-surface-muted"
+                >
+                  <span className="font-semibold text-highlight">
+                    {t("useCoords", { lat: parsedCoords.lat, lng: parsedCoords.lng })}
+                  </span>
+                </button>
+              ) : isLoading ? (
                 <p className="px-3 py-2 text-sm text-ink-muted">...</p>
               ) : suggestions.length === 0 ? (
                 <p className="px-3 py-2 text-sm text-ink-muted">{t("noSuggestions")}</p>

@@ -56,12 +56,69 @@ def _send_otp_email(
     app_env: str,
     email_api_key: str,
     email_from: str,
+    nodemailer_url: str = "",
+    mailer_secret: str = "",
 ) -> None:
     if app_env == "local":
         msg = f"Local dev OTP for {to_email}: {code} (expires in {OTP_TTL_MINUTES} minutes)"
         logger.info(msg)
         logging.getLogger("uvicorn.error").info(msg)
         print(f"[raasta-auth] {msg}", flush=True)
+
+    if nodemailer_url:
+        try:
+            with httpx.Client(timeout=10.0) as client:
+                resp = client.post(
+                    nodemailer_url,
+                    headers={
+                        "X-Mailer-Secret": mailer_secret,
+                        "Content-Type": "application/json",
+                    },
+                    json={
+                        "to": to_email,
+                        "code": code,
+                        "expires_minutes": OTP_TTL_MINUTES,
+                    },
+                )
+            if resp.status_code < 400:
+                return
+            is_json = resp.headers.get("content-type", "").startswith("application/json")
+            payload = resp.json() if is_json else {}
+            err_code = str(payload.get("error", ""))
+            if app_env == "local" and err_code in {
+                "smtp_not_configured",
+                "mailer_secret_not_configured",
+            }:
+                logger.warning(
+                    "Nodemailer SMTP credentials not configured; using local console OTP fallback."
+                )
+                return
+            raise HTTPException(
+                status_code=502,
+                detail={
+                    "code": "email_send_failed",
+                    "message": str(
+                        payload.get("message")
+                        or "Could not send sign-in email via Nodemailer. Check SMTP settings."
+                    ),
+                },
+            )
+        except httpx.HTTPError as exc:
+            if app_env == "local" and not email_api_key:
+                logger.warning(
+                    "Nodemailer endpoint unreachable (%s); using local console OTP.",
+                    exc,
+                )
+                return
+            raise HTTPException(
+                status_code=502,
+                detail={
+                    "code": "email_send_failed",
+                    "message": "Could not reach Nodemailer service",
+                },
+            ) from exc
+
+    if app_env == "local" and not (email_api_key and email_from):
         return
 
     if not email_api_key or not email_from:
@@ -264,6 +321,8 @@ def post_email_otp_request(
         app_env=getattr(settings, "app_env", "local"),
         email_api_key=getattr(settings, "email_api_key", ""),
         email_from=getattr(settings, "email_from", ""),
+        nodemailer_url=getattr(settings, "nodemailer_url", ""),
+        mailer_secret=getattr(settings, "mailer_secret", ""),
     )
     return OkResponse(ok=True)
 

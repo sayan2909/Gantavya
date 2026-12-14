@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     google_client_id: str = ""
     email_api_key: str = ""
     email_from: str = ""
+    nodemailer_url: str = ""
+    mailer_secret: str = ""
     admin_emails: str = ""
 
     @field_validator("app_env", mode="before")

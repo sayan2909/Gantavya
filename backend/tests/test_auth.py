@@ -593,3 +593,46 @@ def test_trust_score_rises_and_falls_and_held_never_lowers() -> None:
         for i in range(30)
     ]
     assert compute_user_trust_score(many_good, leg_medians, set()) == 2.0
+
+
+def test_send_otp_email_uses_nodemailer_when_configured(monkeypatch: pytest.MonkeyPatch) -> None:
+    sent_requests: list[dict[str, Any]] = []
+
+    class _FakeResp:
+        status_code = 200
+        headers = {"content-type": "application/json"}
+
+        def json(self) -> dict[str, Any]:
+            return {"ok": True}
+
+    class _FakeClient:
+        def __init__(self, timeout: float = 10.0) -> None:
+            self.timeout = timeout
+
+        def __enter__(self) -> "_FakeClient":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def post(self, url: str, headers: dict[str, str], json: dict[str, Any]) -> _FakeResp:
+            sent_requests.append({"url": url, "headers": headers, "json": json})
+            return _FakeResp()
+
+    monkeypatch.setattr(auth_router.httpx, "Client", _FakeClient)
+
+    auth_router._send_otp_email(
+        to_email="commuter@example.com",
+        code="123456",
+        app_env="local",
+        email_api_key="",
+        email_from="",
+        nodemailer_url="http://127.0.0.1:3000/api/internal/send-otp",
+        mailer_secret="secret-123",
+    )
+
+    assert len(sent_requests) == 1
+    assert sent_requests[0]["url"] == "http://127.0.0.1:3000/api/internal/send-otp"
+    assert sent_requests[0]["headers"]["X-Mailer-Secret"] == "secret-123"
+    assert sent_requests[0]["json"]["to"] == "commuter@example.com"
+    assert sent_requests[0]["json"]["code"] == "123456"
