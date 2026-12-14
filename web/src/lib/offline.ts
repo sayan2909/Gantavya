@@ -1,9 +1,12 @@
 import { get, set } from "idb-keyval";
-import type {
-  FareReportPayload,
-  Journey,
-  ProblemReportPayload,
-  TripFeedbackPayload,
+import {
+  submitFareReport,
+  submitProblemReport,
+  submitTripFeedback,
+  type FareReportPayload,
+  type Journey,
+  type ProblemReportPayload,
+  type TripFeedbackPayload,
 } from "@/lib/api";
 
 const SAVED_TRIPS_KEY = "raasta_saved_trips";
@@ -109,6 +112,40 @@ export async function enqueueOfflineMutation(
 
 export async function setOfflineQueue(items: QueuedMutation[]): Promise<void> {
   await set(OFFLINE_QUEUE_KEY, items);
+}
+
+export async function flushOfflineQueue(): Promise<number> {
+  if (typeof window === "undefined" || !window.navigator.onLine) {
+    return 0;
+  }
+  const queue = await listOfflineQueue();
+  if (queue.length === 0) {
+    return 0;
+  }
+
+  const remaining: QueuedMutation[] = [];
+  let flushed = 0;
+
+  for (const item of queue) {
+    try {
+      if (item.kind === "fare") {
+        await submitFareReport(item.payload);
+      } else if (item.kind === "feedback") {
+        await submitTripFeedback(item.payload);
+      } else if (item.kind === "report") {
+        await submitProblemReport(item.payload);
+      }
+      flushed += 1;
+    } catch {
+      remaining.push(item);
+    }
+  }
+
+  await setOfflineQueue(remaining);
+  if (flushed > 0) {
+    window.dispatchEvent(new Event("raasta-queue-change"));
+  }
+  return flushed;
 }
 
 export function getDataSaverMode(): boolean {
