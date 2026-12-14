@@ -403,3 +403,71 @@ export function getRoutePageDetail(
     { revalidate },
   );
 }
+
+export function shareJourney(journey: Journey) {
+  return apiFetch("/journeys/share", ShareJourneyResponseSchema, {
+    method: "POST",
+    body: JSON.stringify({ journey_snapshot: journey }),
+  });
+}
+
+export function getSharedJourney(code: string) {
+  return apiFetch(`/s/${encodeURIComponent(code)}`, SharedJourneyResponseSchema);
+}
+
+export interface TripFeedbackPayload {
+  search_id?: string | null;
+  journey_snapshot: Journey;
+  actual_minutes?: number;
+  actual_cost?: number;
+  delay_minutes?: number;
+  rating?: number;
+  notes?: string;
+  hp?: string;
+}
+
+export function submitTripFeedback(payload: TripFeedbackPayload) {
+  return apiFetch("/trips/feedback", OkResponseSchema, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export interface FareReportPayload {
+  leg_id: string;
+  amount: number;
+  fare_basis: "per_person" | "per_vehicle";
+  time_band?: "morning" | "day" | "evening" | "night";
+  vehicle_type?: string;
+  context?: {
+    waited_min?: number;
+    luggage?: boolean;
+    rain?: boolean;
+    festival?: boolean;
+  };
+  hp?: string;
+  turnstile_token?: string;
+}
+
+export function submitFareReport(payload: FareReportPayload) {
+  return apiFetch("/fares", OkResponseSchema, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export interface ProblemReportPayload {
+  kind: "wrong_info" | "fare_change" | "missing_stop" | "other";
+  target_type?: string;
+  target_id?: string;
+  note: string;
+  hp?: string;
+  turnstile_token?: string;
+}
+
+export function submitProblemReport(payload: ProblemReportPayload) {
+  return apiFetch("/reports", OkResponseSchema, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
