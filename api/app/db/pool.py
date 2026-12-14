@@ -57,3 +57,9 @@ def get_conn() -> Iterator[Connection]:
     pool = get_pool()
     with pool.connection() as conn:
         yield conn
+
+
+def db_session() -> Iterator[Connection]:
+    """FastAPI dependency yielding a pooled database connection."""
+    with get_conn() as conn:
+        yield conn
