@@ -1,3 +1,43 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --color-canvas: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f5f9;
+  --color-ink: #0f172a;
+  --color-ink-muted: #475569;
+  --color-border: #cbd5e1;
+
+  /* AA contrast verified pairs */
+  --color-brand: #0f4c81;
+  --color-brand-hover: #0b3a63;
+  --color-brand-ink: #ffffff;
+
+  --color-accent: #b45309;
+  --color-accent-soft: #fef3c7;
+
+  --color-status-official: #1d4ed8;
+  --color-status-strong: #15803d;
+  --color-status-good: #0f766e;
+  --color-status-early: #b45309;
+  --color-status-unverified: #475569;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  :where(a, button, input, select, textarea):focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+.tap-target {
+  min-height: 44px;
+  min-width: 44px;
+}

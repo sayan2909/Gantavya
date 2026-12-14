@@ -1,0 +1,405 @@
+import { z } from "zod";
+
+export const ConfidenceSchema = z.enum([
+  "official",
+  "unverified",
+  "early",
+  "good",
+  "strong",
+]);
+export type Confidence = z.infer<typeof ConfidenceSchema>;
+
+export const StopRefSchema = z.object({
+  id: z.string().nullable(),
+  name: z.string(),
+  name_bn: z.string().nullable(),
+  lat: z.number(),
+  lng: z.number(),
+  landmark_hint: z.string().nullable(),
+});
+export type StopRef = z.infer<typeof StopRefSchema>;
+
+export const EndpointSchema = z.union([
+  z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }),
+  z.object({ stop_id: z.string().min(1) }),
+]);
+
+export const SearchRequestSchema = z.object({
+  origin: EndpointSchema,
+  destination: EndpointSchema,
+  depart_at: z.string().optional(),
+  preference: z.enum(["cheapest", "fastest", "comfortable"]),
+  group_size: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+  max_transfers: z.number().int().min(0).max(6).optional(),
+  avoid_modes: z.array(z.string()).optional(),
+  lang: z.enum(["en", "bn"]),
+});
+export type SearchRequest = z.infer<typeof SearchRequestSchema>;
+
+export const LegFareSchema = z.object({
+  median: z.number().nullable(),
+  low: z.number().nullable(),
+  high: z.number().nullable(),
+  basis: z.enum(["per_person", "per_vehicle"]),
+  type: z.string(),
+  confidence: ConfidenceSchema,
+  n_reports: z.number().int(),
+  possible_change: z.boolean(),
+  last_verified_at: z.string().nullable(),
+});
+export type LegFare = z.infer<typeof LegFareSchema>;
+
+export const JourneyLegSchema = z.object({
+  leg_id: z.string().nullable(),
+  mode: z.string(),
+  from: StopRefSchema,
+  to: StopRefSchema,
+  minutes: z.number().int(),
+  wait_minutes: z.number().int(),
+  fare: LegFareSchema.nullable(),
+  schedule_note: z.string().nullable(),
+  directions: z.array(z.string()),
+  photo_url: z.string().nullable(),
+});
+export type JourneyLeg = z.infer<typeof JourneyLegSchema>;
+
+export const JourneyFareSchema = z.object({
+  ticket_total: z.number().nullable(),
+  true_cost: z.number().nullable(),
+  low: z.number().nullable(),
+  high: z.number().nullable(),
+  confidence: ConfidenceSchema,
+});
+
+export const BookingLinkSchema = z.object({
+  kind: z.string(),
+  label: z.string(),
+  url: z.string(),
+});
+
+export const JourneySchema = z.object({
+  id: z.string(),
+  label: z.enum(["Cheapest", "Fastest", "Best overall"]).nullable(),
+  tier: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  total_minutes: z.number().int(),
+  wait_minutes: z.number().int(),
+  transfers: z.number().int(),
+  fare: JourneyFareSchema,
+  reliability: z.number(),
+  legs: z.array(JourneyLegSchema),
+  booking_links: z.array(BookingLinkSchema),
+  notice: z.string().nullable(),
+});
+export type Journey = z.infer<typeof JourneySchema>;
+
+export const SearchResponseSchema = z.object({
+  search_id: z.string(),
+  journeys: z.array(JourneySchema),
+  notice: z.string().nullable(),
+});
+export type SearchResponse = z.infer<typeof SearchResponseSchema>;
+
+export const AutocompleteItemSchema = z.object({
+  kind: z.enum(["stop", "place"]),
+  id: z.string().nullable(),
+  name: z.string(),
+  name_bn: z.string().nullable(),
+  lat: z.number(),
+  lng: z.number(),
+  type: z.string().nullable().optional(),
+  landmark_hint: z.string().nullable().optional(),
+  subtitle: z.string().nullable().optional(),
+});
+export type AutocompleteItem = z.infer<typeof AutocompleteItemSchema>;
+
+export const AutocompleteResponseSchema = z.object({
+  results: z.array(AutocompleteItemSchema),
+});
+
+export const NearStopSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  name_bn: z.string().nullable(),
+  type: z.string(),
+  lat: z.number(),
+  lng: z.number(),
+  distance_m: z.number(),
+  landmark_hint: z.string().nullable(),
+  photo_urls: z.array(z.string()),
+  zone: z.string(),
+  region_code: z.string(),
+  last_verified_at: z.string().nullable(),
+});
+
+export const StopsNearResponseSchema = z.object({
+  stops: z.array(NearStopSchema),
+});
+
+export const FareObservationItemSchema = z.object({
+  id: z.string(),
+  leg_id: z.string(),
+  amount: z.number(),
+  fare_basis: z.enum(["per_person", "per_vehicle"]),
+  vehicle_type: z.string().nullable(),
+  time_band: z.string().nullable(),
+  traveled_at: z.string(),
+  source: z.string(),
+});
+
+export const LegScheduleInfoSchema = z.object({
+  schedule_type: z.string(),
+  params: z.record(z.unknown()),
+});
+
+export const StopOutgoingLegSchema = z.object({
+  id: z.string(),
+  mode: z.string(),
+  operator: z.string().nullable(),
+  vehicle_type: z.string().nullable(),
+  typical_minutes: z.number().int(),
+  distance_km: z.number().nullable(),
+  reliability: z.number(),
+  to_stop: StopRefSchema,
+  fare: LegFareSchema.nullable(),
+  schedule: LegScheduleInfoSchema.nullable(),
+});
+
+export const StopDetailSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  name_bn: z.string().nullable(),
+  aliases: z.array(z.string()),
+  type: z.string(),
+  lat: z.number(),
+  lng: z.number(),
+  landmark_hint: z.string().nullable(),
+  landmark_hint_bn: z.string().nullable(),
+  photo_urls: z.array(z.string()),
+  zone: z.string(),
+  region_code: z.string(),
+  last_verified_at: z.string().nullable(),
+  outgoing_legs: z.array(StopOutgoingLegSchema),
+  recent_fares: z.array(FareObservationItemSchema),
+});
+export type StopDetail = z.infer<typeof StopDetailSchema>;
+
+export const HubItemSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  name_bn: z.string().nullable(),
+  type: z.string(),
+  lat: z.number(),
+  lng: z.number(),
+  landmark_hint: z.string().nullable(),
+  photo_urls: z.array(z.string()),
+  zone: z.string(),
+  outgoing_leg_count: z.number().int(),
+});
+
+export const HubsResponseSchema = z.object({
+  hubs: z.array(HubItemSchema),
+});
+
+export const CoverageResponseSchema = z.object({
+  zone: z.string(),
+  stops_count: z.number().int(),
+  legs_count: z.number().int(),
+  fare_observations_count: z.number().int(),
+  route_pages_count: z.number().int(),
+  confidence_mix: z.record(ConfidenceSchema, z.number().int()),
+});
+
+export const OkResponseSchema = z.object({
+  ok: z.boolean(),
+  id: z.string().nullable().optional(),
+});
+
+export const ShareJourneyResponseSchema = z.object({
+  code: z.string(),
+  url: z.string(),
+});
+
+export const SharedJourneyResponseSchema = z.object({
+  code: z.string(),
+  journey_snapshot: JourneySchema,
+  created_at: z.string(),
+});
+
+export const RoutePageSummarySchema = z.object({
+  slug: z.string(),
+  from_stop: z.string(),
+  to_stop: z.string(),
+  from_name: z.string(),
+  from_name_bn: z.string().nullable(),
+  to_name: z.string(),
+  to_name_bn: z.string().nullable(),
+  title: z.string(),
+  title_bn: z.string().nullable(),
+  intro: z.string().nullable(),
+  intro_bn: z.string().nullable(),
+});
+
+export const RoutePagesResponseSchema = z.object({
+  route_pages: z.array(RoutePageSummarySchema),
+});
+
+export const RoutePageDetailSchema = z.object({
+  route_page: RoutePageSummarySchema,
+  journeys: z.array(JourneySchema),
+  notice: z.string().nullable(),
+});
+
+const ApiErrorPayloadSchema = z.object({
+  error: z.object({
+    code: z.string(),
+    message: z.string(),
+  }),
+});
+
+export class ApiClientError extends Error {
+  readonly status: number;
+  readonly code: string;
+
+  constructor(status: number, code: string, message: string) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+const DEVICE_ID_KEY = "raasta_device_id";
+let memoryDeviceId: string | null = null;
+let accessTokenProvider: (() => string | null) | null = null;
+
+export function setAccessTokenProvider(provider: (() => string | null) | null): void {
+  accessTokenProvider = provider;
+}
+
+export function getDeviceId(): string {
+  if (typeof window === "undefined") {
+    return "server-render";
+  }
+  if (memoryDeviceId) {
+    return memoryDeviceId;
+  }
+  try {
+    const existing = window.localStorage.getItem(DEVICE_ID_KEY);
+    if (existing) {
+      memoryDeviceId = existing;
+      return existing;
+    }
+    const created =
+      typeof window.crypto?.randomUUID === "function"
+        ? window.crypto.randomUUID()
+        : `dev-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    window.localStorage.setItem(DEVICE_ID_KEY, created);
+    memoryDeviceId = created;
+    return created;
+  } catch {
+    memoryDeviceId = `dev-${Math.random().toString(36).slice(2, 10)}`;
+    return memoryDeviceId;
+  }
+}
+
+function getApiBaseUrl(): string {
+  const base = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+  return `${base.replace(/\/+$/, "")}/api/v1`;
+}
+
+export async function apiFetch<T>(
+  path: string,
+  schema: z.ZodType<T>,
+  init?: RequestInit & { revalidate?: number },
+): Promise<T> {
+  const { revalidate, headers: customHeaders, ...rest } = init ?? {};
+  const headers = new Headers(customHeaders);
+  if (!headers.has("Content-Type") && !(rest.body instanceof FormData)) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (typeof window !== "undefined") {
+    headers.set("X-Device-Id", getDeviceId());
+    const token = accessTokenProvider?.();
+    if (token && !headers.has("Authorization")) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+  }
+
+  const fetchOptions: RequestInit = {
+    ...rest,
+    headers,
+    ...(revalidate !== undefined ? { next: { revalidate } } : {}),
+  };
+
+  const res = await fetch(`${getApiBaseUrl()}${path}`, fetchOptions);
+  const rawBody: unknown = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    const parsedErr = ApiErrorPayloadSchema.safeParse(rawBody);
+    if (parsedErr.success) {
+      throw new ApiClientError(
+        res.status,
+        parsedErr.data.error.code,
+        parsedErr.data.error.message,
+      );
+    }
+    throw new ApiClientError(res.status, "http_error", `Request failed (${res.status})`);
+  }
+
+  return schema.parse(rawBody);
+}
+
+export function autocompletePlaces(q: string, lang: "en" | "bn") {
+  const params = new URLSearchParams({ q, lang });
+  return apiFetch(`/places/autocomplete?${params.toString()}`, AutocompleteResponseSchema);
+}
+
+export function getStopsNear(near: string, radius = 1000, type?: string) {
+  const params = new URLSearchParams({ near, radius: String(radius) });
+  if (type) params.set("type", type);
+  return apiFetch(`/stops?${params.toString()}`, StopsNearResponseSchema);
+}
+
+export function getStopDetail(id: string, lang: "en" | "bn" = "en", revalidate?: number) {
+  return apiFetch(`/stops/${encodeURIComponent(id)}?lang=${lang}`, StopDetailSchema, {
+    revalidate,
+  });
+}
+
+export function getHubs(lang: "en" | "bn" = "en", revalidate?: number) {
+  return apiFetch(`/hubs?lang=${lang}`, HubsResponseSchema, { revalidate });
+}
+
+export function getCoverage(revalidate?: number) {
+  return apiFetch("/coverage", CoverageResponseSchema, { revalidate });
+}
+
+export function searchJourneys(payload: SearchRequest) {
+  const body = SearchRequestSchema.parse(payload);
+  return apiFetch("/journeys/search", SearchResponseSchema, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function getJourneySnapshot(searchId: string, journeyId: string) {
+  return apiFetch(
+    `/journeys/${encodeURIComponent(searchId)}/${encodeURIComponent(journeyId)}`,
+    JourneySchema,
+  );
+}
+
+export function getRoutePages(revalidate?: number) {
+  return apiFetch("/route-pages", RoutePagesResponseSchema, { revalidate });
+}
+
+export function getRoutePageDetail(
+  slug: string,
+  lang: "en" | "bn" = "en",
+  revalidate?: number,
+) {
+  return apiFetch(
+    `/route-pages/${encodeURIComponent(slug)}?lang=${lang}`,
+    RoutePageDetailSchema,
+    { revalidate },
+  );
+}

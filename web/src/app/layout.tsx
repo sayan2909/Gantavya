@@ -1,19 +1,47 @@
 import type { Metadata } from "next";
+import { Inter, Noto_Sans_Bengali } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
+import { OfflineBanner } from "@/components/OfflineBanner";
+import { Providers } from "@/components/Providers";
 import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const notoBengali = Noto_Sans_Bengali({
+  subsets: ["bengali"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-bengali",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Raasta",
   description: "Transport guide for Kolkata with India-wide baseline estimates.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+  const messages = await getMessages();
+
   return (
-    <html lang="en">
-      <body className="min-h-screen antialiased">{children}</body>
+    <html lang={locale} className={`${inter.variable} ${notoBengali.variable}`}>
+      <body className="min-h-dvh bg-canvas font-sans text-ink antialiased">
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <Providers>
+            <OfflineBanner />
+            {children}
+          </Providers>
+        </NextIntlClientProvider>
+      </body>
     </html>
   );
 }
