@@ -8,7 +8,8 @@ import { LegTimeline } from "@/components/LegTimeline";
 import { ShareButton } from "@/components/ShareButton";
 import { TierBadge } from "@/components/TierBadge";
 import { TripFeedbackSheet } from "@/components/TripFeedbackSheet";
-import type { Journey } from "@/lib/api";
+import { saveMyTrip, type Journey } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import {
   deleteSavedTripOffline,
   computeJourneySnapshotHash,
@@ -34,6 +35,7 @@ export function JourneyGuideView({
 }: JourneyGuideViewProps) {
   const t = useTranslations("journey");
   const tCommon = useTranslations("common");
+  const { user } = useAuth();
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
@@ -41,11 +43,21 @@ export function JourneyGuideView({
   }, [journey]);
 
   async function handleToggleSave() {
+    const hash = computeJourneySnapshotHash(journey);
     if (saved) {
-      await deleteSavedTripOffline(computeJourneySnapshotHash(journey));
+      await deleteSavedTripOffline(hash);
       setSaved(false);
     } else {
-      await saveTripOffline(journey);
+      let serverId: string | undefined;
+      if (user) {
+        try {
+          const uploaded = await saveMyTrip(journey, hash);
+          serverId = uploaded.id;
+        } catch {
+          // still save offline
+        }
+      }
+      await saveTripOffline(journey, serverId);
       setSaved(true);
     }
   }

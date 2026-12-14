@@ -214,6 +214,39 @@ export const OkResponseSchema = z.object({
   id: z.string().nullable().optional(),
 });
 
+export const UserProfileSchema = z.object({
+  id: z.string(),
+  email: z.string(),
+  display_name: z.string().nullable(),
+  language: z.enum(["en", "bn"]),
+  role: z.enum(["user", "moderator", "admin"]),
+  trust_score: z.number(),
+  banned: z.boolean(),
+  consent_at: z.string().nullable(),
+});
+export type UserProfile = z.infer<typeof UserProfileSchema>;
+
+export const AuthTokensResponseSchema = z.object({
+  access_token: z.string(),
+  refresh_token: z.string(),
+  token_type: z.literal("bearer"),
+  expires_in: z.number().int(),
+  user: UserProfileSchema,
+});
+export type AuthTokensResponse = z.infer<typeof AuthTokensResponseSchema>;
+
+export const SavedTripItemSchema = z.object({
+  id: z.string(),
+  journey: JourneySchema,
+  snapshot_hash: z.string(),
+  created_at: z.string(),
+});
+export type SavedTripItem = z.infer<typeof SavedTripItemSchema>;
+
+export const SavedTripsResponseSchema = z.object({
+  trips: z.array(SavedTripItemSchema),
+});
+
 export const ShareJourneyResponseSchema = z.object({
   code: z.string(),
   url: z.string(),
@@ -270,9 +303,14 @@ export class ApiClientError extends Error {
 const DEVICE_ID_KEY = "raasta_device_id";
 let memoryDeviceId: string | null = null;
 let accessTokenProvider: (() => string | null) | null = null;
+let tokenRefresher: (() => Promise<string | null>) | null = null;
 
 export function setAccessTokenProvider(provider: (() => string | null) | null): void {
   accessTokenProvider = provider;
+}
+
+export function setTokenRefresher(refresher: (() => Promise<string | null>) | null): void {
+  tokenRefresher = refresher;
 }
 
 export function getDeviceId(): string {
@@ -309,28 +347,47 @@ function getApiBaseUrl(): string {
 export async function apiFetch<T>(
   path: string,
   schema: z.ZodType<T>,
-  init?: RequestInit & { revalidate?: number },
+  init?: RequestInit & { revalidate?: number; skipRefresh?: boolean },
 ): Promise<T> {
-  const { revalidate, headers: customHeaders, ...rest } = init ?? {};
-  const headers = new Headers(customHeaders);
-  if (!headers.has("Content-Type") && !(rest.body instanceof FormData)) {
-    headers.set("Content-Type", "application/json");
-  }
-  if (typeof window !== "undefined") {
-    headers.set("X-Device-Id", getDeviceId());
-    const token = accessTokenProvider?.();
-    if (token && !headers.has("Authorization")) {
-      headers.set("Authorization", `Bearer ${token}`);
+  const { revalidate, skipRefresh, headers: customHeaders, ...rest } = init ?? {};
+  const makeHeaders = (overrideToken?: string | null) => {
+    const headers = new Headers(customHeaders);
+    if (!headers.has("Content-Type") && !(rest.body instanceof FormData)) {
+      headers.set("Content-Type", "application/json");
+    }
+    if (typeof window !== "undefined") {
+      headers.set("X-Device-Id", getDeviceId());
+      const token = overrideToken !== undefined ? overrideToken : accessTokenProvider?.();
+      if (token && !headers.has("Authorization")) {
+        headers.set("Authorization", `Bearer ${token}`);
+      }
+    }
+    return headers;
+  };
+
+  const runFetch = (headers: Headers) => {
+    const fetchOptions: RequestInit = {
+      ...rest,
+      headers,
+      ...(revalidate !== undefined ? { next: { revalidate } } : {}),
+    };
+    return fetch(`${getApiBaseUrl()}${path}`, fetchOptions);
+  };
+
+  let res = await runFetch(makeHeaders());
+  if (
+    res.status === 401 &&
+    !skipRefresh &&
+    typeof window !== "undefined" &&
+    tokenRefresher &&
+    !path.startsWith("/auth/")
+  ) {
+    const nextToken = await tokenRefresher();
+    if (nextToken) {
+      res = await runFetch(makeHeaders(nextToken));
     }
   }
 
-  const fetchOptions: RequestInit = {
-    ...rest,
-    headers,
-    ...(revalidate !== undefined ? { next: { revalidate } } : {}),
-  };
-
-  const res = await fetch(`${getApiBaseUrl()}${path}`, fetchOptions);
   const rawBody: unknown = await res.json().catch(() => null);
 
   if (!res.ok) {
@@ -472,6 +529,110 @@ export interface ProblemReportPayload {
 
 export function submitProblemReport(payload: ProblemReportPayload) {
   return apiFetch("/reports", OkResponseSchema, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function requestEmailOtp(email: string, consent: boolean, turnstileToken?: string) {
+  return apiFetch("/auth/email/request", OkResponseSchema, {
+    method: "POST",
+    body: JSON.stringify({ email, consent, turnstile_token: turnstileToken }),
+  });
+}
+
+export function verifyEmailOtp(email: string, code: string, consent: boolean) {
+  return apiFetch("/auth/email/verify", AuthTokensResponseSchema, {
+    method: "POST",
+    body: JSON.stringify({ email, code, consent }),
+  });
+}
+
+export function loginWithGoogle(idToken: string, consent: boolean) {
+  return apiFetch("/auth/google", AuthTokensResponseSchema, {
+    method: "POST",
+    body: JSON.stringify({ id_token: idToken, consent }),
+  });
+}
+
+export function refreshAuthToken(refreshToken: string) {
+  return apiFetch("/auth/refresh", AuthTokensResponseSchema, {
+    method: "POST",
+    skipRefresh: true,
+    body: JSON.stringify({ refresh_token: refreshToken }),
+  });
+}
+
+export function logoutAuth(refreshToken: string) {
+  return apiFetch("/auth/logout", OkResponseSchema, {
+    method: "POST",
+    skipRefresh: true,
+    body: JSON.stringify({ refresh_token: refreshToken }),
+  });
+}
+
+export function getMe() {
+  return apiFetch("/me", UserProfileSchema);
+}
+
+export function patchMe(payload: { display_name?: string | null; language?: "en" | "bn" }) {
+  return apiFetch("/me", UserProfileSchema, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteMe() {
+  return apiFetch("/me", OkResponseSchema, { method: "DELETE" });
+}
+
+export function getMyTrips() {
+  return apiFetch("/me/trips", SavedTripsResponseSchema);
+}
+
+export function saveMyTrip(journey: Journey, snapshotHash: string) {
+  return apiFetch("/me/trips", SavedTripItemSchema, {
+    method: "POST",
+    body: JSON.stringify({ journey, snapshot_hash: snapshotHash }),
+  });
+}
+
+export function deleteMyTrip(id: string) {
+  return apiFetch(`/me/trips/${encodeURIComponent(id)}`, OkResponseSchema, {
+    method: "DELETE",
+  });
+}
+
+export interface SuggestStopPayload {
+  name: string;
+  name_bn?: string;
+  type: string;
+  lat: number;
+  lng: number;
+  landmark_hint?: string;
+  turnstile_token?: string;
+}
+
+export function suggestStop(payload: SuggestStopPayload) {
+  return apiFetch("/stops", OkResponseSchema, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export interface SuggestLegPayload {
+  from_stop: string;
+  to_stop: string;
+  mode: string;
+  fare_basis: "per_person" | "per_vehicle";
+  seed_fare_low?: number;
+  seed_fare_high?: number;
+  typical_minutes: number;
+  turnstile_token?: string;
+}
+
+export function suggestLeg(payload: SuggestLegPayload) {
+  return apiFetch("/legs", OkResponseSchema, {
     method: "POST",
     body: JSON.stringify(payload),
   });
