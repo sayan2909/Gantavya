@@ -33,7 +33,7 @@ from app.schemas.auth import (
 from app.schemas.contributions import OkResponse
 
 router = APIRouter(prefix="/auth", tags=["auth"])
-logger = logging.getLogger("raasta.auth")
+logger = logging.getLogger("gantavya.auth")
 
 
 def _row_to_user_profile(row: dict[str, Any]) -> UserProfile:
@@ -63,7 +63,7 @@ def _send_otp_email(
         msg = f"Local dev OTP for {to_email}: {code} (expires in {OTP_TTL_MINUTES} minutes)"
         logger.info(msg)
         logging.getLogger("uvicorn.error").info(msg)
-        print(f"[raasta-auth] {msg}", flush=True)
+        print(f"[gantavya-auth] {msg}", flush=True)
 
     if nodemailer_url:
         try:
@@ -127,9 +127,9 @@ def _send_otp_email(
             detail={"code": "email_not_configured", "message": "Email delivery is not configured"},
         )
 
-    subject = "Your Raasta sign-in code"
+    subject = "Your Gantavya sign-in code"
     text_body = (
-        f"Your 6-digit Raasta code is {code}. "
+        f"Your 6-digit Gantavya code is {code}. "
         f"It expires in {OTP_TTL_MINUTES} minutes. "
         "If you did not ask for this code, you can ignore this email."
     )

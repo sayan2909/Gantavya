@@ -207,13 +207,19 @@ export default function HomePage() {
     },
   ];
 
+  function handleSwapPlaces() {
+    setOrigin(destination);
+    setDestination(origin);
+    setErrorMsg(null);
+  }
+
   return (
-    <main className="pb-14">
+    <main className="pb-16">
       {/* Hero section */}
-      <section className="relative overflow-x-clip border-b border-border/70 bg-surface">
+      <section className="hero-atmosphere relative overflow-x-clip border-b border-slate-200/80">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 hidden w-full lg:block lg:w-[62%]"
+          className="pointer-events-none absolute inset-y-0 right-0 hidden w-full lg:block lg:w-[58%]"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -222,51 +228,56 @@ export default function HomePage() {
             width={960}
             height={640}
             fetchPriority="high"
-            className="h-full w-full object-cover object-right opacity-70"
+            className="h-full w-full object-cover object-right opacity-75"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/80 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/75 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-white to-transparent" />
         </div>
 
-        <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6 lg:pb-14 lg:pt-12">
-          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+        <div className="relative mx-auto w-full px-4 pb-10 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-14 xl:px-14">
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12 xl:gap-16">
             {/* Left hero narrative */}
             <div className="space-y-6 lg:col-span-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-ink-muted">
-                {tHome("eyebrow")}
-              </p>
+              <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/90 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-highlight shadow-sm backdrop-blur-sm">
+                <span aria-hidden="true" className="live-dot h-2 w-2 rounded-full bg-emerald-500" />
+                <span>{tHome("eyebrow")}</span>
+              </div>
 
               <h1
                 className="font-extrabold tracking-tight text-ink [text-wrap:balance]"
-                style={{ fontSize: "clamp(2.1rem, 1.4rem + 2.5vw, 3.4rem)", lineHeight: 1.08 }}
+                style={{ fontSize: "clamp(2.15rem, 1.4rem + 2.6vw, 3.6rem)", lineHeight: 1.06 }}
               >
                 {tHome("heroLine1")}
-                <span className="block text-highlight">{tHome("heroLine2")}</span>
+                <span className="block bg-gradient-to-r from-[#1d4ed8] via-[#2563eb] to-[#0284c7] bg-clip-text text-transparent">
+                  {tHome("heroLine2")}
+                </span>
               </h1>
 
-              <p className="max-w-lg text-base leading-relaxed text-ink-muted sm:text-lg [text-wrap:pretty]">
+              <p className="max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg [text-wrap:pretty]">
                 {t("subtitle")}
               </p>
 
               <div className="flex flex-wrap items-center gap-3">
                 <Link
                   href="/hubs"
-                  className="tap-target inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-brand-ink shadow-sm transition hover:bg-brand-hover"
+                  className="tap-target group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#0f294a] to-[#173b69] px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
                 >
                   <span>{tHome("ctaHubs")}</span>
-                  <span aria-hidden="true">→</span>
+                  <span aria-hidden="true" className="transition group-hover:translate-x-0.5">
+                    →
+                  </span>
                 </Link>
                 <Link
                   href="/contribute"
-                  className="tap-target inline-flex items-center gap-2 rounded-full border border-border bg-surface/95 px-6 py-3 text-sm font-semibold text-ink shadow-sm transition hover:bg-surface-muted"
+                  className="tap-target inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/90 px-6 py-3 text-sm font-semibold text-ink shadow-sm backdrop-blur-sm transition hover:-translate-y-0.5 hover:bg-surface-muted hover:shadow"
                 >
                   <span>{tHome("ctaContribute")}</span>
                 </Link>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 border-t border-border/70 pt-5 sm:grid-cols-3">
-                <div className="flex items-center gap-2.5">
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-highlight">
+              <div className="grid grid-cols-1 gap-4 border-t border-slate-200/80 pt-6 sm:grid-cols-3">
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-highlight ring-1 ring-blue-200/70">
                     <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                     </svg>
@@ -276,8 +287,8 @@ export default function HomePage() {
                     <p className="text-[11px] text-ink-muted">{tHome("trust1Sub")}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2.5">
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-highlight">
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70">
                     <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M9 12l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
                       <circle cx="12" cy="12" r="9" />
@@ -288,8 +299,8 @@ export default function HomePage() {
                     <p className="text-[11px] text-ink-muted">{tHome("trust2Sub")}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2.5">
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-highlight">
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-700 ring-1 ring-amber-200/70">
                     <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <circle cx="12" cy="12" r="9" />
                       <path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18" />
@@ -303,62 +314,90 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right column: Raasta interactive search card + floating corridor pill */}
-            <div className="space-y-4 lg:col-span-6">
+            {/* Right column: Gantavya interactive search card + floating corridor pill */}
+            <div className="space-y-4 lg:col-span-6 lg:ml-auto lg:w-full lg:max-w-2xl">
               <search>
                 <form
                   onSubmit={handleSubmit}
-                  className="space-y-4 rounded-3xl border border-border bg-surface p-5 shadow-xl shadow-slate-900/10 sm:p-6"
+                  className="surface-elevated overflow-hidden rounded-3xl border border-slate-200/90 bg-white/95 backdrop-blur-md"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-base font-bold text-ink">{tHome("searchHeading")}</h2>
-                    <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-highlight">
-                      {tHome("searchBadge")}
-                    </span>
+                  <div
+                    aria-hidden="true"
+                    className="h-1.5 w-full bg-gradient-to-r from-[#0f294a] via-[#1d4ed8] to-[#0ea5e9]"
+                  />
+                  <div className="space-y-4 p-5 sm:p-6">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="text-base font-extrabold tracking-tight text-ink sm:text-lg">
+                        {tHome("searchHeading")}
+                      </h2>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-highlight ring-1 ring-blue-200/70">
+                        <span aria-hidden="true" className="live-dot h-1.5 w-1.5 rounded-full bg-blue-600" />
+                        <span>{tHome("searchBadge")}</span>
+                      </span>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      <PlaceInput
+                        label={t("fromLabel")}
+                        placeholder={t("fromPlaceholder")}
+                        value={origin}
+                        onSelect={setOrigin}
+                        showGps
+                      />
+
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={handleSwapPlaces}
+                          aria-label={t("swapPlaces")}
+                          title={t("swapPlaces")}
+                          className="tap-target inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-surface-muted/80 px-3 py-1 text-xs font-semibold text-ink-muted transition hover:border-slate-300 hover:bg-surface hover:text-ink"
+                        >
+                          <svg aria-hidden="true" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                          <span>{t("swapPlaces")}</span>
+                        </button>
+                      </div>
+
+                      <PlaceInput
+                        label={t("toLabel")}
+                        placeholder={t("toPlaceholder")}
+                        value={destination}
+                        onSelect={setDestination}
+                      />
+                    </div>
+
+                    <PreferenceChips value={preference} onChange={setPreference} />
+
+                    <GroupSizeStepper value={groupSize} onChange={setGroupSize} />
+
+                    {errorMsg ? (
+                      <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
+                        {errorMsg}
+                      </p>
+                    ) : null}
+
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="tap-target group flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#0f294a] via-[#153a66] to-[#1d4ed8] px-5 py-3.5 text-base font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-60"
+                    >
+                      <span>{submitting ? "..." : t("submit")}</span>
+                      <span aria-hidden="true" className="transition group-hover:translate-x-0.5">
+                        →
+                      </span>
+                    </button>
                   </div>
-
-                  <PlaceInput
-                    label={t("fromLabel")}
-                    placeholder={t("fromPlaceholder")}
-                    value={origin}
-                    onSelect={setOrigin}
-                    showGps
-                  />
-
-                  <PlaceInput
-                    label={t("toLabel")}
-                    placeholder={t("toPlaceholder")}
-                    value={destination}
-                    onSelect={setDestination}
-                  />
-
-                  <PreferenceChips value={preference} onChange={setPreference} />
-
-                  <GroupSizeStepper value={groupSize} onChange={setGroupSize} />
-
-                  {errorMsg ? (
-                    <p role="alert" className="text-sm font-medium text-red-700">
-                      {errorMsg}
-                    </p>
-                  ) : null}
-
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="tap-target flex w-full items-center justify-center gap-2 rounded-full bg-brand px-5 py-3.5 text-base font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover disabled:opacity-60"
-                  >
-                    <span>{submitting ? "..." : t("submit")}</span>
-                    <span aria-hidden="true">→</span>
-                  </button>
                 </form>
               </search>
 
-              <div className="flex justify-end">
+              <div className="flex justify-start sm:justify-end">
                 <Link
                   href="/route/howrah-to-esplanade"
-                  className="inline-flex items-center gap-3 rounded-full border border-border bg-surface py-2 pl-2.5 pr-4 shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
+                  className="surface-card group inline-flex items-center gap-3 rounded-full border border-slate-200/90 bg-white/90 py-2 pl-2.5 pr-4 backdrop-blur-md transition hover:-translate-y-0.5 hover:shadow-lg"
                 >
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 text-sm">
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-base ring-1 ring-blue-200/70">
                     🚇
                   </span>
                   <span className="leading-tight">
@@ -371,7 +410,7 @@ export default function HomePage() {
                   </span>
                   <span
                     aria-hidden="true"
-                    className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-surface-muted text-xs font-bold text-ink"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-surface-muted text-xs font-bold text-ink transition group-hover:bg-brand group-hover:text-white"
                   >
                     →
                   </span>
@@ -383,31 +422,31 @@ export default function HomePage() {
       </section>
 
       {/* 4 pastel transit mode / feature cards */}
-      <section className="mx-auto mt-10 max-w-6xl px-4 sm:px-6">
+      <section className="mx-auto mt-10 w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {featureCards.map((card) => (
-            <Link key={card.href} href={card.href} className="group block focus-visible:rounded-2xl">
+            <Link key={card.href} href={card.href} className="group block focus-visible:rounded-3xl">
               <article
-                className={`relative flex h-full flex-col justify-between gap-5 rounded-2xl border border-border/60 p-5 transition duration-150 group-hover:-translate-y-0.5 group-hover:shadow-md ${card.bg}`}
+                className={`surface-card relative flex h-full flex-col justify-between gap-5 rounded-3xl border border-slate-200/80 p-5 transition duration-200 group-hover:-translate-y-1 group-hover:shadow-lg ${card.bg}`}
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-surface/80 shadow-sm">
+                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-slate-900/5">
                       {card.icon}
                     </span>
                     {card.popular ? (
-                      <span className="rounded-full bg-amber-400/90 px-2.5 py-0.5 text-[11px] font-bold text-slate-900">
+                      <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-bold text-slate-900 shadow-sm">
                         {tHome("popularBadge")}
                       </span>
                     ) : null}
                   </div>
-                  <h2 className="text-lg font-bold tracking-tight text-ink">{card.title}</h2>
+                  <h2 className="text-lg font-extrabold tracking-tight text-ink">{card.title}</h2>
                   <p className="text-sm leading-relaxed text-ink-muted">{card.body}</p>
                 </div>
 
                 <span
                   aria-hidden="true"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-sm font-bold text-ink transition group-hover:border-brand group-hover:bg-brand group-hover:text-brand-ink"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-sm font-bold text-ink shadow-sm transition group-hover:translate-x-0.5 group-hover:border-brand group-hover:bg-brand group-hover:text-brand-ink"
                 >
                   →
                 </span>
@@ -418,10 +457,10 @@ export default function HomePage() {
       </section>
 
       {/* Top Corridors Showcase */}
-      <section className="mx-auto mt-14 max-w-6xl px-4 sm:px-6">
+      <section className="mx-auto mt-14 w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="grid items-center gap-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-muted">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-highlight">
               {tHome("corridorsEyebrow")}
             </p>
             <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl [text-wrap:balance]">
@@ -432,10 +471,12 @@ export default function HomePage() {
             </p>
             <Link
               href="/hubs"
-              className="tap-target inline-flex items-center gap-2 border-b-2 border-amber-400 pb-0.5 text-sm font-bold text-ink transition hover:text-highlight"
+              className="tap-target group inline-flex items-center gap-2 border-b-2 border-amber-400 pb-0.5 text-sm font-bold text-ink transition hover:text-highlight"
             >
               <span>{tHome("corridorsLink")}</span>
-              <span aria-hidden="true">→</span>
+              <span aria-hidden="true" className="transition group-hover:translate-x-0.5">
+                →
+              </span>
             </Link>
           </div>
 
@@ -444,10 +485,10 @@ export default function HomePage() {
               <Link
                 key={corridor.slug}
                 href={`/route/${corridor.slug}`}
-                className="group block focus-visible:rounded-2xl"
+                className="group block focus-visible:rounded-3xl"
               >
-                <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition duration-150 group-hover:-translate-y-0.5 group-hover:shadow-md">
-                  <div className="relative aspect-[16/10] w-full bg-surface-muted">
+                <article className="surface-card flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-surface transition duration-200 group-hover:-translate-y-1 group-hover:shadow-lg">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-muted">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={corridor.image}
@@ -455,13 +496,13 @@ export default function HomePage() {
                       width={640}
                       height={400}
                       loading="lazy"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                     />
                   </div>
-                  <div className="relative flex flex-1 flex-col justify-between gap-4 p-4 pt-6">
+                  <div className="relative flex flex-1 flex-col justify-between gap-4 p-4 pt-7">
                     <span
                       aria-hidden="true"
-                      className="absolute -top-5 left-4 inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-surface text-base shadow-sm"
+                      className="absolute -top-5 left-4 inline-flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-white bg-surface text-base shadow-md"
                     >
                       {corridor.badge}
                     </span>
@@ -474,7 +515,7 @@ export default function HomePage() {
                     <div className="flex justify-end">
                       <span
                         aria-hidden="true"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface-muted text-xs font-bold text-ink transition group-hover:border-brand group-hover:bg-brand group-hover:text-brand-ink"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-surface-muted text-xs font-bold text-ink transition group-hover:translate-x-0.5 group-hover:border-brand group-hover:bg-brand group-hover:text-brand-ink"
                       >
                         →
                       </span>
@@ -488,78 +529,70 @@ export default function HomePage() {
       </section>
 
       {/* Mid-page Experience Banner */}
-      <section className="mx-auto mt-14 max-w-6xl px-4 sm:px-6">
-        <div className="relative overflow-hidden rounded-3xl border border-border bg-surface shadow-sm">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 hidden w-2/3 md:block"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/banner-commuters.svg"
-              alt=""
-              width={960}
-              height={320}
-              loading="lazy"
-              className="h-full w-full object-cover object-right"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-white via-white/75 to-transparent" />
-          </div>
-
-          <div className="relative flex flex-col items-start justify-between gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
+      <section className="mx-auto mt-14 w-full px-4 sm:px-6 lg:px-10 xl:px-14">
+        <div className="banner-mesh surface-elevated overflow-hidden rounded-3xl text-white">
+          <div className="relative z-10 flex flex-col items-start justify-between gap-6 p-6 sm:flex-row sm:items-center sm:p-9">
             <div className="flex items-start gap-4 sm:items-center">
-              <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-surface-muted text-brand">
-                <svg aria-hidden="true" className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-white ring-1 ring-white/25 backdrop-blur-sm">
+                <svg aria-hidden="true" className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
                   <circle cx="12" cy="12" r="9" />
                   <path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18" />
                 </svg>
               </span>
               <div className="space-y-1">
-                <p className="text-xs font-semibold text-ink-muted">{tHome("bannerEyebrow")}</p>
-                <h2 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-100">
+                  {tHome("bannerEyebrow")}
+                </p>
+                <h2 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
                   {tHome("bannerTitle")}
                 </h2>
-                <p className="text-sm text-ink-muted">{tHome("bannerSubtitle")}</p>
+                <p className="text-sm text-blue-100/90">{tHome("bannerSubtitle")}</p>
               </div>
             </div>
 
             <Link
               href="/contribute"
-              className="tap-target relative z-10 inline-flex shrink-0 items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-brand-ink shadow-sm transition hover:bg-brand-hover"
+              className="tap-target group inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[#0f294a] shadow-md transition hover:-translate-y-0.5 hover:bg-blue-50"
             >
               <span>{tHome("bannerCta")}</span>
-              <span aria-hidden="true">→</span>
+              <span aria-hidden="true" className="transition group-hover:translate-x-0.5">
+                →
+              </span>
             </Link>
           </div>
         </div>
       </section>
 
       {/* Bottom Stats + Commuter Quote */}
-      <section className="mx-auto mt-10 max-w-6xl px-4 sm:px-6">
-        <div className="grid items-center gap-6 rounded-3xl border border-border/80 bg-surface-muted/40 p-6 lg:grid-cols-12">
+      <section className="mx-auto mt-10 w-full px-4 sm:px-6 lg:px-10 xl:px-14">
+        <div className="surface-card grid items-center gap-6 rounded-3xl border border-slate-200/90 bg-white p-6 lg:grid-cols-12">
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:col-span-7">
             {stats.map((item) => (
               <div key={item.label} className="flex items-center gap-3">
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface shadow-sm">
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-surface-muted ring-1 ring-slate-200/80">
                   {item.icon}
                 </span>
                 <div className="leading-tight">
-                  <p className="text-xl font-extrabold tracking-tight text-ink">{item.value}</p>
+                  <p className="text-xl font-extrabold tabular-nums tracking-tight text-ink">
+                    {item.value}
+                  </p>
                   <p className="text-xs font-medium text-ink-muted">{item.label}</p>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="flex items-start gap-3.5 border-t border-border pt-4 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+          <div className="flex items-start gap-3.5 rounded-2xl bg-surface-muted/70 p-4 lg:col-span-5">
             <span
               aria-hidden="true"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-brand-ink"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0f294a] to-[#1d4ed8] text-sm font-bold text-white shadow-sm"
             >
               AC
             </span>
             <blockquote className="space-y-1">
-              <p className="text-xs leading-relaxed text-ink-muted">{tHome("quoteText")}</p>
+              <p className="text-xs leading-relaxed text-ink-muted [text-wrap:pretty]">
+                {tHome("quoteText")}
+              </p>
               <footer className="text-xs font-bold text-ink">
                 — {tHome("quoteAuthor")}{" "}
                 <span className="font-normal text-ink-muted">· {tHome("quoteMeta")}</span>

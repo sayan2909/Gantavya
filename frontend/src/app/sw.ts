@@ -25,7 +25,7 @@ const serwist = new Serwist({
         request.method === "GET" &&
         /^\/api\/v1\/(stops|legs|route-pages|hubs|coverage)/.test(url.pathname),
       handler: new StaleWhileRevalidate({
-        cacheName: "raasta-api-reads-v1",
+        cacheName: "gantavya-api-reads-v1",
       }),
     },
     ...defaultCache,

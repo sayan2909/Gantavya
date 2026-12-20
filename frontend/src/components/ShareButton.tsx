@@ -22,7 +22,7 @@ export function ShareButton({ journey }: { journey: Journey }) {
 
       const text = `${t("shareText", { minutes: journey.total_minutes })} ${fullUrl}`;
       if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
-        await navigator.share({ title: "Raasta", text, url: fullUrl });
+        await navigator.share({ title: "Gantavya", text, url: fullUrl });
       }
     } catch {
       // fallback link UI remains accessible if share fails or is cancelled

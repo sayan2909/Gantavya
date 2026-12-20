@@ -26,7 +26,7 @@ import {
   type SavedTripEntry,
 } from "@/lib/offline";
 
-const REFRESH_TOKEN_KEY = "raasta_refresh_token";
+const REFRESH_TOKEN_KEY = "gantavya_refresh_token";
 
 let memoryAccessToken: string | null = null;
 let pendingRefresh: Promise<string | null> | null = null;

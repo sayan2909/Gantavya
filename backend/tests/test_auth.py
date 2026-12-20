@@ -313,7 +313,7 @@ def auth_app():  # type: ignore[no-untyped-def]
     app = create_app(
         Settings(
             jwt_secret=JWT_SECRET,
-            admin_emails="boss@raasta.in",
+            admin_emails="boss@gantavya.in",
             google_client_id="google-client-123",
             app_env="local",
         )
@@ -370,7 +370,7 @@ async def test_otp_flow_once_expiry_lockout_and_admin_email(
         # Request OTP for unknown vs known email always answers ok
         r1 = await client.post(
             "/api/v1/auth/email/request",
-            json={"email": "Boss@Raasta.in", "consent": True},
+            json={"email": "Boss@Gantavya.in", "consent": True},
         )
         assert r1.status_code == 200
         assert r1.json()["ok"] is True
@@ -379,7 +379,7 @@ async def test_otp_flow_once_expiry_lockout_and_admin_email(
         # Verify succeeds once, creates user with role admin & consent_at
         v1 = await client.post(
             "/api/v1/auth/email/verify",
-            json={"email": "boss@raasta.in", "code": code1, "consent": True},
+            json={"email": "boss@gantavya.in", "code": code1, "consent": True},
         )
         assert v1.status_code == 200
         tokens = v1.json()
@@ -389,33 +389,33 @@ async def test_otp_flow_once_expiry_lockout_and_admin_email(
         # Same OTP cannot be reused
         reuse = await client.post(
             "/api/v1/auth/email/verify",
-            json={"email": "boss@raasta.in", "code": code1},
+            json={"email": "boss@gantavya.in", "code": code1},
         )
         assert reuse.status_code == 401
 
         # 5 wrong attempts lock the OTP
-        await client.post("/api/v1/auth/email/request", json={"email": "user@raasta.in"})
+        await client.post("/api/v1/auth/email/request", json={"email": "user@gantavya.in"})
         code2 = captured_codes[-1]
         wrong_code = "000000" if code2 != "000000" else "999999"
         for _ in range(5):
             bad = await client.post(
                 "/api/v1/auth/email/verify",
-                json={"email": "user@raasta.in", "code": wrong_code},
+                json={"email": "user@gantavya.in", "code": wrong_code},
             )
             assert bad.status_code == 401
         locked = await client.post(
             "/api/v1/auth/email/verify",
-            json={"email": "user@raasta.in", "code": code2},
+            json={"email": "user@gantavya.in", "code": code2},
         )
         assert locked.status_code == 401
 
         # Expired OTP fails
-        await client.post("/api/v1/auth/email/request", json={"email": "exp@raasta.in"})
+        await client.post("/api/v1/auth/email/request", json={"email": "exp@gantavya.in"})
         exp_code = captured_codes[-1]
         conn.email_otps[-1]["expires_at"] = datetime.now(UTC) - timedelta(minutes=1)
         exp_resp = await client.post(
             "/api/v1/auth/email/verify",
-            json={"email": "exp@raasta.in", "code": exp_code},
+            json={"email": "exp@gantavya.in", "code": exp_code},
         )
         assert exp_resp.status_code == 401
 

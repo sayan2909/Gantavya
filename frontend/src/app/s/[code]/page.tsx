@@ -19,7 +19,7 @@ export default function SharedJourneyPage() {
   });
 
   return (
-    <main className="mx-auto max-w-4xl space-y-5 px-4 py-7 sm:px-6">
+    <main className="mx-auto w-full space-y-5 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
       <div className="rounded-2xl border border-blue-200 bg-[#eef5ff] px-4 py-3 text-xs font-semibold text-blue-900">
         {t("sharedBanner")}
       </div>

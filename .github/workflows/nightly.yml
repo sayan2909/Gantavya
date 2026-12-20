@@ -25,11 +25,11 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
-          pg_dump "$DATABASE_URL" --no-owner --no-acl -Fc -f raasta-backup.dump
+          pg_dump "$DATABASE_URL" --no-owner --no-acl -Fc -f gantavya-backup.dump
 
       - name: Upload backup artifact
         uses: actions/upload-artifact@v4
         with:
-          name: raasta-db-backup-${{ github.run_number }}
-          path: raasta-backup.dump
+          name: gantavya-db-backup-${{ github.run_number }}
+          path: gantavya-backup.dump
           retention-days: 7

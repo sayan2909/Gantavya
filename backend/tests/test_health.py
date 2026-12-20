@@ -52,7 +52,7 @@ def test_unhandled_exception_uses_standard_error_shape() -> None:
 
 
 def test_cors_allows_configured_origins() -> None:
-    app = create_app(Settings(cors_origins="https://raasta.example, http://localhost:3000"))
+    app = create_app(Settings(cors_origins="https://gantavya.example, http://localhost:3000"))
     client = TestClient(app)
 
     response = client.options(

@@ -37,7 +37,7 @@ export function JourneyCard({ journey, searchId, groupSize }: JourneyCardProps) 
   )}&group=${groupSize}`;
 
   return (
-    <article className="space-y-4 rounded-3xl border border-border bg-surface p-5 shadow-sm transition hover:border-slate-300 hover:shadow-md">
+    <article className="surface-card space-y-4 rounded-3xl border border-slate-200/90 bg-surface p-5 transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-lg">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {labelInfo ? (

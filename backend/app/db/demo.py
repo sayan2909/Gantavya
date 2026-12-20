@@ -33,7 +33,7 @@ class _DemoResult:
 
 
 def _det_uuid(key: str) -> str:
-    return str(uuid.uuid5(uuid.NAMESPACE_DNS, f"raasta.demo.{key}"))
+    return str(uuid.uuid5(uuid.NAMESPACE_DNS, f"gantavya.demo.{key}"))
 
 
 class DemoConnection:

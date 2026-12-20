@@ -9,9 +9,9 @@ import {
   type TripFeedbackPayload,
 } from "@/lib/api";
 
-const SAVED_TRIPS_KEY = "raasta_saved_trips";
-const OFFLINE_QUEUE_KEY = "raasta_offline_queue";
-const DATA_SAVER_KEY = "raasta_data_saver";
+const SAVED_TRIPS_KEY = "gantavya_saved_trips";
+const OFFLINE_QUEUE_KEY = "gantavya_offline_queue";
+const DATA_SAVER_KEY = "gantavya_data_saver";
 
 export interface SavedTripEntry {
   snapshotHash: string;
@@ -143,7 +143,7 @@ export async function flushOfflineQueue(): Promise<number> {
 
   await setOfflineQueue(remaining);
   if (flushed > 0) {
-    window.dispatchEvent(new Event("raasta-queue-change"));
+    window.dispatchEvent(new Event("gantavya-queue-change"));
   }
   return flushed;
 }
@@ -161,7 +161,7 @@ export function setDataSaverMode(enabled: boolean): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(DATA_SAVER_KEY, enabled ? "true" : "false");
-    window.dispatchEvent(new Event("raasta-data-saver-change"));
+    window.dispatchEvent(new Event("gantavya-data-saver-change"));
   } catch {
     // ignore storage failures
   }

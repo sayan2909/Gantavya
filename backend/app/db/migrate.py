@@ -60,7 +60,7 @@ def apply_migrations(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Apply Raasta SQL migrations.")
+    parser = argparse.ArgumentParser(description="Apply Gantavya SQL migrations.")
     parser.add_argument(
         "--dir",
         type=Path,

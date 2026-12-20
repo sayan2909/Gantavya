@@ -100,8 +100,8 @@ export default function ContributePage() {
 
   useEffect(() => {
     refreshQueueCount();
-    window.addEventListener("raasta-queue-change", refreshQueueCount);
-    return () => window.removeEventListener("raasta-queue-change", refreshQueueCount);
+    window.addEventListener("gantavya-queue-change", refreshQueueCount);
+    return () => window.removeEventListener("gantavya-queue-change", refreshQueueCount);
   }, [refreshQueueCount]);
 
   async function handleProblemSubmit(event: FormEvent) {
@@ -232,7 +232,7 @@ export default function ContributePage() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 px-4 py-7 sm:px-6">
+    <main className="mx-auto w-full space-y-6 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
       <header className="space-y-2 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-6 shadow-sm">
         <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
           {t("title")}

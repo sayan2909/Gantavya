@@ -361,7 +361,7 @@ export class ApiClientError extends Error {
   }
 }
 
-const DEVICE_ID_KEY = "raasta_device_id";
+const DEVICE_ID_KEY = "gantavya_device_id";
 let memoryDeviceId: string | null = null;
 let accessTokenProvider: (() => string | null) | null = null;
 let tokenRefresher: (() => Promise<string | null>) | null = null;

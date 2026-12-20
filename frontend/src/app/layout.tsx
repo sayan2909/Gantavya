@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Noto_Sans_Bengali } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
+import { AppFooter } from "@/components/AppFooter";
 import { AppHeader } from "@/components/AppHeader";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { OfflineBanner } from "@/components/OfflineBanner";
@@ -22,17 +23,23 @@ const notoBengali = Noto_Sans_Bengali({
 });
 
 export const metadata: Metadata = {
-  title: "Raasta",
+  title: "Gantavya",
   description: "Transport guide for Kolkata with India-wide baseline estimates.",
   manifest: "/manifest.json",
+  icons: {
+    icon: "/icons/icon.svg",
+  },
   appleWebApp: {
     capable: true,
-    title: "Raasta",
+    title: "Gantavya",
   },
 };
 
 export const viewport: Viewport = {
   themeColor: "#0f4c81",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default async function RootLayout({
@@ -45,15 +52,14 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} className={`${inter.variable} ${notoBengali.variable}`}>
-      <body className="min-h-dvh bg-canvas font-sans text-ink antialiased">
+      <body className="flex min-h-dvh flex-col bg-canvas font-sans text-ink antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers>
             <OfflineBanner />
             <AppHeader />
-            <div className="px-4">
-              <InstallPrompt />
-            </div>
-            {children}
+            <InstallPrompt />
+            <div className="flex-1">{children}</div>
+            <AppFooter />
           </Providers>
         </NextIntlClientProvider>
       </body>

@@ -96,7 +96,7 @@ async function reverseGeocodeBrowser(
   return null;
 }
 
-const RECENT_KEY = "raasta_recent_places";
+const RECENT_KEY = "gantavya_recent_places";
 const MAX_RECENT = 6;
 
 function readRecentPlaces(): SelectedPlace[] {

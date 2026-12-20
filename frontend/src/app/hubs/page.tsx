@@ -7,11 +7,11 @@ import { pickStopName } from "@/lib/format";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Transport Hubs · Raasta",
+  title: "Transport Hubs · Gantavya",
   description:
     "Guides for Howrah, Sealdah, Kolkata Airport, and major transport interchanges.",
   openGraph: {
-    title: "Transport Hubs · Raasta",
+    title: "Transport Hubs · Gantavya",
     description:
       "Guides for Howrah, Sealdah, Kolkata Airport, and major transport interchanges.",
     type: "website",
@@ -28,7 +28,7 @@ export default async function HubsPage() {
   ]);
 
   return (
-    <main className="mx-auto max-w-5xl space-y-8 px-4 py-7 sm:px-6">
+    <main className="mx-auto w-full space-y-8 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
       <header className="space-y-2 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-6 shadow-sm">
         <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
           {t("title")}

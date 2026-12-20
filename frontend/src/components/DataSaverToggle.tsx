@@ -11,8 +11,8 @@ export function DataSaverToggle() {
   useEffect(() => {
     setEnabled(getDataSaverMode());
     const sync = () => setEnabled(getDataSaverMode());
-    window.addEventListener("raasta-data-saver-change", sync);
-    return () => window.removeEventListener("raasta-data-saver-change", sync);
+    window.addEventListener("gantavya-data-saver-change", sync);
+    return () => window.removeEventListener("gantavya-data-saver-change", sync);
   }, []);
 
   function handleToggle() {

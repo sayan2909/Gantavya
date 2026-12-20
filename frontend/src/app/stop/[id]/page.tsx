@@ -17,7 +17,7 @@ export async function generateMetadata({
   const locale = (await getLocale()) as "en" | "bn";
   try {
     const stop = await getStopDetail(params.id, locale, 3600);
-    const title = `${pickStopName(stop, locale)} · Raasta`;
+    const title = `${pickStopName(stop, locale)} · Gantavya`;
     const description =
       stop.landmark_hint ||
       `${stop.name} (${stop.type}) transport options, outgoing routes, and recent fares.`;
@@ -32,8 +32,8 @@ export async function generateMetadata({
     };
   } catch {
     return {
-      title: "Stop Guide · Raasta",
-      description: "Local transport stop details and fare estimates on Raasta.",
+      title: "Stop Guide · Gantavya",
+      description: "Local transport stop details and fare estimates on Gantavya.",
     };
   }
 }
@@ -60,7 +60,7 @@ export default async function StopDetailPage({
     : null;
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 px-4 py-7 sm:px-6">
+    <main className="mx-auto w-full space-y-6 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
       <header className="space-y-3 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-6 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>

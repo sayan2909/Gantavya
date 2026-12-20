@@ -43,7 +43,7 @@ def _error_response(status_code: int, code: str, message: str) -> JSONResponse:
 def create_app(settings: Settings | None = None) -> FastAPI:
     """Create and configure the FastAPI application."""
     cfg = settings or get_settings()
-    application = FastAPI(title="Raasta API", version="0.1.0")
+    application = FastAPI(title="Gantavya API", version="0.1.0")
     application.state.settings = cfg
 
     application.add_middleware(

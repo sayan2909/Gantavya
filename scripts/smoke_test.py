@@ -1,4 +1,4 @@
-"""Smoke test script for deployed Raasta API and Web URLs."""
+"""Smoke test script for deployed Gantavya API and Web URLs."""
 
 import argparse
 import json
@@ -21,7 +21,7 @@ def _request(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Smoke test deployed Raasta URLs.")
+    parser = argparse.ArgumentParser(description="Smoke test deployed Gantavya URLs.")
     parser.add_argument("--api-url", required=True, help="Deployed API base URL")
     parser.add_argument("--web-url", required=True, help="Deployed Web base URL")
     parser.add_argument(

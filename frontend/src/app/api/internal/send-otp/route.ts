@@ -75,15 +75,15 @@ export async function POST(req: NextRequest) {
       });
 
   const { to, code, expires_minutes: expiresMinutes } = parsed.data;
-  const subject = "Your Raasta sign-in code";
+  const subject = "Your Gantavya sign-in code";
   const text = [
-    `Your 6-digit Raasta sign-in code is: ${code}`,
+    `Your 6-digit Gantavya sign-in code is: ${code}`,
     `It expires in ${expiresMinutes} minutes.`,
     "If you did not request this code, you can safely ignore this email.",
   ].join("\n\n");
   const html = `
     <div style="font-family:system-ui,-apple-system,sans-serif;max-width:480px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:16px;color:#0f172a">
-      <h2 style="margin:0 0 8px;font-size:20px;color:#0f294a">Sign in to Raasta</h2>
+      <h2 style="margin:0 0 8px;font-size:20px;color:#0f294a">Sign in to Gantavya</h2>
       <p style="margin:0 0 18px;font-size:14px;color:#475569">Use this 6-digit code to finish signing in. It expires in ${expiresMinutes} minutes.</p>
       <div style="padding:14px 18px;background:#f4f7fb;border:1px solid #e2e8f0;border-radius:12px;text-align:center;font-size:28px;font-weight:800;letter-spacing:0.3em;color:#0f294a">${code}</div>
       <p style="margin:18px 0 0;font-size:12px;color:#64748b">If you did not request this code, you can ignore this email.</p>

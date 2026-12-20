@@ -15,8 +15,8 @@ async def test_demo_seed_data_serves_autocomplete_search_routes_and_admin() -> N
     app = create_app(
         Settings(
             app_env="local",
-            admin_token="raasta-local-admin",
-            jwt_secret="raasta-local-jwt-secret-key-32-chars",
+            admin_token="gantavya-local-admin",
+            jwt_secret="gantavya-local-jwt-secret-key-32-chars",
         )
     )
     app.dependency_overrides[db_session] = lambda: conn
@@ -67,7 +67,7 @@ async def test_demo_seed_data_serves_autocomplete_search_routes_and_admin() -> N
 
         queue = await client.get(
             "/api/v1/admin/queue",
-            headers={"X-Admin-Token": "raasta-local-admin"},
+            headers={"X-Admin-Token": "gantavya-local-admin"},
         )
         assert queue.status_code == 200
 

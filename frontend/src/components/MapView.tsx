@@ -17,8 +17,8 @@ export function MapView({ legs }: { legs: JourneyLeg[] }) {
   useEffect(() => {
     setDataSaver(getDataSaverMode());
     const handler = () => setDataSaver(getDataSaverMode());
-    window.addEventListener("raasta-data-saver-change", handler);
-    return () => window.removeEventListener("raasta-data-saver-change", handler);
+    window.addEventListener("gantavya-data-saver-change", handler);
+    return () => window.removeEventListener("gantavya-data-saver-change", handler);
   }, []);
 
   useEffect(() => {

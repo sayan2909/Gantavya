@@ -61,14 +61,14 @@ export default function MePage() {
 
   if (loading || !user) {
     return (
-      <main className="mx-auto max-w-xl px-4 py-6">
+      <main className="mx-auto w-full px-4 py-6 sm:px-6 lg:px-10 xl:px-14">
         <div className="h-64 animate-pulse rounded-2xl bg-surface-muted" />
       </main>
     );
   }
 
   return (
-    <main className="mx-auto max-w-2xl space-y-6 px-4 py-7 sm:px-6">
+    <main className="mx-auto w-full space-y-6 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-5 shadow-sm sm:p-6">
         <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t("meTitle")}</h1>
         <button

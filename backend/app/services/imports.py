@@ -825,7 +825,7 @@ def format_report(report: ImportReport) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Import Raasta seed CSVs.")
+    parser = argparse.ArgumentParser(description="Import Gantavya seed CSVs.")
     parser.add_argument(
         "--kind",
         required=True,

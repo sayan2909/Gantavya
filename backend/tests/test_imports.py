@@ -19,7 +19,7 @@ from app.services.imports import (
 
 
 def test_create_pool_sets_prepare_threshold_none() -> None:
-    pool = create_pool("postgresql://user:pass@localhost:5432/raasta", open_pool=False)
+    pool = create_pool("postgresql://user:pass@localhost:5432/gantavya", open_pool=False)
     try:
         assert pool.kwargs.get("prepare_threshold") is None
     finally:

@@ -27,18 +27,18 @@ export async function generateMetadata({
         : data.route_page.intro) ||
       `${data.route_page.from_name} to ${data.route_page.to_name} local transport guide.`;
     return {
-      title: `${title} · Raasta`,
+      title: `${title} · Gantavya`,
       description,
       openGraph: {
-        title: `${title} · Raasta`,
+        title: `${title} · Gantavya`,
         description,
         type: "article",
       },
     };
   } catch {
     return {
-      title: "Route Guide · Raasta",
-      description: "Curated corridor routes and local fare estimates on Raasta.",
+      title: "Route Guide · Gantavya",
+      description: "Curated corridor routes and local fare estimates on Gantavya.",
     };
   }
 }
@@ -73,7 +73,7 @@ export default async function RouteSlugPage({
   )}&pref=cheapest&group=1`;
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 px-4 py-7 sm:px-6">
+    <main className="mx-auto w-full space-y-6 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
       <header className="space-y-3 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-6 shadow-sm">
         <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{title}</h1>
         <p className="text-sm font-semibold text-highlight">

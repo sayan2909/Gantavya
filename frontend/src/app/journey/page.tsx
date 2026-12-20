@@ -74,7 +74,7 @@ function JourneyPageContent() {
 
 export default function JourneyPage() {
   return (
-    <main className="mx-auto max-w-4xl px-4 py-7 sm:px-6">
+    <main className="mx-auto w-full px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
       <Suspense fallback={<div className="h-64 animate-pulse rounded-3xl bg-surface-muted" />}>
         <JourneyPageContent />
       </Suspense>

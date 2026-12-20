@@ -24,8 +24,8 @@ export function LegTimeline({ legs, groupSize }: LegTimelineProps) {
   useEffect(() => {
     setDataSaver(getDataSaverMode());
     const handler = () => setDataSaver(getDataSaverMode());
-    window.addEventListener("raasta-data-saver-change", handler);
-    return () => window.removeEventListener("raasta-data-saver-change", handler);
+    window.addEventListener("gantavya-data-saver-change", handler);
+    return () => window.removeEventListener("gantavya-data-saver-change", handler);
   }, []);
 
   return (

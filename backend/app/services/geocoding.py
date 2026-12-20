@@ -145,7 +145,7 @@ def _fetch_nominatim_places(query: str) -> list[PlaceAutocompleteItem]:
                     "countrycodes": "in",
                     "addressdetails": 1,
                 },
-                headers={"User-Agent": "Raasta/1.0"},
+                headers={"User-Agent": "Gantavya/1.0"},
             )
         response.raise_for_status()
         payload = response.json()
@@ -302,7 +302,7 @@ def reverse_geocode_place(
                         "format": "jsonv2",
                         "addressdetails": 1,
                     },
-                    headers={"User-Agent": "Raasta/1.0"},
+                    headers={"User-Agent": "Gantavya/1.0"},
                 )
             nom.raise_for_status()
             nom_json = nom.json()
