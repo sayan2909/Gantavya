@@ -29,11 +29,11 @@ export default async function HubsPage() {
 
   return (
     <main className="mx-auto w-full space-y-8 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
-      <header className="space-y-2 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-6 shadow-sm">
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+      <header className="space-y-2 rounded-3xl bg-gradient-to-r from-[#061838] via-[#0d2f6b] to-[#134291] p-6 text-white shadow-lg sm:p-8">
+        <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
           {t("title")}
         </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
+        <p className="max-w-2xl text-sm leading-relaxed text-blue-100/90 sm:text-base">
           {t("subtitle")}
         </p>
       </header>
@@ -43,7 +43,7 @@ export default async function HubsPage() {
           {t("empty")}
         </p>
       ) : (
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {hubsData.hubs.map((hub) => (
             <li key={hub.id}>
               <Link

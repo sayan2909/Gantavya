@@ -59,9 +59,13 @@ function ResultsContent() {
 
   useEffect(() => {
     if (query.data) {
-      queryClient.setQueryData(["search-snapshot", query.data.search_id], query.data);
+      queryClient.setQueryData(["search-snapshot", query.data.search_id], responseSnapshot(query.data));
     }
   }, [query.data, queryClient]);
+
+  function responseSnapshot<T>(val: T): T {
+    return val;
+  }
 
   function updateParam(key: string, val: string) {
     const next = new URLSearchParams(params.toString());
@@ -71,11 +75,11 @@ function ResultsContent() {
 
   if (!origin || !destination) {
     return (
-      <div className="rounded-3xl border border-border bg-surface p-8 text-center shadow-sm">
+      <div className="surface-card rounded-3xl border border-slate-200 bg-white p-8 text-center">
         <p className="text-base text-ink-muted">{t("missingParams")}</p>
         <Link
           href="/"
-          className="tap-target mt-4 inline-flex items-center justify-center rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-brand-ink shadow-sm transition hover:bg-brand-hover"
+          className="tap-target mt-4 inline-flex items-center justify-center rounded-full bg-[#1a65eb] px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1554c7]"
         >
           {t("editSearch")}
         </Link>
@@ -84,90 +88,98 @@ function ResultsContent() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-5 shadow-sm sm:p-6">
+    <div className="space-y-6">
+      {/* Cobalt-Navy Header Banner */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-gradient-to-r from-[#061838] via-[#0d2f6b] to-[#134291] p-6 text-white shadow-lg sm:p-7">
         <div className="space-y-1">
-          <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t("title")}</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+            {t("title")}
+          </h1>
           {originName && destName ? (
-            <p className="text-sm font-medium text-ink-muted">
-              {originName} → {destName}
+            <p className="text-sm font-medium text-blue-100 sm:text-base">
+              {originName} <span className="text-[#facc15]">→</span> {destName}
             </p>
           ) : null}
         </div>
         <Link
           href="/"
-          className="tap-target inline-flex items-center rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink shadow-sm transition hover:bg-surface-muted"
+          className="tap-target inline-flex items-center gap-2 rounded-full bg-[#facc15] px-5 py-2.5 text-sm font-extrabold text-slate-950 shadow-sm transition hover:bg-[#eab308]"
         >
-          {t("editSearch")}
+          <span>{t("editSearch")}</span>
         </Link>
       </div>
 
-      <div className="space-y-3 rounded-3xl border border-border bg-surface p-5 shadow-sm">
-        <PreferenceChips value={preference} onChange={(p) => updateParam("pref", p)} />
-        <GroupSizeStepper value={groupSize} onChange={(g) => updateParam("group", String(g))} />
-      </div>
+      {/* 2-Column Responsive Grid: Filter Sidebar + Route Cards */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        <aside className="surface-card space-y-5 rounded-2xl border border-slate-200/90 bg-white p-5 lg:sticky lg:top-20 lg:col-span-4 xl:col-span-3">
+          <PreferenceChips value={preference} onChange={(p) => updateParam("pref", p)} />
+          <GroupSizeStepper value={groupSize} onChange={(g) => updateParam("group", String(g))} />
+        </aside>
 
-      {query.isPending ? (
-        <div aria-busy="true" className="space-y-3">
-          <p className="text-sm font-medium text-ink-muted">{t("loading")}</p>
-          {[1, 2, 3].map((idx) => (
-            <div
-              key={idx}
-              className="h-44 animate-pulse rounded-3xl border border-border bg-surface-muted"
-            />
-          ))}
-        </div>
-      ) : query.isError ? (
-        <div className="space-y-3 rounded-3xl border border-red-300 bg-red-50 p-6 text-center">
-          <h2 className="text-base font-bold text-red-900">{t("errorTitle")}</h2>
-          <div className="flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => query.refetch()}
-              className="tap-target rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink"
-            >
-              {t("retry")}
-            </button>
-            <Link
-              href="/contribute"
-              className="tap-target inline-flex items-center rounded-full border border-border bg-surface px-5 py-2.5 text-sm font-semibold text-ink"
-            >
-              {t("addWhatYouKnow")}
-            </Link>
-          </div>
-        </div>
-      ) : query.data && query.data.journeys.length === 0 ? (
-        <div className="space-y-3 rounded-3xl border border-border bg-surface p-8 text-center shadow-sm">
-          <h2 className="text-base font-bold text-ink">{t("emptyTitle")}</h2>
-          <p className="text-sm text-ink-muted">{t("emptyBody")}</p>
-          <Link
-            href="/contribute"
-            className="tap-target inline-flex items-center justify-center rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink shadow-sm transition hover:bg-brand-hover"
-          >
-            {t("addWhatYouKnow")}
-          </Link>
-        </div>
-      ) : query.data ? (
-        <div className="space-y-3">
-          {query.data.notice ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-              <span>{query.data.notice}</span>
-              <Link href="/contribute" className="font-bold underline">
+        <div className="space-y-4 lg:col-span-8 xl:col-span-9">
+          {query.isPending ? (
+            <div aria-busy="true" className="space-y-3">
+              <p className="text-sm font-medium text-ink-muted">{t("loading")}</p>
+              {[1, 2, 3].map((idx) => (
+                <div
+                  key={idx}
+                  className="h-40 animate-pulse rounded-2xl border border-slate-200 bg-white"
+                />
+              ))}
+            </div>
+          ) : query.isError ? (
+            <div className="space-y-3 rounded-2xl border border-red-300 bg-red-50 p-6 text-center">
+              <h2 className="text-base font-bold text-red-900">{t("errorTitle")}</h2>
+              <div className="flex flex-wrap justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => query.refetch()}
+                  className="tap-target rounded-full bg-[#1a65eb] px-5 py-2.5 text-sm font-bold text-white"
+                >
+                  {t("retry")}
+                </button>
+                <Link
+                  href="/contribute"
+                  className="tap-target inline-flex items-center rounded-full border border-border bg-surface px-5 py-2.5 text-sm font-semibold text-ink"
+                >
+                  {t("addWhatYouKnow")}
+                </Link>
+              </div>
+            </div>
+          ) : query.data && query.data.journeys.length === 0 ? (
+            <div className="surface-card space-y-3 rounded-2xl border border-slate-200 bg-white p-8 text-center">
+              <h2 className="text-base font-bold text-ink">{t("emptyTitle")}</h2>
+              <p className="text-sm text-ink-muted">{t("emptyBody")}</p>
+              <Link
+                href="/contribute"
+                className="tap-target inline-flex items-center justify-center rounded-full bg-[#1a65eb] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1554c7]"
+              >
                 {t("addWhatYouKnow")}
               </Link>
             </div>
-          ) : null}
+          ) : query.data ? (
+            <div className="space-y-4">
+              {query.data.notice ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+                  <span>{query.data.notice}</span>
+                  <Link href="/contribute" className="font-bold underline">
+                    {t("addWhatYouKnow")}
+                  </Link>
+                </div>
+              ) : null}
 
-          {query.data.journeys.map((journey) => (
-            <JourneyCard
-              key={journey.id}
-              journey={journey}
-              searchId={query.data.search_id}
-              groupSize={groupSize}
-            />
-          ))}
+              {query.data.journeys.map((journey) => (
+                <JourneyCard
+                  key={journey.id}
+                  journey={journey}
+                  searchId={query.data.search_id}
+                  groupSize={groupSize}
+                />
+              ))}
+            </div>
+          ) : null}
         </div>
-      ) : null}
+      </div>
     </div>
   );
 }

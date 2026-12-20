@@ -61,32 +61,32 @@ export default async function StopDetailPage({
 
   return (
     <main className="mx-auto w-full space-y-6 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
-      <header className="space-y-3 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-6 shadow-sm">
+      <header className="space-y-3 rounded-3xl bg-gradient-to-r from-[#061838] via-[#0d2f6b] to-[#134291] p-6 text-white shadow-lg sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+            <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
               {pickStopName(stop, locale)}
             </h1>
             {stop.name_bn && locale === "en" ? (
-              <p className="mt-0.5 text-sm text-ink-muted">{stop.name_bn}</p>
+              <p className="mt-0.5 text-sm text-blue-200">{stop.name_bn}</p>
             ) : null}
           </div>
-          <span className="rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+          <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white ring-1 ring-white/25">
             {stop.type.replace(/_/g, " ")}
           </span>
         </div>
 
         {stop.landmark_hint ? (
-          <p className="text-sm leading-relaxed text-ink">{stop.landmark_hint}</p>
+          <p className="text-sm leading-relaxed text-blue-100/90">{stop.landmark_hint}</p>
         ) : null}
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           {verifiedDate ? (
-            <p className="text-xs text-ink-muted">{t("lastVerified", { date: verifiedDate })}</p>
+            <p className="text-xs text-blue-200">{t("lastVerified", { date: verifiedDate })}</p>
           ) : null}
           <Link
             href="/"
-            className="tap-target inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2 text-xs font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover"
+            className="tap-target inline-flex items-center gap-2 rounded-full bg-[#facc15] px-5 py-2 text-xs font-extrabold text-slate-950 shadow-sm transition hover:bg-[#eab308]"
           >
             <span>{t("searchFromHere")}</span>
             <span aria-hidden="true">→</span>

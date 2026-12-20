@@ -63,59 +63,67 @@ export function JourneyGuideView({
   }
 
   return (
-    <div className="space-y-5">
-      <header className="space-y-2 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-5 shadow-sm sm:p-6">
+    <div className="space-y-6">
+      <header className="space-y-2 rounded-3xl bg-gradient-to-r from-[#061838] via-[#0d2f6b] to-[#134291] p-6 text-white shadow-lg sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t("title")}</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+            {t("title")}
+          </h1>
           <TierBadge tier={journey.tier} />
         </div>
-        <p className="text-sm text-ink-muted">
+        <p className="text-sm font-medium text-blue-100">
           {tCommon("minutes", { count: journey.total_minutes })} ·{" "}
           {tCommon("transfers", { count: journey.transfers })} ·{" "}
           {tCommon("reliability", { percent: Math.round(journey.reliability * 100) })}
         </p>
       </header>
 
-      <FareBreakdown journey={journey} />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        <div className="space-y-5 lg:col-span-5">
+          <FareBreakdown journey={journey} />
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <button
-          type="button"
-          onClick={handleToggleSave}
-          className={`tap-target rounded-full border px-4 py-2.5 text-sm font-semibold transition ${
-            saved
-              ? "border-emerald-700 bg-emerald-50 text-emerald-900"
-              : "border-border bg-surface text-ink hover:bg-surface-muted"
-          }`}
-        >
-          {saved ? t("savedTrip") : t("saveTrip")}
-        </button>
-        <ShareButton journey={journey} />
-        <TripFeedbackSheet journey={journey} searchId={searchId} />
-      </div>
-
-      <DynamicMapView legs={journey.legs} />
-
-      <LegTimeline legs={journey.legs} groupSize={groupSize} />
-
-      {journey.booking_links.length > 0 ? (
-        <section className="space-y-3 rounded-3xl border border-border bg-surface p-5 shadow-sm">
-          <h2 className="text-base font-bold text-ink">{t("bookingLinks")}</h2>
-          <div className="flex flex-wrap gap-2">
-            {journey.booking_links.map((link) => (
-              <a
-                key={`${link.kind}-${link.label}`}
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="tap-target inline-flex items-center justify-center rounded-full border border-border bg-surface-muted px-4 py-2 text-sm font-semibold text-ink transition hover:bg-slate-200"
-              >
-                {link.label}
-              </a>
-            ))}
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+            <button
+              type="button"
+              onClick={handleToggleSave}
+              className={`tap-target rounded-full border px-4 py-2.5 text-sm font-semibold transition ${
+                saved
+                  ? "border-emerald-700 bg-emerald-50 text-emerald-900"
+                  : "border-slate-200 bg-white text-ink hover:bg-surface-muted"
+              }`}
+            >
+              {saved ? t("savedTrip") : t("saveTrip")}
+            </button>
+            <ShareButton journey={journey} />
+            <TripFeedbackSheet journey={journey} searchId={searchId} />
           </div>
-        </section>
-      ) : null}
+
+          <DynamicMapView legs={journey.legs} />
+        </div>
+
+        <div className="space-y-5 lg:col-span-7">
+          <LegTimeline legs={journey.legs} groupSize={groupSize} />
+
+          {journey.booking_links.length > 0 ? (
+            <section className="surface-card space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
+              <h2 className="text-base font-bold text-ink">{t("bookingLinks")}</h2>
+              <div className="flex flex-wrap gap-2">
+                {journey.booking_links.map((link) => (
+                  <a
+                    key={`${link.kind}-${link.label}`}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="tap-target inline-flex items-center justify-center rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold text-ink transition hover:bg-blue-50 hover:text-[#1a65eb]"
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            </section>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 }

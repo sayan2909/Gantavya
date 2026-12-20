@@ -65,35 +65,32 @@ export function AppHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
-      <div className="mx-auto flex w-full items-center justify-between gap-2 px-4 py-2.5 sm:gap-3 sm:px-6 lg:px-10 xl:px-14">
-        <Link
-          href="/"
-          className="tap-target group inline-flex min-w-0 shrink-0 items-center gap-2.5 rounded-xl px-1 transition"
-        >
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0f294a] via-[#153a66] to-[#1d4ed8] text-base font-extrabold text-white shadow-sm ring-1 ring-slate-900/10 transition group-hover:scale-[1.03]">
-            G
-          </span>
-          <span className="flex min-w-0 flex-col leading-tight">
-            <span className="truncate text-base font-extrabold tracking-tight text-ink sm:text-lg">
-              {tApp("name")}
-            </span>
-            <span className="hidden text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted sm:block">
-              {tApp("tagline")}
-            </span>
-          </span>
-        </Link>
-
-        <div className="flex items-center gap-1.5 sm:gap-3">
-          <nav
-            aria-label={tNav("search")}
-            className="relative flex items-center md:rounded-full md:border md:border-slate-200/80 md:bg-slate-100/80 md:p-1"
+    <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
+      <div className="mx-auto flex w-full items-center justify-between gap-2 px-4 py-2.5 sm:gap-4 sm:px-6 lg:px-10 xl:px-14">
+        <div className="flex items-center gap-6 lg:gap-10">
+          <Link
+            href="/"
+            className="tap-target group inline-flex min-w-0 shrink-0 items-center gap-2.5 rounded-xl px-1 transition"
           >
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0d3b8c] to-[#1a65eb] text-base font-extrabold text-white shadow-sm transition group-hover:scale-[1.03]">
+              G
+            </span>
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className="truncate text-lg font-extrabold tracking-tight text-[#0b234d]">
+                {tApp("name")}
+              </span>
+              <span className="hidden text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-muted xl:block">
+                {tApp("tagline")}
+              </span>
+            </span>
+          </Link>
+
+          <nav aria-label={tNav("search")} className="relative flex items-center">
             <ul
               id="site-menu"
               ref={menuRef}
               {...(supportsPopover ? ({ popover: "auto" } as Record<string, unknown>) : {})}
-              className={`site-menu gap-1 rounded-2xl border border-border bg-surface p-2 shadow-xl md:border-0 md:bg-transparent md:p-0 md:shadow-none ${
+              className={`site-menu gap-1 rounded-2xl border border-border bg-surface p-2 shadow-xl md:gap-2 md:border-0 md:bg-transparent md:p-0 md:shadow-none ${
                 !supportsPopover && !fallbackOpen ? "hidden md:flex" : ""
               } ${
                 !supportsPopover && fallbackOpen
@@ -107,68 +104,69 @@ export function AppHeader() {
                     href={item.href}
                     aria-current={item.active ? "page" : undefined}
                     onClick={handleMenuItemClick}
-                    className={`tap-target relative flex w-full items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition md:min-h-[36px] md:min-w-0 md:w-auto md:rounded-full md:px-3.5 md:py-1.5 ${
+                    className={`tap-target relative flex w-full items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition md:min-h-[40px] md:min-w-0 md:w-auto md:rounded-lg md:px-3 md:py-1.5 ${
                       item.active
-                        ? "bg-blue-50/80 text-ink md:bg-white md:shadow-sm md:ring-1 md:ring-slate-900/5"
-                        : "text-ink-muted hover:bg-surface-muted hover:text-ink md:hover:bg-white/60"
+                        ? "bg-blue-50 text-[#1a65eb] md:bg-transparent md:font-bold"
+                        : "text-slate-600 hover:bg-surface-muted hover:text-ink"
                     }`}
                   >
+                    <span>{item.label}</span>
                     {item.active ? (
                       <span
                         aria-hidden="true"
-                        className="h-2 w-2 shrink-0 rounded-full bg-amber-500"
+                        className="absolute inset-y-2 left-1 w-1 rounded-full bg-[#1a65eb] md:inset-x-3 md:inset-y-auto md:bottom-0 md:h-0.5 md:w-auto"
                       />
                     ) : null}
-                    <span>{item.label}</span>
                   </Link>
                 </li>
               ))}
             </ul>
-
-            <button
-              type="button"
-              {...(supportsPopover
-                ? ({
-                    popoverTarget: "site-menu",
-                    popoverTargetAction: "toggle",
-                  } as Record<string, unknown>)
-                : {
-                    onClick: () => setFallbackOpen((v) => !v),
-                    "aria-expanded": fallbackOpen,
-                  })}
-              aria-controls="site-menu"
-              aria-label={tNav("menu")}
-              className="site-menu-trigger tap-target inline-flex items-center justify-center rounded-xl border border-border bg-surface-muted/80 px-2.5 text-ink transition hover:bg-surface-muted md:hidden"
-            >
-              <svg
-                aria-hidden="true"
-                className="h-5 w-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
-              </svg>
-            </button>
           </nav>
+        </div>
+
+        <div className="flex items-center gap-1.5 sm:gap-3">
+          <button
+            type="button"
+            {...(supportsPopover
+              ? ({
+                  popoverTarget: "site-menu",
+                  popoverTargetAction: "toggle",
+                } as Record<string, unknown>)
+              : {
+                  onClick: () => setFallbackOpen((v) => !v),
+                  "aria-expanded": fallbackOpen,
+                })}
+            aria-controls="site-menu"
+            aria-label={tNav("menu")}
+            className="site-menu-trigger tap-target inline-flex items-center justify-center rounded-xl border border-border bg-surface-muted/80 px-2.5 text-ink transition hover:bg-surface-muted md:hidden"
+          >
+            <svg
+              aria-hidden="true"
+              className="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
+            </svg>
+          </button>
 
           <LanguageSwitcher />
           {!loading ? (
             user ? (
               <Link
                 href="/me"
-                className="tap-target inline-flex max-w-[120px] items-center gap-1.5 truncate rounded-full border border-border bg-surface px-3 text-xs font-semibold text-ink shadow-sm transition hover:bg-surface-muted sm:max-w-[160px] sm:px-3.5 sm:text-sm"
+                className="tap-target inline-flex max-w-[120px] items-center gap-1.5 truncate rounded-full border border-slate-200 bg-surface-muted px-3 text-xs font-semibold text-ink transition hover:bg-slate-200/70 sm:max-w-[160px] sm:px-3.5 sm:text-sm"
               >
                 <span className="truncate">{user.display_name || tNav("account")}</span>
               </Link>
             ) : (
               <Link
                 href="/login"
-                className="tap-target inline-flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-[#0f294a] to-[#173b69] px-3.5 text-xs font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:gap-1.5 sm:px-4 sm:text-sm"
+                className="tap-target inline-flex shrink-0 items-center gap-1 rounded-full bg-[#1a65eb] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#1554c7] sm:px-5 sm:text-sm"
               >
                 <span>{tNav("signIn")}</span>
-                <span aria-hidden="true">→</span>
               </Link>
             )
           ) : null}

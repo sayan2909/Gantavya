@@ -74,16 +74,16 @@ export default async function RouteSlugPage({
 
   return (
     <main className="mx-auto w-full space-y-6 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
-      <header className="space-y-3 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-6 shadow-sm">
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{title}</h1>
-        <p className="text-sm font-semibold text-highlight">
+      <header className="space-y-3 rounded-3xl bg-gradient-to-r from-[#061838] via-[#0d2f6b] to-[#134291] p-6 text-white shadow-lg sm:p-8">
+        <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">{title}</h1>
+        <p className="text-sm font-semibold text-blue-200">
           {t("corridor", { from: fromName, to: toName })}
         </p>
-        {intro ? <p className="max-w-2xl text-sm leading-relaxed text-ink-muted">{intro}</p> : null}
+        {intro ? <p className="max-w-2xl text-sm leading-relaxed text-blue-100/90">{intro}</p> : null}
         <div className="pt-1">
           <Link
             href={interactiveHref}
-            className="tap-target inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-xs font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover"
+            className="tap-target inline-flex items-center gap-2 rounded-full bg-[#facc15] px-5 py-2.5 text-xs font-extrabold text-slate-950 shadow-sm transition hover:bg-[#eab308]"
           >
             <span>{t("openInteractive")}</span>
             <span aria-hidden="true">→</span>

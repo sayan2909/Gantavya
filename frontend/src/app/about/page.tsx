@@ -16,28 +16,28 @@ export default async function AboutPage() {
 
   return (
     <main className="mx-auto w-full space-y-6 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
-      <header className="space-y-2 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-6 shadow-sm">
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+      <header className="space-y-2 rounded-3xl bg-gradient-to-r from-[#061838] via-[#0d2f6b] to-[#134291] p-6 text-white shadow-lg sm:p-8">
+        <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
           {t("title")}
         </h1>
-        <p className="text-base leading-relaxed text-ink-muted">{t("intro")}</p>
+        <p className="max-w-3xl text-base leading-relaxed text-blue-100/90">{t("intro")}</p>
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <section className="space-y-2 rounded-3xl border border-border bg-[#eef5ff] p-5">
-          <h2 className="text-base font-bold text-ink">{t("creditsTitle")}</h2>
+        <section className="surface-card space-y-2 rounded-2xl border border-slate-200/80 bg-white p-6">
+          <h2 className="text-base font-extrabold text-ink">{t("creditsTitle")}</h2>
           <p className="text-sm leading-relaxed text-ink-muted">{t("creditsBody")}</p>
         </section>
 
-        <section className="space-y-2 rounded-3xl border border-border bg-[#fef8ea] p-5">
-          <h2 className="text-base font-bold text-ink">{t("disclaimerTitle")}</h2>
+        <section className="surface-card space-y-2 rounded-2xl border border-amber-200/80 bg-amber-50/60 p-6">
+          <h2 className="text-base font-extrabold text-ink">{t("disclaimerTitle")}</h2>
           <p className="text-sm leading-relaxed text-ink-muted">{t("disclaimerBody")}</p>
         </section>
       </div>
 
       <Link
         href="/help"
-        className="tap-target inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink shadow-sm transition hover:bg-brand-hover"
+        className="tap-target inline-flex items-center gap-2 rounded-full bg-[#1a65eb] px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1554c7]"
       >
         <span>{t("helpLink")}</span>
         <span aria-hidden="true">→</span>

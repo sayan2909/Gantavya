@@ -16,27 +16,27 @@ export default async function HelpPage() {
 
   return (
     <main className="mx-auto w-full space-y-6 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
-      <header className="rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-6 shadow-sm">
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+      <header className="rounded-3xl bg-gradient-to-r from-[#061838] via-[#0d2f6b] to-[#134291] p-6 text-white shadow-lg sm:p-8">
+        <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
           {t("title")}
         </h1>
       </header>
 
-      <div className="space-y-4">
-        <article className="space-y-1.5 rounded-3xl border border-border bg-surface p-5 shadow-sm">
-          <h2 className="text-base font-bold text-ink">{t("q1")}</h2>
+      <div className="grid gap-4 md:grid-cols-3">
+        <article className="surface-card space-y-2 rounded-2xl border border-slate-200/80 bg-white p-6">
+          <h2 className="text-base font-extrabold text-ink">{t("q1")}</h2>
           <p className="text-sm leading-relaxed text-ink-muted">{t("a1")}</p>
         </article>
-        <article className="space-y-1.5 rounded-3xl border border-border bg-surface p-5 shadow-sm">
-          <h2 className="text-base font-bold text-ink">{t("q2")}</h2>
+        <article className="surface-card space-y-2 rounded-2xl border border-slate-200/80 bg-white p-6">
+          <h2 className="text-base font-extrabold text-ink">{t("q2")}</h2>
           <p className="text-sm leading-relaxed text-ink-muted">{t("a2")}</p>
         </article>
-        <article className="space-y-3 rounded-3xl border border-border bg-[#eef5ff] p-5">
-          <h2 className="text-base font-bold text-ink">{t("q3")}</h2>
+        <article className="surface-card space-y-3 rounded-2xl border border-blue-200/80 bg-blue-50/70 p-6">
+          <h2 className="text-base font-extrabold text-ink">{t("q3")}</h2>
           <p className="text-sm leading-relaxed text-ink-muted">{t("a3")}</p>
           <Link
             href="/contribute"
-            className="tap-target inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2 text-xs font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover"
+            className="tap-target inline-flex items-center gap-2 rounded-full bg-[#1a65eb] px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#1554c7]"
           >
             <span>{t("reportLink")}</span>
             <span aria-hidden="true">→</span>

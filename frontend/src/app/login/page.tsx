@@ -165,7 +165,12 @@ function LoginContent() {
   }
 
   return (
-    <div className="space-y-6 rounded-3xl border border-border bg-surface p-6 shadow-xl shadow-slate-900/5 sm:p-7">
+    <div className="surface-elevated overflow-hidden rounded-3xl border border-slate-200/90 bg-white">
+      <div
+        aria-hidden="true"
+        className="h-1.5 w-full bg-gradient-to-r from-[#061838] via-[#1a65eb] to-[#facc15]"
+      />
+      <div className="space-y-6 p-6 sm:p-7">
       <header className="space-y-1.5">
         <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t("loginTitle")}</h1>
         <p className="text-sm leading-relaxed text-ink-muted">{t("loginSubtitle")}</p>
@@ -223,7 +228,7 @@ function LoginContent() {
           <button
             type="submit"
             disabled={busy}
-            className="tap-target flex w-full items-center justify-center gap-2 rounded-full bg-brand px-5 py-3 text-base font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover disabled:opacity-50"
+            className="tap-target flex w-full items-center justify-center gap-2 rounded-full bg-[#1a65eb] px-5 py-3 text-base font-bold text-white shadow-sm transition hover:bg-[#1554c7] disabled:opacity-50"
           >
             <span>{busy ? "..." : t("sendCode")}</span>
             <span aria-hidden="true">→</span>
@@ -272,7 +277,7 @@ function LoginContent() {
           <button
             type="submit"
             disabled={busy || code.length !== 6}
-            className="tap-target flex w-full items-center justify-center gap-2 rounded-full bg-brand px-5 py-3 text-base font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover disabled:opacity-50"
+            className="tap-target flex w-full items-center justify-center gap-2 rounded-full bg-[#1a65eb] px-5 py-3 text-base font-bold text-white shadow-sm transition hover:bg-[#1554c7] disabled:opacity-50"
           >
             <span>{busy ? "..." : t("verifyCode")}</span>
             <span aria-hidden="true">→</span>
@@ -288,6 +293,7 @@ function LoginContent() {
           </button>
         </form>
       )}
+      </div>
     </div>
   );
 }

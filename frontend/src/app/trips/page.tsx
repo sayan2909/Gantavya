@@ -42,8 +42,8 @@ export default function SavedTripsPage() {
 
   return (
     <main className="mx-auto w-full space-y-6 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-5 shadow-sm sm:p-6">
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-gradient-to-r from-[#061838] via-[#0d2f6b] to-[#134291] p-6 text-white shadow-lg sm:p-7">
+        <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
           {t("tripsTitle")}
         </h1>
         <DataSaverToggle />

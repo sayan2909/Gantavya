@@ -233,11 +233,13 @@ export default function ContributePage() {
 
   return (
     <main className="mx-auto w-full space-y-6 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
-      <header className="space-y-2 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-6 shadow-sm">
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+      <header className="space-y-2 rounded-3xl bg-gradient-to-r from-[#061838] via-[#0d2f6b] to-[#134291] p-6 text-white shadow-lg sm:p-8">
+        <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
           {t("title")}
         </h1>
-        <p className="text-sm leading-relaxed text-ink-muted sm:text-base">{t("subtitle")}</p>
+        <p className="max-w-2xl text-sm leading-relaxed text-blue-100/90 sm:text-base">
+          {t("subtitle")}
+        </p>
       </header>
 
       {queuedCount > 0 ? (
@@ -262,10 +264,10 @@ export default function ContributePage() {
             role="tab"
             aria-selected={tab === item.id}
             onClick={() => setTab(item.id)}
-            className={`tap-target flex-1 rounded-full border px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
+            className={`tap-target flex-1 min-w-[8rem] rounded-full border px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
               tab === item.id
-                ? "border-brand bg-brand text-brand-ink shadow-sm"
-                : "border-border bg-surface text-ink hover:bg-surface-muted"
+                ? "border-[#1a65eb] bg-[#1a65eb] text-white shadow-sm"
+                : "border-slate-200 bg-white text-ink hover:bg-slate-50"
             }`}
           >
             {item.label}
