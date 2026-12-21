@@ -39,7 +39,7 @@ export function JourneyPage() {
         <div className="rounded-3xl border border-border bg-surface p-8 text-center shadow-sm">
           <p className="text-sm text-ink-muted">{t("notFound")}</p>
           <Link
-            to="/"
+            to="/search"
             className="tap-target mt-4 inline-flex items-center rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink"
           >
             {t("backToResults")}
@@ -54,7 +54,7 @@ export function JourneyPage() {
         <div className="rounded-3xl border border-border bg-surface p-8 text-center shadow-sm">
           <p className="text-sm text-ink-muted">{t("notFound")}</p>
           <Link
-            to="/"
+            to="/search"
             className="tap-target mt-4 inline-flex items-center rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink"
           >
             {t("backToResults")}

@@ -21,7 +21,7 @@ export function SharedJourneyPage() {
 
   return (
     <main className="mx-auto w-full space-y-5 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
-      <div className="rounded-2xl border border-blue-200 bg-[#eef5ff] px-4 py-3 text-xs font-semibold text-blue-900">
+      <div className="rounded-2xl border border-stone-200/80 bg-[#f6f3ee] px-4 py-3 text-xs font-semibold text-[#8a6536]">
         {t("sharedBanner")}
       </div>
 
@@ -31,7 +31,7 @@ export function SharedJourneyPage() {
         <div className="rounded-3xl border border-border bg-surface p-8 text-center shadow-sm">
           <p className="text-sm text-ink-muted">{t("notFound")}</p>
           <Link
-            to="/"
+            to="/search"
             className="tap-target mt-4 inline-flex items-center rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink"
           >
             {t("backToResults")}

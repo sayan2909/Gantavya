@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { DataSaverToggle } from "@/components/DataSaverToggle";
 import { JourneyGuideView } from "@/components/JourneyGuideView";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
@@ -14,6 +15,7 @@ import {
 export function SavedTripsPage() {
   const t = useTranslations("pwa");
   const tCommon = useTranslations("common");
+  const tHome = useTranslations("home");
   const locale = useLocale();
   const { user } = useAuth();
 
@@ -44,19 +46,50 @@ export function SavedTripsPage() {
 
   return (
     <main className="mx-auto w-full space-y-6 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-gradient-to-r from-[#061838] via-[#0d2f6b] to-[#134291] p-6 text-white shadow-lg sm:p-7">
-        <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+      <div className="page-enter relative flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-[28px] border border-white/80 bg-[#f6f3ee] p-6 shadow-[0_20px_54px_-24px_rgba(24,24,27,0.2)] sm:p-10">
+        <img
+          src="/images/kolkata-ferry-warm.jpg"
+          alt=""
+          width={1600}
+          height={900}
+          className="hero-ambient-zoom absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div aria-hidden="true" className="editorial-hero-scrim absolute inset-0" />
+        <h1 className="relative z-10 text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl">
           {t("tripsTitle")}
         </h1>
-        <DataSaverToggle />
+        <div className="relative z-10">
+          <DataSaverToggle />
+        </div>
       </div>
 
       {loading ? (
         <div className="h-32 animate-pulse rounded-3xl bg-surface-muted" />
       ) : trips.length === 0 ? (
-        <p className="rounded-3xl border border-border bg-surface p-6 text-sm text-ink-muted shadow-sm">
-          {t("tripsEmpty")}
-        </p>
+        <div className="page-enter grid grid-cols-1 overflow-hidden rounded-[28px] border border-white/80 bg-white shadow-sm md:grid-cols-12">
+          <div className="relative min-h-[220px] md:col-span-5">
+            <img
+              src="/images/kolkata-heritage-warm.jpg"
+              alt=""
+              width={640}
+              height={420}
+              loading="lazy"
+              className="h-full w-full object-cover"
+            />
+          </div>
+          <div className="flex flex-col items-start justify-center gap-4 p-7 md:col-span-7">
+            <p className="text-base font-medium leading-relaxed text-zinc-700">
+              {t("tripsEmpty")}
+            </p>
+            <Link
+              to="/search"
+              className="tap-target inline-flex items-center gap-2 rounded-full bg-zinc-900 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-zinc-800"
+            >
+              <span>{tHome("openSearchCta")}</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        </div>
       ) : (
         <ul className="space-y-4">
           {trips.map((entry) => {

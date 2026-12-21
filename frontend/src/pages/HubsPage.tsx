@@ -30,13 +30,23 @@ export function HubsPage() {
 
   return (
     <main className="mx-auto w-full space-y-8 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
-      <header className="space-y-2 rounded-3xl bg-gradient-to-r from-[#061838] via-[#0d2f6b] to-[#134291] p-6 text-white shadow-lg sm:p-8">
-        <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-          {t("title")}
-        </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-blue-100/90 sm:text-base">
-          {t("subtitle")}
-        </p>
+      <header className="page-enter relative overflow-hidden rounded-[28px] border border-white/80 bg-[#f6f3ee] p-6 shadow-[0_20px_54px_-24px_rgba(24,24,27,0.2)] sm:p-10">
+        <img
+          src="/images/kolkata-heritage-warm.jpg"
+          alt=""
+          width={1600}
+          height={900}
+          className="hero-ambient-zoom absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div aria-hidden="true" className="editorial-hero-scrim absolute inset-0" />
+        <div className="relative z-10 space-y-2">
+          <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl">
+            {t("title")}
+          </h1>
+          <p className="max-w-2xl text-sm leading-relaxed text-zinc-700 sm:text-base">
+            {t("subtitle")}
+          </p>
+        </div>
       </header>
 
       {hubsQuery.isPending ? (
@@ -51,32 +61,60 @@ export function HubsPage() {
         </p>
       ) : (
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {hubs.map((hub) => (
-            <li key={hub.id}>
-              <Link
-                to={`/stop/${encodeURIComponent(hub.id)}`}
-                className="group flex h-full flex-col justify-between gap-3 rounded-3xl border border-border bg-surface p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <h2 className="font-bold tracking-tight text-ink group-hover:text-highlight">
-                      {pickStopName(hub, locale)}
-                    </h2>
-                    <span className="shrink-0 rounded-full bg-surface-muted px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+          {hubs.map((hub, idx) => {
+            const HUB_IMAGES = [
+              "/images/corridor-howrah-photo.jpg",
+              "/images/kolkata-metro-warm.jpg",
+              "/images/corridor-sectorv-photo.jpg",
+              "/images/corridor-airport-photo.jpg",
+              "/images/kolkata-heritage-warm.jpg",
+              "/images/kolkata-ferry-warm.jpg",
+              "/images/corridor-esplanade-photo.jpg",
+            ];
+            const imgSrc = HUB_IMAGES[idx % HUB_IMAGES.length];
+            return (
+              <li key={hub.id}>
+                <Link
+                  to={`/stop/${encodeURIComponent(hub.id)}`}
+                  className="editorial-card group flex h-full flex-col overflow-hidden rounded-[24px] border border-stone-200/80 bg-white shadow-sm"
+                >
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-stone-200">
+                    <img
+                      src={imgSrc}
+                      alt={pickStopName(hub, locale)}
+                      width={640}
+                      height={360}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-zinc-950/60 via-transparent to-transparent"
+                    />
+                    <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-zinc-800 backdrop-blur-sm">
                       {hub.type.replace(/_/g, " ")}
                     </span>
                   </div>
-                  {hub.landmark_hint ? (
-                    <p className="text-xs leading-relaxed text-ink-muted">{hub.landmark_hint}</p>
-                  ) : null}
-                </div>
-                <p className="inline-flex items-center gap-1 text-xs font-bold text-highlight">
-                  <span>{t("outgoingCount", { count: hub.outgoing_leg_count })}</span>
-                  <span aria-hidden="true">→</span>
-                </p>
-              </Link>
-            </li>
-          ))}
+                  <div className="flex flex-1 flex-col justify-between gap-3 p-4">
+                    <div className="space-y-1.5">
+                      <h2 className="font-bold tracking-tight text-zinc-900 group-hover:text-[#8a6536]">
+                        {pickStopName(hub, locale)}
+                      </h2>
+                      {hub.landmark_hint ? (
+                        <p className="line-clamp-2 text-xs leading-relaxed text-zinc-600">
+                          {hub.landmark_hint}
+                        </p>
+                      ) : null}
+                    </div>
+                    <p className="inline-flex items-center gap-1 text-xs font-bold text-[#8a6536]">
+                      <span>{t("outgoingCount", { count: hub.outgoing_leg_count })}</span>
+                      <span aria-hidden="true">→</span>
+                    </p>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
 
@@ -90,7 +128,7 @@ export function HubsPage() {
               <li key={rp.slug}>
                 <Link
                   to={`/route/${encodeURIComponent(rp.slug)}`}
-                  className="group flex h-full items-center justify-between gap-3 rounded-2xl border border-border bg-[#f3f6fb] p-4 transition hover:-translate-y-0.5 hover:bg-[#e9eff8] hover:shadow-sm"
+                  className="group flex h-full items-center justify-between gap-3 rounded-[24px] border border-stone-200/80 bg-white/90 p-5 shadow-sm transition hover:-translate-y-0.5 hover:bg-white hover:shadow-md"
                 >
                   <div>
                     <p className="font-bold text-ink">

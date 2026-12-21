@@ -72,20 +72,40 @@ export function RouteSlugPage() {
 
   return (
     <main className="mx-auto w-full space-y-6 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
-      <header className="space-y-3 rounded-3xl bg-gradient-to-r from-[#061838] via-[#0d2f6b] to-[#134291] p-6 text-white shadow-lg sm:p-8">
-        <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">{title}</h1>
-        <p className="text-sm font-semibold text-blue-200">
-          {t("corridor", { from: fromName, to: toName })}
-        </p>
-        {intro ? <p className="max-w-2xl text-sm leading-relaxed text-blue-100/90">{intro}</p> : null}
-        <div className="pt-1">
-          <Link
-            to={interactiveHref}
-            className="tap-target inline-flex items-center gap-2 rounded-full bg-[#facc15] px-5 py-2.5 text-xs font-extrabold text-slate-950 shadow-sm transition hover:bg-[#eab308]"
-          >
-            <span>{t("openInteractive")}</span>
-            <span aria-hidden="true">→</span>
-          </Link>
+      <header className="page-enter relative overflow-hidden rounded-[28px] border border-white/80 bg-[#f6f3ee] p-6 shadow-[0_20px_54px_-24px_rgba(24,24,27,0.2)] sm:p-10">
+        <img
+          src={
+            slug.includes("airport")
+              ? "/images/corridor-airport-photo.jpg"
+              : slug.includes("sector")
+                ? "/images/corridor-sectorv-photo.jpg"
+                : slug.includes("howrah")
+                  ? "/images/corridor-howrah-photo.jpg"
+                  : "/images/kolkata-metro-warm.jpg"
+          }
+          alt=""
+          width={1600}
+          height={900}
+          className="hero-ambient-zoom absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div aria-hidden="true" className="editorial-hero-scrim absolute inset-0" />
+        <div className="relative z-10 space-y-3">
+          <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl">
+            {title}
+          </h1>
+          <p className="text-sm font-semibold text-[#8a6536]">
+            {t("corridor", { from: fromName, to: toName })}
+          </p>
+          {intro ? <p className="max-w-2xl text-sm leading-relaxed text-zinc-700">{intro}</p> : null}
+          <div className="pt-1">
+            <Link
+              to={interactiveHref}
+              className="tap-target inline-flex items-center gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-zinc-800"
+            >
+              <span>{t("openInteractive")}</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          </div>
         </div>
       </header>
 

@@ -12,8 +12,8 @@ interface JourneyCardProps {
 }
 
 const LABEL_MAP = {
-  Cheapest: { key: "labelCheapest" as const, cls: "bg-[#facc15] text-slate-950 border-amber-400" },
-  Fastest: { key: "labelFastest" as const, cls: "bg-blue-100 text-[#0d3b8c] border-blue-300" },
+  Cheapest: { key: "labelCheapest" as const, cls: "bg-[#f5efe6] text-[#8a6536] border-[#d8c8b0]" },
+  Fastest: { key: "labelFastest" as const, cls: "bg-zinc-900 text-white border-zinc-900" },
   "Best overall": {
     key: "labelBestOverall" as const,
     cls: "bg-emerald-100 text-emerald-900 border-emerald-300",
@@ -35,7 +35,7 @@ export function JourneyCard({ journey, searchId, groupSize }: JourneyCardProps) 
   )}&group=${groupSize}`;
 
   return (
-    <article className="surface-card overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-lg">
+    <article className="editorial-card page-enter surface-card overflow-hidden rounded-[24px] border border-stone-200/80 bg-white p-5">
       <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
         {/* Left: Badges, leg chain, duration & notices */}
         <div className="min-w-0 flex-1 space-y-3.5">
@@ -59,7 +59,7 @@ export function JourneyCard({ journey, searchId, groupSize }: JourneyCardProps) 
             {journey.legs.map((leg, idx) => (
               <span key={`${leg.leg_id ?? leg.mode}-${idx}`} className="inline-flex items-center gap-1.5">
                 {idx > 0 ? <span aria-hidden="true" className="text-ink-muted">→</span> : null}
-                <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-semibold text-ink">
+                <span className="rounded-full border border-stone-200 bg-[#f6f3ee] px-3 py-1 font-semibold text-zinc-800">
                   {tModes.has(leg.mode) ? tModes(leg.mode as never) : leg.mode}
                 </span>
               </span>
@@ -93,11 +93,11 @@ export function JourneyCard({ journey, searchId, groupSize }: JourneyCardProps) 
         </div>
 
         {/* Right: Fare highlight + CTA button */}
-        <div className="flex flex-col justify-between gap-3 border-t border-slate-100 pt-4 md:min-w-[230px] md:items-end md:border-l md:border-t-0 md:pl-6 md:pt-0 md:text-right">
+        <div className="flex flex-col justify-between gap-3 border-t border-stone-100 pt-4 md:min-w-[230px] md:items-end md:border-l md:border-t-0 md:pl-6 md:pt-0 md:text-right">
           <div>
             {journey.fare.true_cost !== null ? (
               <>
-                <p className="text-2xl font-extrabold tabular-nums text-[#0b234d]">
+                <p className="text-2xl font-extrabold tabular-nums text-zinc-900">
                   {tCommon("approx", { amount: formatRupees(journey.fare.true_cost) })}
                 </p>
                 <p className="text-xs font-medium text-ink-muted">
@@ -122,7 +122,7 @@ export function JourneyCard({ journey, searchId, groupSize }: JourneyCardProps) 
 
           <Link
             to={detailHref}
-            className="tap-target inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1a65eb] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1554c7] md:w-auto"
+            className="tap-target inline-flex w-full items-center justify-center gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-zinc-800 md:w-auto"
           >
             <span>{tResults("viewGuide")}</span>
             <span aria-hidden="true">→</span>

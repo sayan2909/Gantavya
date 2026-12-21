@@ -1,46 +1,33 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { GroupSizeStepper, type GroupSize } from "@/components/GroupSizeStepper";
-import { PlaceInput, type SelectedPlace } from "@/components/PlaceInput";
-import { type Preference } from "@/components/PreferenceChips";
-import { useLocale, useTranslations } from "@/i18n/I18nProvider";
-import { getCoverage, searchJourneys, type SearchRequest } from "@/lib/api";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { ConfidenceBadge } from "@/components/ConfidenceBadge";
+import { TierBadge } from "@/components/TierBadge";
+import { useTranslations } from "@/i18n/I18nProvider";
+import { getCoverage, type Confidence } from "@/lib/api";
 
-function endpointParams(prefix: "o" | "d", place: SelectedPlace, params: URLSearchParams) {
-  if (place.id) {
-    params.set(`${prefix}Stop`, place.id);
-  } else {
-    params.set(`${prefix}Lat`, String(place.lat));
-    params.set(`${prefix}Lng`, String(place.lng));
-  }
-  params.set(`${prefix}Name`, place.name);
+interface CorridorGuide {
+  slug: string;
+  image: string;
+  title: string;
+  desc: string;
+  fare: string;
+  badge: string;
+  confidence: Confidence;
+  nReports: number;
+  tier: 1 | 2 | 3;
 }
-
-const PREF_TABS: Array<{ value: Preference; key: "prefCheapest" | "prefFastest" | "prefComfortable" }> = [
-  { value: "cheapest", key: "prefCheapest" },
-  { value: "fastest", key: "prefFastest" },
-  { value: "comfortable", key: "prefComfortable" },
-];
 
 export function HomePage() {
   const t = useTranslations("search");
   const tHome = useTranslations("home");
   const tModes = useTranslations("modes");
-  const locale = useLocale();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
+
+  const [featuredIndex, setFeaturedIndex] = useState(0);
 
   useEffect(() => {
     document.title = "Gantavya";
   }, []);
-
-  const [origin, setOrigin] = useState<SelectedPlace | null>(null);
-  const [destination, setDestination] = useState<SelectedPlace | null>(null);
-  const [preference, setPreference] = useState<Preference>("cheapest");
-  const [groupSize, setGroupSize] = useState<GroupSize>(1);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
 
   const { data: coverage } = useQuery({
     queryKey: ["coverage-summary"],
@@ -49,95 +36,81 @@ export function HomePage() {
     retry: 1,
   });
 
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    if (!origin || !destination) {
-      setErrorMsg(t("selectBothError"));
-      return;
-    }
-    setErrorMsg(null);
-    setSubmitting(true);
+  const popularCorridors: CorridorGuide[] = useMemo(
+    () => [
+      {
+        slug: "howrah-to-esplanade",
+        image: "/images/corridor-howrah-photo.jpg",
+        title: tHome("corridor1Name"),
+        desc: tHome("corridor1Desc"),
+        fare: "₹10 – ₹35",
+        badge: tHome("popularBadge"),
+        confidence: "official",
+        nReports: 24,
+        tier: 1,
+      },
+      {
+        slug: "sealdah-to-sector-v",
+        image: "/images/corridor-sectorv-photo.jpg",
+        title: tHome("corridor2Name"),
+        desc: tHome("corridor2Desc"),
+        fare: "₹20 – ₹45",
+        badge: tHome("popularBadge"),
+        confidence: "strong",
+        nReports: 19,
+        tier: 1,
+      },
+      {
+        slug: "ultadanga-to-airport",
+        image: "/images/corridor-airport-photo.jpg",
+        title: tHome("corridor3Name"),
+        desc: tHome("corridor3Desc"),
+        fare: "₹35 – ₹120",
+        badge: tHome("searchBadge"),
+        confidence: "good",
+        nReports: 14,
+        tier: 1,
+      },
+      {
+        slug: "sealdah-to-howrah",
+        image: "/images/corridor-esplanade-photo.jpg",
+        title: tHome("corridor4Name"),
+        desc: tHome("corridor4Desc"),
+        fare: "₹15 – ₹80",
+        badge: tHome("searchBadge"),
+        confidence: "strong",
+        nReports: 21,
+        tier: 1,
+      },
+    ],
+    [tHome],
+  );
 
-    const payload: SearchRequest = {
-      origin: origin.id ? { stop_id: origin.id } : { lat: origin.lat, lng: origin.lng },
-      destination: destination.id
-        ? { stop_id: destination.id }
-        : { lat: destination.lat, lng: destination.lng },
-      preference,
-      group_size: groupSize,
-      lang: locale,
-    };
+  const activeFeatured = popularCorridors[featuredIndex];
+  const totalFeatured = popularCorridors.length;
 
-    const params = new URLSearchParams();
-    endpointParams("o", origin, params);
-    endpointParams("d", destination, params);
-    params.set("pref", preference);
-    params.set("group", String(groupSize));
-
-    try {
-      const response = await queryClient.fetchQuery({
-        queryKey: ["journey-search", params.toString(), locale],
-        queryFn: () => searchJourneys(payload),
-        staleTime: 60 * 1000,
-      });
-      queryClient.setQueryData(["search-snapshot", response.search_id], response);
-    } catch {
-      // Let /results display error or retry state
-    } finally {
-      setSubmitting(false);
-    }
-
-    navigate(`/results?${params.toString()}`);
+  function prevFeatured() {
+    setFeaturedIndex((prev) => (prev - 1 + totalFeatured) % totalFeatured);
   }
 
-  function handleSwapPlaces() {
-    setOrigin(destination);
-    setDestination(origin);
-    setErrorMsg(null);
+  function nextFeatured() {
+    setFeaturedIndex((prev) => (prev + 1) % totalFeatured);
   }
-
-  const popularCorridors = [
-    {
-      slug: "howrah-to-esplanade",
-      image: "/images/corridor-howrah-photo.jpg",
-      title: tHome("corridor1Name"),
-      desc: tHome("corridor1Desc"),
-      fare: "₹10 – ₹35",
-      badge: tHome("popularBadge"),
-    },
-    {
-      slug: "sealdah-to-sector-v",
-      image: "/images/corridor-sectorv-photo.jpg",
-      title: tHome("corridor2Name"),
-      desc: tHome("corridor2Desc"),
-      fare: "₹20 – ₹45",
-      badge: tHome("popularBadge"),
-    },
-    {
-      slug: "ultadanga-to-airport",
-      image: "/images/corridor-airport-photo.jpg",
-      title: tHome("corridor3Name"),
-      desc: tHome("corridor3Desc"),
-      fare: "₹35 – ₹120",
-      badge: tHome("searchBadge"),
-    },
-    {
-      slug: "sealdah-to-howrah",
-      image: "/images/corridor-esplanade-photo.jpg",
-      title: tHome("corridor4Name"),
-      desc: tHome("corridor4Desc"),
-      fare: "₹15 – ₹80",
-      badge: tHome("searchBadge"),
-    },
-  ];
 
   const whyCards = [
     {
       title: tHome("trust1Title"),
       body: tHome("trust1Sub"),
-      iconBg: "bg-amber-100 text-amber-800",
+      iconBg: "bg-amber-100/90 text-amber-900",
       icon: (
-        <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+          aria-hidden="true"
+          className="h-5 w-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
         </svg>
       ),
@@ -145,9 +118,16 @@ export function HomePage() {
     {
       title: tHome("trust2Title"),
       body: tHome("trust2Sub"),
-      iconBg: "bg-blue-100 text-[#1a65eb]",
+      iconBg: "bg-stone-200 text-zinc-900",
       icon: (
-        <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+          aria-hidden="true"
+          className="h-5 w-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
           <path d="M9 12l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
           <circle cx="12" cy="12" r="9" />
         </svg>
@@ -156,9 +136,16 @@ export function HomePage() {
     {
       title: tHome("trust3Title"),
       body: tHome("trust3Sub"),
-      iconBg: "bg-emerald-100 text-emerald-700",
+      iconBg: "bg-emerald-100 text-emerald-800",
       icon: (
-        <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+          aria-hidden="true"
+          className="h-5 w-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
           <circle cx="12" cy="12" r="9" />
           <path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18" />
         </svg>
@@ -167,9 +154,16 @@ export function HomePage() {
     {
       title: tHome("trust4Title"),
       body: tHome("trust4Sub"),
-      iconBg: "bg-indigo-100 text-indigo-700",
+      iconBg: "bg-orange-100 text-orange-900",
       icon: (
-        <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+          aria-hidden="true"
+          className="h-5 w-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
           <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
           <circle cx="9" cy="7" r="4" />
           <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" strokeLinecap="round" />
@@ -200,12 +194,12 @@ export function HomePage() {
   ];
 
   const modeLogos = [
-    { label: tModes("metro"), emoji: "🚇", color: "text-[#1a65eb]" },
-    { label: tModes("city_bus"), emoji: "🚌", color: "text-emerald-700" },
-    { label: tModes("auto"), emoji: "🛺", color: "text-amber-700" },
-    { label: tModes("toto"), emoji: "🔋", color: "text-teal-700" },
-    { label: tModes("ferry"), emoji: "⛴️", color: "text-sky-700" },
-    { label: tModes("yellow_taxi"), emoji: "🚕", color: "text-yellow-700" },
+    { label: tModes("metro"), image: "/images/kolkata-metro-warm.jpg" },
+    { label: tModes("city_bus"), image: "/images/mode-city-bus.jpg" },
+    { label: tModes("auto"), image: "/images/mode-auto.jpg" },
+    { label: tModes("toto"), image: "/images/mode-toto.jpg" },
+    { label: tModes("ferry"), image: "/images/kolkata-ferry-warm.jpg" },
+    { label: tModes("yellow_taxi"), image: "/images/kolkata-heritage-warm.jpg" },
   ];
 
   const reviews = [
@@ -214,7 +208,7 @@ export function HomePage() {
       name: tHome("quoteAuthor"),
       meta: tHome("quoteMeta"),
       text: tHome("quoteText"),
-      tint: "bg-blue-100 text-[#0d3b8c]",
+      tint: "bg-stone-200 text-zinc-900",
     },
     {
       initials: "SR",
@@ -233,172 +227,343 @@ export function HomePage() {
   ];
 
   return (
-    <main className="bg-[#f4f7fb] pb-16">
-      <section className="relative overflow-hidden bg-[#061838] text-white">
-        <img
-          src="/images/hero-kolkata-scenic.jpg"
-          alt=""
-          width={1600}
-          height={900}
-          className="absolute inset-0 h-full w-full object-cover object-center"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(100deg, rgba(6,24,56,0.92) 0%, rgba(10,38,88,0.78) 45%, rgba(10,38,88,0.28) 100%)",
-          }}
-        />
+    <main className="bg-[#efeae2] pb-16">
+      {/* Framed Sunlit Editorial Bento Hero */}
+      <section className="px-3 pb-4 pt-4 sm:px-5 lg:px-8">
+        <div className="relative mx-auto flex min-h-[600px] w-full flex-col justify-between overflow-hidden rounded-[28px] border border-white/80 bg-[#f6f3ee] p-4 shadow-[0_24px_64px_-24px_rgba(24,24,27,0.22)] sm:p-6 lg:min-h-[640px] lg:p-8">
+          {/* Scenic Backdrop */}
+          <img
+            src="/images/hero-kolkata-scenic.jpg"
+            alt=""
+            width={1600}
+            height={900}
+            className="hero-ambient-zoom absolute inset-0 h-full w-full object-cover object-right"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(105deg, rgba(246,243,238,0.97) 0%, rgba(246,243,238,0.9) 34%, rgba(246,243,238,0.48) 58%, rgba(246,243,238,0.12) 100%)",
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#dfd8ce]/70 via-[#dfd8ce]/20 to-transparent"
+          />
 
-        <div className="relative mx-auto w-full px-4 pb-24 pt-12 sm:px-6 sm:pb-28 sm:pt-16 lg:px-10 lg:pb-32 lg:pt-20 xl:px-14">
-          <div className="max-w-2xl space-y-4">
-            <p className="text-xs font-bold uppercase tracking-[0.24em] text-blue-200">
-              {tHome("eyebrow")}
-            </p>
-            <h1
-              className="font-extrabold tracking-tight text-white [text-wrap:balance]"
-              style={{ fontSize: "clamp(2.2rem, 1.4rem + 2.8vw, 3.85rem)", lineHeight: 1.06 }}
+          {/* Top Content Row: Main Editorial Copy + Right Vertical Pillars */}
+          <div className="relative z-10 flex flex-1 items-start justify-between gap-6 pt-2 lg:pt-4">
+            {/* Editorial Hero Copy & Dual CTA Pills */}
+            <div className="max-w-lg space-y-4 pt-2 sm:pt-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-zinc-600">
+                {tHome("eyebrow")}
+              </p>
+              <h1
+                className="font-normal tracking-tight text-zinc-900 [text-wrap:balance]"
+                style={{ fontSize: "clamp(2.35rem, 1.5rem + 2.8vw, 3.85rem)", lineHeight: 1.05 }}
+              >
+                <span className="block font-medium">{tHome("heroLine1")}</span>
+                <span className="block">
+                  <span className="font-medium">{tHome("heroLine2")} </span>
+                  <span className="font-semibold text-[#8a6536]">{tHome("heroAccent")}</span>
+                </span>
+              </h1>
+              <p className="max-w-sm text-sm leading-relaxed text-zinc-600 sm:text-base [text-wrap:pretty]">
+                {t("subtitle")}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <Link
+                  to="/search"
+                  className="tap-target inline-flex items-center gap-2.5 rounded-full bg-zinc-900 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-zinc-800"
+                >
+                  <span>{tHome("openSearchCta")}</span>
+                  <span aria-hidden="true">→</span>
+                </Link>
+
+                <Link
+                  to="/hubs"
+                  className="tap-target inline-flex items-center gap-2.5 rounded-full border border-zinc-300/90 bg-white/75 px-5 py-2.5 text-sm font-semibold text-zinc-900 shadow-sm backdrop-blur-sm transition hover:bg-white"
+                >
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-zinc-900 text-white">
+                    <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  </span>
+                  <span>{tHome("ctaHubs")}</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Top-Right Vertical Value Pillars */}
+            <div className="hidden flex-col items-end gap-1 pt-2 text-right text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-700/90 lg:flex">
+              <span>{tHome("trust1Title")}</span>
+              <span>{tHome("trust2Title")}</span>
+              <span>{tHome("trust3Title")}</span>
+              <span>{tHome("trust4Title")}</span>
+            </div>
+          </div>
+
+          {/* Bottom 3-Card Bento Strip inside Hero */}
+          <div className="relative z-10 mt-8 grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
+            {/* Bento 1: Featured Corridor Carousel Card */}
+            <div className="rounded-[24px] border border-white/80 bg-white/88 p-3 shadow-lg backdrop-blur-md lg:col-span-5">
+              <div className="grid h-full grid-cols-1 gap-3 sm:grid-cols-12">
+                <div className="relative min-h-[148px] overflow-hidden rounded-2xl bg-zinc-900 sm:col-span-5">
+                  <img
+                    key={activeFeatured.slug}
+                    src={activeFeatured.image}
+                    alt={activeFeatured.title}
+                    width={420}
+                    height={320}
+                    className="bento-fade-in h-full w-full object-cover"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/35"
+                  />
+                  <span className="absolute left-2.5 top-2.5 rounded-full bg-black/45 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
+                    {tHome("featuredCorridor")}
+                  </span>
+                  <div className="absolute bottom-2.5 right-2.5 flex items-center -space-x-2">
+                    <span
+                      title={tModes("metro")}
+                      aria-label={tModes("metro")}
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-stone-200/80 bg-white/95 text-zinc-900 shadow-sm ring-2 ring-white/80 backdrop-blur-sm"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <rect x="5" y="3" width="14" height="14" rx="3" />
+                        <path d="M5 11h14" />
+                        <path d="M9 17l-2 4M15 17l2 4" />
+                        <circle cx="9" cy="14" r="0.8" fill="currentColor" stroke="none" />
+                        <circle cx="15" cy="14" r="0.8" fill="currentColor" stroke="none" />
+                      </svg>
+                    </span>
+                    <span
+                      title={tModes("city_bus")}
+                      aria-label={tModes("city_bus")}
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-stone-200/80 bg-white/95 text-zinc-900 shadow-sm ring-2 ring-white/80 backdrop-blur-sm"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <rect x="3" y="5" width="18" height="12" rx="2.5" />
+                        <path d="M3 11h18" />
+                        <circle cx="7.5" cy="18.5" r="1.5" />
+                        <circle cx="16.5" cy="18.5" r="1.5" />
+                      </svg>
+                    </span>
+                    <Link
+                      to="/search"
+                      aria-label={tHome("openSearchCta")}
+                      title={tHome("openSearchCta")}
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-zinc-900 text-white shadow-sm ring-2 ring-white transition hover:scale-105 hover:bg-zinc-800"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                      >
+                        <path d="M12 5v14M5 12h14" />
+                      </svg>
+                    </Link>
+                  </div>
+                </div>
+
+                <div className="flex flex-col justify-between gap-2 py-1 pr-1 sm:col-span-7">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-[#8a6536]">
+                        {activeFeatured.fare}
+                      </span>
+                      <span className="text-[11px] font-bold tabular-nums text-zinc-400">
+                        {String(featuredIndex + 1).padStart(2, "0")} /{" "}
+                        {String(totalFeatured).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <h2
+                      key={`title-${activeFeatured.slug}`}
+                      className="bento-fade-in mt-1 text-base font-extrabold tracking-tight text-zinc-900"
+                    >
+                      {activeFeatured.title}
+                    </h2>
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-zinc-600">
+                      {activeFeatured.desc}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <div className="space-y-2">
+                      <Link
+                        to={`/route/${activeFeatured.slug}`}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-zinc-900 transition hover:text-[#8a6536]"
+                      >
+                        <span>{tHome("viewGuide")}</span>
+                        <span aria-hidden="true">→</span>
+                      </Link>
+                      <div className="flex items-center gap-1.5">
+                        {popularCorridors.map((c, idx) => (
+                          <button
+                            key={c.slug}
+                            type="button"
+                            onClick={() => setFeaturedIndex(idx)}
+                            aria-label={`${idx + 1}: ${c.title}`}
+                            className={`h-1 rounded-full transition-all ${
+                              idx === featuredIndex ? "w-5 bg-zinc-900" : "w-2.5 bg-zinc-300"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={prevFeatured}
+                        aria-label={tHome("prevSlide")}
+                        className="tap-target inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 bg-white text-zinc-700 transition hover:bg-stone-100"
+                      >
+                        <span aria-hidden="true">←</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={nextFeatured}
+                        aria-label={tHome("nextSlide")}
+                        className="tap-target inline-flex h-9 w-9 items-center justify-center rounded-full bg-zinc-900 text-white transition hover:bg-zinc-800"
+                      >
+                        <span aria-hidden="true">→</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Bento 2: Coverage Stats Glass Card */}
+            <div className="grid grid-cols-3 items-center gap-3 rounded-[24px] border border-white/80 bg-white/82 px-5 py-5 shadow-lg backdrop-blur-md lg:col-span-4">
+              <div className="space-y-1">
+                <svg
+                  aria-hidden="true"
+                  className="h-5 w-5 text-zinc-700"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                >
+                  <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4" />
+                </svg>
+                <p className="text-xl font-extrabold tabular-nums text-zinc-900 sm:text-2xl">
+                  {coverage?.stops_count ?? 16}+
+                </p>
+                <p className="text-[11px] font-medium text-zinc-600">{tHome("statStops")}</p>
+              </div>
+
+              <div className="space-y-1">
+                <svg
+                  aria-hidden="true"
+                  className="h-5 w-5 text-zinc-700"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                >
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" strokeLinecap="round" />
+                </svg>
+                <p className="text-xl font-extrabold tabular-nums text-zinc-900 sm:text-2xl">
+                  {coverage?.legs_count ?? 38}+
+                </p>
+                <p className="text-[11px] font-medium text-zinc-600">{tHome("statLegs")}</p>
+              </div>
+
+              <div className="space-y-1">
+                <svg
+                  aria-hidden="true"
+                  className="h-5 w-5 text-zinc-700"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18" />
+                </svg>
+                <p className="text-xl font-extrabold tabular-nums text-zinc-900 sm:text-2xl">
+                  {coverage?.fare_observations_count ?? 120}+
+                </p>
+                <p className="text-[11px] font-medium text-zinc-600">{tHome("statReports")}</p>
+              </div>
+            </div>
+
+            {/* Bento 3: Dark Glass Contribute CTA Card */}
+            <Link
+              to="/contribute"
+              className="group flex flex-col justify-between gap-4 rounded-[24px] border border-white/15 bg-zinc-900/85 p-5 text-white shadow-xl backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-zinc-900 lg:col-span-3"
             >
-              {tHome("heroLine1")}
-              <span className="mt-1 block">
-                <span className="text-[#7cc4ff]">{tHome("heroLine2")} </span>
-                <span className="italic text-[#facc15]">{tHome("heroAccent")}</span>
-              </span>
-            </h1>
-            <p className="max-w-lg text-sm leading-relaxed text-blue-100/90 sm:text-base [text-wrap:pretty]">
-              {t("subtitle")}
-            </p>
+              <div className="flex items-center justify-between gap-3">
+                <img
+                  src="/images/banner-commute-photo.jpg"
+                  alt=""
+                  width={64}
+                  height={64}
+                  className="h-11 w-11 rounded-full object-cover ring-2 ring-white/25"
+                />
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-bold text-zinc-900 transition group-hover:scale-105"
+                >
+                  ↗
+                </span>
+              </div>
+              <div>
+                <h2 className="text-base font-bold leading-snug text-white">
+                  {tHome("promoTitle")}
+                </h2>
+                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-zinc-300">
+                  {tHome("promoSubtitle")}
+                </p>
+              </div>
+            </Link>
           </div>
         </div>
       </section>
 
-      <section
-        id="route-planner"
-        className="relative z-20 mx-auto -mt-14 w-full px-4 sm:-mt-16 sm:px-6 lg:px-10 xl:px-14"
-      >
-        <search>
-          <form onSubmit={handleSubmit}>
-            <fieldset className="inline-flex flex-wrap gap-1 rounded-t-2xl border border-b-0 border-slate-200/80 bg-white p-1.5 shadow-sm">
-              <legend className="sr-only">{t("preferenceLabel")}</legend>
-              {PREF_TABS.map((opt) => {
-                const active = preference === opt.value;
-                return (
-                  <label
-                    key={opt.value}
-                    className={`tap-target inline-flex cursor-pointer items-center justify-center rounded-xl px-4 py-1.5 text-xs font-bold transition sm:min-h-[38px] sm:text-sm ${
-                      active
-                        ? "bg-[#1a65eb] text-white shadow-sm"
-                        : "text-ink-muted hover:bg-slate-100 hover:text-ink"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="preference"
-                      value={opt.value}
-                      checked={active}
-                      onChange={() => setPreference(opt.value)}
-                      className="sr-only"
-                    />
-                    <span>{t(opt.key)}</span>
-                  </label>
-                );
-              })}
-            </fieldset>
-
-            <div className="surface-elevated rounded-3xl rounded-tl-none border border-slate-200/90 bg-white p-4 sm:p-5">
-              <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-end">
-                <div className="lg:col-span-4">
-                  <PlaceInput
-                    label={t("fromLabel")}
-                    placeholder={t("fromPlaceholder")}
-                    value={origin}
-                    onSelect={setOrigin}
-                    showGps
-                  />
-                </div>
-
-                <div className="flex justify-center lg:col-span-1 lg:pb-0.5">
-                  <button
-                    type="button"
-                    onClick={handleSwapPlaces}
-                    aria-label={t("swapPlaces")}
-                    title={t("swapPlaces")}
-                    className="tap-target inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-ink-muted transition hover:border-[#1a65eb] hover:bg-blue-50 hover:text-[#1a65eb]"
-                  >
-                    <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                      <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
-                </div>
-
-                <div className="lg:col-span-4">
-                  <PlaceInput
-                    label={t("toLabel")}
-                    placeholder={t("toPlaceholder")}
-                    value={destination}
-                    onSelect={setDestination}
-                  />
-                </div>
-
-                <div className="lg:col-span-2">
-                  <GroupSizeStepper value={groupSize} onChange={setGroupSize} />
-                </div>
-
-                <div className="lg:col-span-1">
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    aria-label={t("submit")}
-                    className="tap-target flex h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#1a65eb] px-5 text-sm font-bold text-white shadow-md transition hover:bg-[#1554c7] disabled:opacity-60 lg:px-0"
-                  >
-                    <svg aria-hidden="true" className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-                      <circle cx="11" cy="11" r="7" />
-                      <path d="M21 21l-4.35-4.35" strokeLinecap="round" />
-                    </svg>
-                    <span className="lg:sr-only">{submitting ? "..." : t("submit")}</span>
-                  </button>
-                </div>
-              </div>
-
-              {errorMsg ? (
-                <p role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
-                  {errorMsg}
-                </p>
-              ) : null}
-            </div>
-          </form>
-        </search>
-
-        <div className="mt-6 grid grid-cols-1 gap-4 px-2 sm:grid-cols-2 lg:grid-cols-4">
-          {whyCards.map((item) => (
-            <div key={item.title} className="flex items-center gap-3">
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100/80 text-[#1a65eb]">
-                {item.icon}
-              </span>
-              <div className="leading-tight">
-                <p className="text-xs font-extrabold text-ink">{item.title}</p>
-                <p className="text-[11px] text-ink-muted">{item.body}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto mt-14 w-full px-4 sm:px-6 lg:px-10 xl:px-14">
+      <section className="mx-auto mt-10 w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-ink-muted">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#8a6536]">
               {tHome("corridorsEyebrow")}
             </p>
-            <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+            <h2 className="text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-3xl">
               {tHome("corridorsTitle")}
             </h2>
-            <p className="max-w-2xl text-sm text-ink-muted">{tHome("corridorsSubtitle")}</p>
+            <p className="max-w-2xl text-sm text-zinc-600">{tHome("corridorsSubtitle")}</p>
           </div>
           <Link
             to="/hubs"
-            className="tap-target inline-flex items-center gap-1.5 text-sm font-bold text-[#1a65eb] transition hover:underline"
+            className="tap-target inline-flex items-center gap-1.5 rounded-full border border-stone-300 bg-white px-4 py-2 text-xs font-bold text-zinc-900 shadow-sm transition hover:bg-stone-50 sm:text-sm"
           >
             <span>{tHome("corridorsLink")}</span>
             <span aria-hidden="true">→</span>
@@ -410,7 +575,7 @@ export function HomePage() {
             <Link
               key={corridor.slug}
               to={`/route/${corridor.slug}`}
-              className="group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-slate-900 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl"
+              className="group relative block aspect-[4/3] overflow-hidden rounded-[24px] border border-white/80 bg-zinc-900 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl"
             >
               <img
                 src={corridor.image}
@@ -422,18 +587,18 @@ export function HomePage() {
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent"
+                className="absolute inset-0 bg-gradient-to-t from-zinc-950/85 via-zinc-950/25 to-transparent"
               />
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white">
                 <div className="min-w-0">
                   <h3 className="truncate text-base font-extrabold tracking-tight text-white">
                     {corridor.title}
                   </h3>
-                  <p className="line-clamp-1 text-xs text-blue-100/85">{corridor.desc}</p>
+                  <p className="line-clamp-1 text-xs text-stone-200">{corridor.desc}</p>
                 </div>
                 <span
                   aria-hidden="true"
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-sm font-bold text-[#0b234d] shadow-sm transition group-hover:bg-[#facc15]"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-sm font-bold text-zinc-900 shadow-sm transition group-hover:bg-[#facc15]"
                 >
                   →
                 </span>
@@ -444,61 +609,11 @@ export function HomePage() {
       </section>
 
       <section className="mx-auto mt-14 w-full px-4 sm:px-6 lg:px-10 xl:px-14">
-        <div className="relative overflow-hidden rounded-3xl bg-[#081e44] text-white shadow-xl">
-          <div className="grid items-center lg:grid-cols-12">
-            <div className="relative z-10 space-y-4 p-7 sm:p-10 lg:col-span-6">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-blue-200">
-                {tHome("promoEyebrow")}
-              </p>
-              <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                {tHome("promoTitle")}
-              </h2>
-              <p className="max-w-md text-sm leading-relaxed text-blue-100/90">
-                {tHome("promoSubtitle")}
-              </p>
-              <div className="pt-1">
-                <Link
-                  to="/contribute"
-                  className="tap-target inline-flex items-center gap-2 rounded-full bg-[#facc15] px-6 py-3 text-sm font-extrabold text-slate-950 shadow-md transition hover:-translate-y-0.5 hover:bg-[#eab308]"
-                >
-                  <span>{tHome("ctaContribute")}</span>
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </div>
-            </div>
-
-            <div className="relative h-56 sm:h-64 lg:col-span-6 lg:h-full lg:min-h-[260px]">
-              <img
-                src="/images/banner-commute-photo.jpg"
-                alt=""
-                width={960}
-                height={540}
-                loading="lazy"
-                className="h-full w-full object-cover"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#081e44] via-transparent to-transparent lg:bg-gradient-to-r lg:from-[#081e44] lg:via-[#081e44]/40 lg:to-transparent"
-              />
-              <div className="absolute right-6 top-6 flex h-20 w-20 flex-col items-center justify-center rounded-full bg-[#facc15] text-center text-slate-950 shadow-lg ring-4 ring-[#facc15]/30">
-                <span className="text-[10px] font-bold uppercase tracking-wider">
-                  {tHome("promoBadgeLabel")}
-                </span>
-                <span className="text-base font-extrabold leading-tight">
-                  {tHome("promoBadgeValue")}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto mt-16 w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="text-center">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#1a65eb]">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#8a6536]">
             {tHome("whyEyebrow")}
           </p>
-          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-3xl">
             {tHome("whyTitle")}
           </h2>
         </div>
@@ -507,73 +622,29 @@ export function HomePage() {
           {whyCards.map((card) => (
             <article
               key={card.title}
-              className="surface-card rounded-2xl border border-slate-200/80 bg-white p-6 text-center transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
+              className="editorial-card rounded-[24px] border border-stone-200/80 bg-white/90 p-6 text-center shadow-sm"
             >
               <div
                 className={`mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl ${card.iconBg}`}
               >
                 {card.icon}
               </div>
-              <h3 className="mt-4 text-base font-extrabold text-ink">{card.title}</h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{card.body}</p>
+              <h3 className="mt-4 text-base font-extrabold text-zinc-900">{card.title}</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">{card.body}</p>
             </article>
           ))}
         </div>
       </section>
 
-      <section className="mx-auto mt-16 w-full px-4 sm:px-6 lg:px-10 xl:px-14">
-        <div className="overflow-hidden rounded-3xl bg-[#081e44] text-white shadow-xl">
-          <div className="grid items-center lg:grid-cols-12">
-            <div className="space-y-4 p-7 sm:p-10 lg:col-span-6">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-blue-200">
-                {tHome("bannerEyebrow")}
-              </p>
-              <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                {tHome("bannerTitle")}
-              </h2>
-              <p className="max-w-md text-sm leading-relaxed text-blue-100/90">
-                {tHome("bannerSubtitle")}
-              </p>
-              <div className="flex flex-wrap items-center gap-4 pt-1">
-                <Link
-                  to="/contribute"
-                  className="tap-target inline-flex items-center gap-2 rounded-full bg-[#facc15] px-6 py-3 text-sm font-extrabold text-slate-950 shadow-md transition hover:-translate-y-0.5 hover:bg-[#eab308]"
-                >
-                  <span>{tHome("bannerCta")}</span>
-                  <span aria-hidden="true">→</span>
-                </Link>
-                <span className="text-xs font-semibold text-blue-100/85">
-                  {coverage?.stops_count ?? 16}+ {tHome("statStops")} · {coverage?.legs_count ?? 38}+{" "}
-                  {tHome("statLegs")}
-                </span>
-              </div>
-            </div>
-
-            <div className="relative h-48 sm:h-60 lg:col-span-6 lg:h-full lg:min-h-[240px]">
-              <img
-                src="/images/corridor-howrah-photo.jpg"
-                alt=""
-                width={960}
-                height={540}
-                loading="lazy"
-                className="h-full w-full object-cover"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#081e44] via-transparent to-transparent lg:bg-gradient-to-r lg:from-[#081e44] lg:via-[#081e44]/35 lg:to-transparent"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+      <section className="mx-auto mt-14 w-full px-4 sm:px-6 lg:px-10 xl:px-14">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {serviceCards.map((service) => (
             <Link
               key={service.to}
               to={service.to}
-              className="surface-card group overflow-hidden rounded-2xl border border-slate-200/80 bg-white transition duration-200 hover:-translate-y-1 hover:shadow-lg"
+              className="group overflow-hidden rounded-[24px] border border-stone-200/80 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg"
             >
-              <div className="aspect-[16/9] w-full overflow-hidden bg-slate-100">
+              <div className="aspect-[16/9] w-full overflow-hidden bg-stone-100">
                 <img
                   src={service.image}
                   alt={service.title}
@@ -584,55 +655,67 @@ export function HomePage() {
                 />
               </div>
               <div className="p-5">
-                <h3 className="text-base font-extrabold text-ink group-hover:text-[#1a65eb]">
+                <h3 className="text-base font-extrabold text-zinc-900 group-hover:text-[#8a6536]">
                   {service.title}
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-ink-muted">{service.body}</p>
+                <p className="mt-1 text-xs leading-relaxed text-zinc-600">{service.body}</p>
               </div>
             </Link>
           ))}
         </div>
       </section>
 
-      <section className="mx-auto mt-16 w-full px-4 sm:px-6 lg:px-10 xl:px-14">
+      <section className="mx-auto mt-14 w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-ink-muted">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#8a6536]">
               {tHome("modesEyebrow")}
             </p>
-            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-ink">
+            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-zinc-900">
               {tHome("modesTitle")}
             </h2>
           </div>
-          <Link to="/hubs" className="text-sm font-bold text-[#1a65eb] transition hover:underline">
-            {tHome("corridorsLink")} →
+          <Link to="/search" className="text-sm font-bold text-zinc-900 transition hover:text-[#8a6536]">
+            {tHome("openSearchCta")} →
           </Link>
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="mt-5 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
           {modeLogos.map((mode) => (
-            <div
+            <Link
               key={mode.label}
-              className="surface-card flex items-center justify-center gap-2.5 rounded-2xl border border-slate-200/80 bg-white px-4 py-4 font-bold text-ink"
+              to="/search"
+              className="editorial-card group relative block aspect-[4/3] overflow-hidden rounded-[20px] border border-white/80 bg-zinc-900 shadow-sm"
             >
-              <span aria-hidden="true" className="text-xl">
-                {mode.emoji}
+              <img
+                src={mode.image}
+                alt={mode.label}
+                width={480}
+                height={360}
+                loading="lazy"
+                className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-zinc-950/15 to-transparent"
+              />
+              <span className="absolute inset-x-3 bottom-2.5 text-sm font-extrabold tracking-tight text-white drop-shadow-sm">
+                {mode.label}
               </span>
-              <span className={`text-sm ${mode.color}`}>{mode.label}</span>
-            </div>
+            </Link>
           ))}
         </div>
       </section>
 
-      <section className="mx-auto mt-16 w-full px-4 sm:px-6 lg:px-10 xl:px-14">
+      <section className="mx-auto mt-14 w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <div>
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-ink-muted">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#8a6536]">
             {tHome("dealsEyebrow")}
           </p>
-          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-ink">
+          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-zinc-900">
             {tHome("dealsTitle")}
           </h2>
-          <p className="mt-1 text-sm text-ink-muted">{tHome("dealsSubtitle")}</p>
+          <p className="mt-1 text-sm text-zinc-600">{tHome("dealsSubtitle")}</p>
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -640,9 +723,9 @@ export function HomePage() {
             <Link
               key={`deal-${deal.slug}`}
               to={`/route/${deal.slug}`}
-              className="surface-card group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white transition duration-200 hover:-translate-y-1 hover:shadow-lg"
+              className="group flex flex-col overflow-hidden rounded-[24px] border border-stone-200/80 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg"
             >
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-100">
                 <img
                   src={deal.image}
                   alt={deal.title}
@@ -651,22 +734,30 @@ export function HomePage() {
                   loading="lazy"
                   className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                 />
-                <span className="absolute right-3 top-3 rounded-full bg-[#facc15] px-2.5 py-0.5 text-[11px] font-extrabold text-slate-950 shadow-sm">
+                <span className="absolute right-3 top-3 rounded-full bg-zinc-900/85 px-2.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-sm">
                   {deal.badge}
                 </span>
               </div>
               <div className="flex flex-1 flex-col justify-between gap-4 p-4">
-                <div>
-                  <h3 className="text-sm font-extrabold text-ink">{deal.title}</h3>
-                  <p className="mt-1 line-clamp-2 text-xs text-ink-muted">{deal.desc}</p>
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <TierBadge tier={deal.tier} />
+                  </div>
+                  <h3 className="text-sm font-extrabold text-zinc-900">{deal.title}</h3>
+                  <p className="line-clamp-2 text-xs text-zinc-600">{deal.desc}</p>
+                  <ConfidenceBadge
+                    confidence={deal.confidence}
+                    nReports={deal.nReports}
+                    showReportCount={deal.confidence !== "official"}
+                  />
                 </div>
-                <div className="flex items-center justify-between border-t border-slate-100 pt-3">
-                  <span className="text-base font-extrabold tabular-nums text-[#dc2626]">
+                <div className="flex items-center justify-between border-t border-stone-100 pt-3">
+                  <span className="text-base font-extrabold tabular-nums text-[#8a6536]">
                     {deal.fare}
                   </span>
                   <span
                     aria-hidden="true"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 text-sm font-bold text-[#1a65eb] transition group-hover:bg-[#1a65eb] group-hover:text-white"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-stone-100 text-sm font-bold text-zinc-900 transition group-hover:bg-zinc-900 group-hover:text-white"
                   >
                     →
                   </span>
@@ -679,7 +770,7 @@ export function HomePage() {
         <div className="mt-7 text-center">
           <Link
             to="/hubs"
-            className="tap-target inline-flex items-center gap-2 rounded-full bg-[#1a65eb] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1554c7]"
+            className="tap-target inline-flex items-center gap-2 rounded-full bg-zinc-900 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-zinc-800"
           >
             <span>{tHome("dealsCta")}</span>
             <span aria-hidden="true">→</span>
@@ -687,12 +778,12 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto mt-16 w-full px-4 sm:px-6 lg:px-10 xl:px-14">
+      <section className="mx-auto mt-14 w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="text-center">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#1a65eb]">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#8a6536]">
             {tHome("reviewsEyebrow")}
           </p>
-          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-3xl">
             {tHome("reviewsTitle")}
           </h2>
         </div>
@@ -701,7 +792,7 @@ export function HomePage() {
           {reviews.map((rev) => (
             <article
               key={rev.name}
-              className="surface-card flex flex-col justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-6"
+              className="flex flex-col justify-between gap-4 rounded-[24px] border border-stone-200/80 bg-white p-6 shadow-sm"
             >
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
@@ -712,14 +803,14 @@ export function HomePage() {
                     {rev.initials}
                   </span>
                   <div className="leading-tight">
-                    <p className="text-sm font-extrabold text-ink">{rev.name}</p>
-                    <p className="text-xs text-ink-muted">{rev.meta}</p>
+                    <p className="text-sm font-extrabold text-zinc-900">{rev.name}</p>
+                    <p className="text-xs text-zinc-600">{rev.meta}</p>
                   </div>
                 </div>
-                <p aria-label="5 out of 5 stars" className="text-sm tracking-wide text-[#f59e0b]">
+                <p aria-label="5 out of 5 stars" className="text-sm tracking-wide text-[#b45309]">
                   ★★★★★
                 </p>
-                <p className="text-xs leading-relaxed text-ink-muted [text-wrap:pretty]">
+                <p className="text-xs leading-relaxed text-zinc-600 [text-wrap:pretty]">
                   {rev.text}
                 </p>
               </div>

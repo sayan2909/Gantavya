@@ -19,6 +19,7 @@ import { PrivacyPage } from "@/pages/PrivacyPage";
 import { ResultsPage } from "@/pages/ResultsPage";
 import { RouteSlugPage } from "@/pages/RouteSlugPage";
 import { SavedTripsPage } from "@/pages/SavedTripsPage";
+import { SearchPage } from "@/pages/SearchPage";
 import { SharedJourneyPage } from "@/pages/SharedJourneyPage";
 import { StopDetailPage } from "@/pages/StopDetailPage";
 import { TermsPage } from "@/pages/TermsPage";
@@ -34,6 +35,7 @@ export function App() {
           <div className="flex-1">
             <Routes>
               <Route path="/" element={<HomePage />} />
+              <Route path="/search" element={<SearchPage />} />
               <Route path="/results" element={<ResultsPage />} />
               <Route path="/journey" element={<JourneyPage />} />
               <Route path="/hubs" element={<HubsPage />} />

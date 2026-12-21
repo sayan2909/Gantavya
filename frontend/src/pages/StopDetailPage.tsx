@@ -55,36 +55,48 @@ export function StopDetailPage() {
 
   return (
     <main className="mx-auto w-full space-y-6 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
-      <header className="space-y-3 rounded-3xl bg-gradient-to-r from-[#061838] via-[#0d2f6b] to-[#134291] p-6 text-white shadow-lg sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-              {pickStopName(stop, locale)}
-            </h1>
-            {stop.name_bn && locale === "en" ? (
-              <p className="mt-0.5 text-sm text-blue-200">{stop.name_bn}</p>
-            ) : null}
+      <header className="page-enter relative overflow-hidden rounded-[28px] border border-white/80 bg-[#f6f3ee] p-6 shadow-[0_20px_54px_-24px_rgba(24,24,27,0.2)] sm:p-10">
+        <img
+          src={stop.photo_urls[0] || "/images/kolkata-ferry-warm.jpg"}
+          alt=""
+          width={1600}
+          height={900}
+          className="hero-ambient-zoom absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div aria-hidden="true" className="editorial-hero-scrim absolute inset-0" />
+        <div className="relative z-10 space-y-3">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl">
+                {pickStopName(stop, locale)}
+              </h1>
+              {stop.name_bn && locale === "en" ? (
+                <p className="mt-0.5 text-sm font-medium text-[#8a6536]">{stop.name_bn}</p>
+              ) : null}
+            </div>
+            <span className="rounded-full border border-stone-200/80 bg-white/85 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-zinc-700 backdrop-blur-sm">
+              {stop.type.replace(/_/g, " ")}
+            </span>
           </div>
-          <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white ring-1 ring-white/25">
-            {stop.type.replace(/_/g, " ")}
-          </span>
-        </div>
 
-        {stop.landmark_hint ? (
-          <p className="text-sm leading-relaxed text-blue-100/90">{stop.landmark_hint}</p>
-        ) : null}
-
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-          {verifiedDate ? (
-            <p className="text-xs text-blue-200">{t("lastVerified", { date: verifiedDate })}</p>
+          {stop.landmark_hint ? (
+            <p className="max-w-2xl text-sm leading-relaxed text-zinc-700">{stop.landmark_hint}</p>
           ) : null}
-          <Link
-            to="/"
-            className="tap-target inline-flex items-center gap-2 rounded-full bg-[#facc15] px-5 py-2 text-xs font-extrabold text-slate-950 shadow-sm transition hover:bg-[#eab308]"
-          >
-            <span>{t("searchFromHere")}</span>
-            <span aria-hidden="true">→</span>
-          </Link>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            {verifiedDate ? (
+              <p className="text-xs font-medium text-zinc-600">{t("lastVerified", { date: verifiedDate })}</p>
+            ) : null}
+            <Link
+              to={`/search?oStop=${encodeURIComponent(stop.id)}&oName=${encodeURIComponent(
+                pickStopName(stop, locale),
+              )}&oLat=${stop.lat}&oLng=${stop.lng}`}
+              className="tap-target inline-flex items-center gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-zinc-800"
+            >
+              <span>{t("searchFromHere")}</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          </div>
         </div>
       </header>
 

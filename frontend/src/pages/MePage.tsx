@@ -70,15 +70,25 @@ export function MePage() {
 
   return (
     <main className="mx-auto w-full space-y-6 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-5 shadow-sm sm:p-6">
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t("meTitle")}</h1>
+      <div className="page-enter relative flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-[28px] border border-white/80 bg-[#f6f3ee] p-6 shadow-[0_20px_54px_-24px_rgba(24,24,27,0.2)] sm:p-8">
+        <img
+          src="/images/kolkata-metro-warm.jpg"
+          alt=""
+          width={1600}
+          height={900}
+          className="hero-ambient-zoom absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div aria-hidden="true" className="editorial-hero-scrim-strong absolute inset-0" />
+        <h1 className="relative z-10 text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-3xl">
+          {t("meTitle")}
+        </h1>
         <button
           type="button"
           onClick={async () => {
             await logout();
             navigate("/", { replace: true });
           }}
-          className="tap-target rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink shadow-sm transition hover:bg-surface-muted"
+          className="tap-target relative z-10 rounded-full border border-stone-300 bg-white/90 px-4 py-2 text-sm font-semibold text-zinc-900 shadow-sm backdrop-blur-sm transition hover:bg-white"
         >
           {tNav("signOut")}
         </button>
@@ -93,7 +103,7 @@ export function MePage() {
           <span className="block text-xs font-semibold text-ink-muted">{t("roleField")}</span>
           <span className="mt-0.5 block font-bold uppercase text-ink">{user.role}</span>
         </div>
-        <div className="rounded-2xl bg-[#eef5ff] p-3">
+        <div className="rounded-2xl border border-stone-200/80 bg-[#f6f3ee] p-3">
           <span className="block text-xs font-semibold text-ink-muted">{t("trustField")}</span>
           <span className="mt-0.5 block font-extrabold text-highlight">
             {user.trust_score.toFixed(2)}

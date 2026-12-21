@@ -71,9 +71,21 @@ export function TripFeedbackSheet({ journey, searchId }: TripFeedbackSheetProps)
           setSubmitted(false);
           setOpen(true);
         }}
-        className="tap-target inline-flex w-full items-center justify-center rounded-full border border-brand bg-surface px-4 py-2.5 text-sm font-semibold text-brand transition hover:bg-surface-muted"
+        className="tap-target inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full bg-zinc-900 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-zinc-800"
       >
-        {t("tookTrip")}
+        <svg
+          aria-hidden="true"
+          className="h-3.5 w-3.5 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+        <span className="truncate">{t("tookTrip")}</span>
       </button>
 
       <dialog

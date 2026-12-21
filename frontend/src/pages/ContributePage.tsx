@@ -231,14 +231,27 @@ export function ContributePage() {
 
   return (
     <main className="mx-auto w-full space-y-6 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
-      <header className="space-y-2 rounded-3xl bg-gradient-to-r from-[#061838] via-[#0d2f6b] to-[#134291] p-6 text-white shadow-lg sm:p-8">
-        <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-          {t("title")}
-        </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-blue-100/90 sm:text-base">
-          {t("subtitle")}
-        </p>
+      <header className="page-enter relative overflow-hidden rounded-[28px] border border-white/80 bg-[#f6f3ee] p-6 shadow-[0_20px_54px_-24px_rgba(24,24,27,0.2)] sm:p-10">
+        <img
+          src="/images/kolkata-ferry-warm.jpg"
+          alt=""
+          width={1600}
+          height={900}
+          className="hero-ambient-zoom absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div aria-hidden="true" className="editorial-hero-scrim absolute inset-0" />
+        <div className="relative z-10 space-y-2">
+          <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl">
+            {t("title")}
+          </h1>
+          <p className="max-w-2xl text-sm leading-relaxed text-zinc-700 sm:text-base">
+            {t("subtitle")}
+          </p>
+        </div>
       </header>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        <div className="space-y-5 lg:col-span-8">
 
       {queuedCount > 0 ? (
         <p className="rounded-xl border border-amber-400 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-950">
@@ -264,8 +277,8 @@ export function ContributePage() {
             onClick={() => setTab(item.id)}
             className={`tap-target min-w-[8rem] flex-1 rounded-full border px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
               tab === item.id
-                ? "border-[#1a65eb] bg-[#1a65eb] text-white shadow-sm"
-                : "border-slate-200 bg-white text-ink hover:bg-slate-50"
+                ? "border-zinc-900 bg-zinc-900 text-white shadow-sm"
+                : "border-stone-200/80 bg-white/85 text-zinc-700 hover:bg-white hover:text-zinc-950"
             }`}
           >
             {item.label}
@@ -610,6 +623,52 @@ export function ContributePage() {
             </form>
           )
         : null}
+        </div>
+
+        <aside className="space-y-4 lg:sticky lg:top-20 lg:col-span-4">
+          <div className="editorial-card overflow-hidden rounded-[24px] border border-white/80 bg-white shadow-sm">
+            <div className="relative aspect-[16/10] w-full overflow-hidden">
+              <img
+                src="/images/banner-commute-photo.jpg"
+                alt=""
+                width={640}
+                height={400}
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-zinc-950/75 via-zinc-950/20 to-transparent"
+              />
+              <p className="absolute bottom-3 left-4 right-4 text-sm font-bold text-white">
+                {t("openSheet")}
+              </p>
+            </div>
+            <div className="space-y-2 p-5">
+              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#8a6536]">
+                {t("tabFare")}
+              </p>
+              <p className="text-xs leading-relaxed text-zinc-600">{t("signInRequiredBody")}</p>
+            </div>
+          </div>
+
+          <div className="overflow-hidden rounded-[24px] border border-stone-200/80 bg-zinc-900 p-5 text-white shadow-lg">
+            <div className="flex items-center gap-3">
+              <img
+                src="/images/kolkata-heritage-warm.jpg"
+                alt=""
+                width={64}
+                height={64}
+                className="h-12 w-12 rounded-full object-cover ring-2 ring-white/25"
+              />
+              <div>
+                <p className="text-sm font-bold text-white">{t("missingStopTitle")}</p>
+                <p className="text-xs text-zinc-300">{t("subtitle")}</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
     </main>
   );
 }

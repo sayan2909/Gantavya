@@ -28,8 +28,8 @@ export function PreferenceChips({ value, onChange }: PreferenceChipsProps) {
               key={opt.value}
               className={`tap-target flex min-w-[6.25rem] flex-1 cursor-pointer items-center justify-center rounded-xl border px-3 py-2 text-center text-sm font-semibold transition ${
                 checked
-                  ? "border-[#1a65eb] bg-[#1a65eb] text-white shadow-sm"
-                  : "border-slate-200 bg-slate-50 text-ink hover:bg-slate-100"
+                  ? "border-zinc-900 bg-zinc-900 text-white shadow-sm"
+                  : "border-stone-200 bg-[#f6f3ee] text-zinc-700 hover:bg-stone-200/70"
               }`}
             >
               <input

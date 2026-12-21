@@ -17,7 +17,7 @@ export function LanguageSwitcher() {
       type="button"
       onClick={handleToggle}
       aria-label={`${t("languageLabel")}: ${label}`}
-      className="tap-target inline-flex items-center justify-center rounded-full border border-border bg-surface-muted/70 px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-surface-muted sm:text-sm"
+      className="tap-target inline-flex items-center justify-center rounded-full border border-stone-200/90 bg-white/80 px-3.5 py-2 text-xs font-semibold text-zinc-800 shadow-sm backdrop-blur-sm transition hover:bg-white sm:text-sm"
     >
       {label}
     </button>

@@ -36,6 +36,18 @@ export function ResultsPage() {
   const rawGroup = Number(params.get("group") || "1");
   const groupSize: GroupSize =
     rawGroup === 2 || rawGroup === 3 || rawGroup === 4 ? rawGroup : 1;
+  const rawMaxTransfers = params.get("maxTransfers");
+  const maxTransfers =
+    rawMaxTransfers !== null && Number.isInteger(Number(rawMaxTransfers))
+      ? Math.max(0, Math.min(6, Number(rawMaxTransfers)))
+      : undefined;
+  const rawAvoid = params.get("avoid");
+  const avoidModes = rawAvoid
+    ? rawAvoid
+        .split(",")
+        .map((m) => m.trim())
+        .filter(Boolean)
+    : undefined;
 
   const originName = params.get("oName") || "";
   const destName = params.get("dName") || "";
@@ -50,6 +62,8 @@ export function ResultsPage() {
         destination: destination!,
         preference,
         group_size: groupSize,
+        ...(maxTransfers !== undefined ? { max_transfers: maxTransfers } : {}),
+        ...(avoidModes && avoidModes.length > 0 ? { avoid_modes: avoidModes } : {}),
         lang: locale,
       };
       return searchJourneys(payload);
@@ -72,43 +86,73 @@ export function ResultsPage() {
   return (
     <main className="mx-auto w-full px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
       {!origin || !destination ? (
-        <div className="surface-card rounded-3xl border border-slate-200 bg-white p-8 text-center">
-          <p className="text-base text-ink-muted">{t("missingParams")}</p>
+        <div className="surface-card rounded-[28px] border border-white/80 bg-[#f6f3ee] p-8 text-center">
+          <p className="text-base text-zinc-600">{t("missingParams")}</p>
           <Link
-            to="/"
-            className="tap-target mt-4 inline-flex items-center justify-center rounded-full bg-[#1a65eb] px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1554c7]"
+            to="/search"
+            className="tap-target mt-4 inline-flex items-center justify-center rounded-full bg-zinc-900 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-zinc-800"
           >
             {t("editSearch")}
           </Link>
         </div>
       ) : (
         <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-gradient-to-r from-[#061838] via-[#0d2f6b] to-[#134291] p-6 text-white shadow-lg sm:p-7">
-            <div className="space-y-1">
-              <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+          <div className="page-enter relative flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-[28px] border border-white/80 bg-[#f6f3ee] p-6 shadow-[0_20px_54px_-24px_rgba(24,24,27,0.2)] sm:p-8">
+            <img
+              src="/images/kolkata-metro-warm.jpg"
+              alt=""
+              width={1600}
+              height={900}
+              className="hero-ambient-zoom absolute inset-0 h-full w-full object-cover object-center"
+            />
+            <div aria-hidden="true" className="editorial-hero-scrim absolute inset-0" />
+            <div className="relative z-10 space-y-1">
+              <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-3xl">
                 {t("title")}
               </h1>
               {originName && destName ? (
-                <p className="text-sm font-medium text-blue-100 sm:text-base">
-                  {originName} <span className="text-[#facc15]">→</span> {destName}
+                <p className="text-sm font-medium text-zinc-700 sm:text-base">
+                  {originName} <span className="font-bold text-[#8a6536]">→</span> {destName}
                 </p>
               ) : null}
             </div>
             <Link
-              to="/"
-              className="tap-target inline-flex items-center gap-2 rounded-full bg-[#facc15] px-5 py-2.5 text-sm font-extrabold text-slate-950 shadow-sm transition hover:bg-[#eab308]"
+              to={`/search?${params.toString()}`}
+              className="tap-target relative z-10 inline-flex items-center gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-zinc-800"
             >
               <span>{t("editSearch")}</span>
             </Link>
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-            <aside className="surface-card space-y-5 rounded-2xl border border-slate-200/90 bg-white p-5 lg:sticky lg:top-20 lg:col-span-4 xl:col-span-3">
-              <PreferenceChips value={preference} onChange={(p) => updateParam("pref", p)} />
-              <GroupSizeStepper
-                value={groupSize}
-                onChange={(g) => updateParam("group", String(g))}
-              />
+            <aside className="space-y-4 lg:sticky lg:top-20 lg:col-span-4 xl:col-span-3">
+              <div className="surface-card space-y-5 rounded-[24px] border border-stone-200/80 bg-white/95 p-5">
+                <PreferenceChips value={preference} onChange={(p) => updateParam("pref", p)} />
+                <GroupSizeStepper
+                  value={groupSize}
+                  onChange={(g) => updateParam("group", String(g))}
+                />
+              </div>
+
+              <div className="hidden overflow-hidden rounded-[24px] border border-white/80 bg-white shadow-sm lg:block">
+                <div className="relative aspect-[16/10] w-full overflow-hidden">
+                  <img
+                    src="/images/kolkata-ferry-warm.jpg"
+                    alt=""
+                    width={640}
+                    height={400}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-zinc-950/75 via-zinc-950/20 to-transparent"
+                  />
+                  <p className="absolute bottom-3 left-4 right-4 text-xs font-semibold leading-snug text-white">
+                    {t("ticketVsTrue", { ticket: "₹10+", total: "₹25+" })}
+                  </p>
+                </div>
+              </div>
             </aside>
 
             <div className="space-y-4 lg:col-span-8 xl:col-span-9">
@@ -129,7 +173,7 @@ export function ResultsPage() {
                     <button
                       type="button"
                       onClick={() => query.refetch()}
-                      className="tap-target rounded-full bg-[#1a65eb] px-5 py-2.5 text-sm font-bold text-white"
+                      className="tap-target rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-zinc-800"
                     >
                       {t("retry")}
                     </button>
@@ -142,12 +186,12 @@ export function ResultsPage() {
                   </div>
                 </div>
               ) : query.data && query.data.journeys.length === 0 ? (
-                <div className="surface-card space-y-3 rounded-2xl border border-slate-200 bg-white p-8 text-center">
-                  <h2 className="text-base font-bold text-ink">{t("emptyTitle")}</h2>
-                  <p className="text-sm text-ink-muted">{t("emptyBody")}</p>
+                <div className="surface-card space-y-3 rounded-[24px] border border-stone-200/80 bg-white p-8 text-center">
+                  <h2 className="text-base font-bold text-zinc-900">{t("emptyTitle")}</h2>
+                  <p className="text-sm text-zinc-600">{t("emptyBody")}</p>
                   <Link
                     to="/contribute"
-                    className="tap-target inline-flex items-center justify-center rounded-full bg-[#1a65eb] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1554c7]"
+                    className="tap-target inline-flex items-center justify-center rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-zinc-800"
                   >
                     {t("addWhatYouKnow")}
                   </Link>

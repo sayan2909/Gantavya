@@ -136,13 +136,25 @@ export function AdminPage() {
 
   return (
     <main className="mx-auto w-full space-y-6 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
-      <header className="space-y-1 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-blue-50/50 p-6 shadow-sm">
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{t("title")}</h1>
-        {isStaffUser && user ? (
-          <p className="text-sm font-semibold text-emerald-800">
-            {t("signedInAs", { email: user.email, role: user.role })}
-          </p>
-        ) : null}
+      <header className="page-enter relative overflow-hidden rounded-[28px] border border-white/80 bg-[#f6f3ee] p-6 shadow-[0_20px_54px_-24px_rgba(24,24,27,0.2)] sm:p-8">
+        <img
+          src="/images/kolkata-metro-warm.jpg"
+          alt=""
+          width={1600}
+          height={900}
+          className="hero-ambient-zoom absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div aria-hidden="true" className="editorial-hero-scrim-strong absolute inset-0" />
+        <div className="relative z-10 space-y-1">
+          <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-3xl">
+            {t("title")}
+          </h1>
+          {isStaffUser && user ? (
+            <p className="text-sm font-semibold text-emerald-800">
+              {t("signedInAs", { email: user.email, role: user.role })}
+            </p>
+          ) : null}
+        </div>
       </header>
 
       <form
@@ -184,19 +196,19 @@ export function AdminPage() {
             {t("coverageTitle")} ({coverage.zone})
           </h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-2xl bg-[#eef5ff] p-3.5">
+            <div className="rounded-2xl border border-stone-200/80 bg-[#f6f3ee] p-3.5">
               <p className="text-xs font-medium text-ink-muted">{t("stopsCount")}</p>
               <p className="text-2xl font-extrabold text-ink">{coverage.stops_count}</p>
             </div>
-            <div className="rounded-2xl bg-[#fef8ea] p-3.5">
+            <div className="rounded-2xl border border-stone-200/80 bg-[#f5efe6] p-3.5">
               <p className="text-xs font-medium text-ink-muted">{t("legsCount")}</p>
               <p className="text-2xl font-extrabold text-ink">{coverage.legs_count}</p>
             </div>
-            <div className="rounded-2xl bg-[#f3f6fb] p-3.5">
+            <div className="rounded-2xl border border-stone-200/80 bg-stone-100 p-3.5">
               <p className="text-xs font-medium text-ink-muted">{t("faresCount")}</p>
               <p className="text-2xl font-extrabold text-ink">{coverage.fare_observations_count}</p>
             </div>
-            <div className="rounded-2xl bg-[#eef6f4] p-3.5">
+            <div className="rounded-2xl border border-stone-200/80 bg-emerald-50/70 p-3.5">
               <p className="text-xs font-medium text-ink-muted">{t("routePagesCount")}</p>
               <p className="text-2xl font-extrabold text-ink">{coverage.route_pages_count}</p>
             </div>
