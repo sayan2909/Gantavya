@@ -1,6 +1,4 @@
-"use client";
-
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/i18n/I18nProvider";
 import { useEffect, useState } from "react";
 
 export function OfflineBanner({ forceVisible = false }: { forceVisible?: boolean }) {

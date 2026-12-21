@@ -1,13 +1,10 @@
-"use client";
-
-import dynamic from "next/dynamic";
-import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { FareBreakdown } from "@/components/FareBreakdown";
 import { LegTimeline } from "@/components/LegTimeline";
 import { ShareButton } from "@/components/ShareButton";
 import { TierBadge } from "@/components/TierBadge";
 import { TripFeedbackSheet } from "@/components/TripFeedbackSheet";
+import { useTranslations } from "@/i18n/I18nProvider";
 import { saveMyTrip, type Journey } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import {
@@ -17,10 +14,7 @@ import {
   saveTripOffline,
 } from "@/lib/offline";
 
-const DynamicMapView = dynamic(() => import("@/components/MapView"), {
-  ssr: false,
-  loading: () => <div className="h-64 animate-pulse rounded-2xl bg-surface-muted" />,
-});
+const LazyMapView = lazy(() => import("@/components/MapView"));
 
 interface JourneyGuideViewProps {
   journey: Journey;
@@ -98,7 +92,9 @@ export function JourneyGuideView({
             <TripFeedbackSheet journey={journey} searchId={searchId} />
           </div>
 
-          <DynamicMapView legs={journey.legs} />
+          <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-surface-muted" />}>
+            <LazyMapView legs={journey.legs} />
+          </Suspense>
         </div>
 
         <div className="space-y-5 lg:col-span-7">

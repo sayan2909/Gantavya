@@ -1,9 +1,7 @@
-"use client";
-
-import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { Link } from "react-router-dom";
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
 import { TierBadge } from "@/components/TierBadge";
+import { useTranslations } from "@/i18n/I18nProvider";
 import type { Journey } from "@/lib/api";
 import { formatFareRange, formatRupees } from "@/lib/format";
 
@@ -123,7 +121,7 @@ export function JourneyCard({ journey, searchId, groupSize }: JourneyCardProps) 
           </div>
 
           <Link
-            href={detailHref}
+            to={detailHref}
             className="tap-target inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1a65eb] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1554c7] md:w-auto"
           >
             <span>{tResults("viewGuide")}</span>

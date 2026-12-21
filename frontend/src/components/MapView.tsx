@@ -1,10 +1,9 @@
-"use client";
-
 import "maplibre-gl/dist/maplibre-gl.css";
 import maplibregl from "maplibre-gl";
-import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "@/i18n/I18nProvider";
 import type { JourneyLeg } from "@/lib/api";
+import { env } from "@/lib/env";
 import { getDataSaverMode } from "@/lib/offline";
 
 export function MapView({ legs }: { legs: JourneyLeg[] }) {
@@ -12,7 +11,7 @@ export function MapView({ legs }: { legs: JourneyLeg[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [dataSaver, setDataSaver] = useState(false);
 
-  const styleUrl = process.env.NEXT_PUBLIC_MAP_STYLE_URL || "";
+  const styleUrl = env.mapStyleUrl;
 
   useEffect(() => {
     setDataSaver(getDataSaverMode());

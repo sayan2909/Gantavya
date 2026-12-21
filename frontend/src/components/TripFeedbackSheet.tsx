@@ -1,6 +1,4 @@
-"use client";
-
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/i18n/I18nProvider";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { submitTripFeedback, type Journey } from "@/lib/api";
 import { enqueueOfflineMutation } from "@/lib/offline";

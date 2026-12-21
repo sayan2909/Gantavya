@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { env } from "@/lib/env";
 
 export const ConfidenceSchema = z.enum([
   "official",
@@ -401,8 +402,7 @@ export function getDeviceId(): string {
 }
 
 function getApiBaseUrl(): string {
-  const base = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-  return `${base.replace(/\/+$/, "")}/api/v1`;
+  return `${env.apiUrl.replace(/\/+$/, "")}/api/v1`;
 }
 
 export async function apiFetch<T>(
@@ -410,7 +410,7 @@ export async function apiFetch<T>(
   schema: z.ZodType<T>,
   init?: RequestInit & { revalidate?: number; skipRefresh?: boolean },
 ): Promise<T> {
-  const { revalidate, skipRefresh, headers: customHeaders, ...rest } = init ?? {};
+  const { revalidate: _revalidate, skipRefresh, headers: customHeaders, ...rest } = init ?? {};
   const makeHeaders = (overrideToken?: string | null) => {
     const headers = new Headers(customHeaders);
     if (!headers.has("Content-Type") && !(rest.body instanceof FormData)) {
@@ -430,7 +430,6 @@ export async function apiFetch<T>(
     const fetchOptions: RequestInit = {
       ...rest,
       headers,
-      ...(revalidate !== undefined ? { next: { revalidate } } : {}),
     };
     return fetch(`${getApiBaseUrl()}${path}`, fetchOptions);
   };

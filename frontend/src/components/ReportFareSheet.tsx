@@ -1,6 +1,4 @@
-"use client";
-
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import { useEffect, useState, type FormEvent } from "react";
 import { PlaceInput, type SelectedPlace } from "@/components/PlaceInput";
 import { TurnstileWidget } from "@/components/TurnstileWidget";

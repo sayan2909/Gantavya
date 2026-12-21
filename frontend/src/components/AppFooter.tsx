@@ -1,7 +1,5 @@
-"use client";
-
-import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { Link } from "react-router-dom";
+import { useTranslations } from "@/i18n/I18nProvider";
 
 export function AppFooter() {
   const tApp = useTranslations("app");
@@ -23,7 +21,7 @@ export function AppFooter() {
           </p>
           <div className="pt-2">
             <Link
-              href="/#route-planner"
+              to="/#route-planner"
               className="tap-target inline-flex items-center gap-2 rounded-full bg-[#facc15] px-7 py-3 text-sm font-extrabold text-slate-950 shadow-md transition hover:-translate-y-0.5 hover:bg-[#eab308]"
             >
               <span>{tHome("readyCta")}</span>
@@ -37,7 +35,7 @@ export function AppFooter() {
       <div className="border-t border-slate-200 bg-white">
         <div className="mx-auto grid w-full gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-12 lg:px-10 xl:px-14">
           <div className="space-y-3 lg:col-span-5">
-            <Link href="/" className="inline-flex items-center gap-2.5">
+            <Link to="/" className="inline-flex items-center gap-2.5">
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0d3b8c] to-[#1a65eb] text-base font-extrabold text-white shadow-sm">
                 G
               </span>
@@ -54,17 +52,17 @@ export function AppFooter() {
             </h3>
             <ul className="space-y-2 text-xs font-medium text-ink-muted">
               <li>
-                <Link href="/" className="transition hover:text-[#1a65eb]">
+                <Link to="/" className="transition hover:text-[#1a65eb]">
                   {tNav("search")}
                 </Link>
               </li>
               <li>
-                <Link href="/hubs" className="transition hover:text-[#1a65eb]">
+                <Link to="/hubs" className="transition hover:text-[#1a65eb]">
                   {tNav("hubs")}
                 </Link>
               </li>
               <li>
-                <Link href="/trips" className="transition hover:text-[#1a65eb]">
+                <Link to="/trips" className="transition hover:text-[#1a65eb]">
                   {tNav("trips")}
                 </Link>
               </li>
@@ -77,17 +75,17 @@ export function AppFooter() {
             </h3>
             <ul className="space-y-2 text-xs font-medium text-ink-muted">
               <li>
-                <Link href="/contribute" className="transition hover:text-[#1a65eb]">
+                <Link to="/contribute" className="transition hover:text-[#1a65eb]">
                   {tNav("contribute")}
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="transition hover:text-[#1a65eb]">
+                <Link to="/about" className="transition hover:text-[#1a65eb]">
                   {tNav("about")}
                 </Link>
               </li>
               <li>
-                <Link href="/help" className="transition hover:text-[#1a65eb]">
+                <Link to="/help" className="transition hover:text-[#1a65eb]">
                   {tAbout("helpLink")}
                 </Link>
               </li>
@@ -100,12 +98,12 @@ export function AppFooter() {
             </h3>
             <ul className="space-y-2 text-xs font-medium text-ink-muted">
               <li>
-                <Link href="/privacy" className="transition hover:text-[#1a65eb]">
+                <Link to="/privacy" className="transition hover:text-[#1a65eb]">
                   {tAuth("privacyLink")}
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="transition hover:text-[#1a65eb]">
+                <Link to="/terms" className="transition hover:text-[#1a65eb]">
                   {tAuth("termsLink")}
                 </Link>
               </li>

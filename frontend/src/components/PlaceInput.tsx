@@ -1,6 +1,4 @@
-"use client";
-
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import { useEffect, useId, useRef, useState } from "react";
 import { autocompletePlaces, reversePlace, type AutocompleteItem } from "@/lib/api";
 import { pickStopName } from "@/lib/format";

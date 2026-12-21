@@ -1,19 +1,15 @@
-"use client";
-
-import { useRouter } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale, useSetLocale, useTranslations } from "@/i18n/I18nProvider";
 
 export function LanguageSwitcher() {
   const locale = useLocale();
+  const setLocale = useSetLocale();
   const t = useTranslations("common");
-  const router = useRouter();
 
   const nextLocale = locale === "bn" ? "en" : "bn";
   const label = locale === "bn" ? t("switchToEn") : t("switchToBn");
 
   function handleToggle() {
-    document.cookie = `NEXT_LOCALE=${nextLocale}; path=/; max-age=31536000; SameSite=Lax`;
-    router.refresh();
+    setLocale(nextLocale);
   }
 
   return (

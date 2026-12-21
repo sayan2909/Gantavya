@@ -1,6 +1,4 @@
-"use client";
-
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/i18n/I18nProvider";
 
 interface TierBadgeProps {
   tier: 1 | 2 | 3;

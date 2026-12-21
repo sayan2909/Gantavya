@@ -1,16 +1,13 @@
-"use client";
-
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useTranslations } from "@/i18n/I18nProvider";
 import { useAuth } from "@/lib/auth";
 
 export function AppHeader() {
   const tApp = useTranslations("app");
   const tNav = useTranslations("nav");
-  const pathname = usePathname();
+  const { pathname } = useLocation();
   const { user, loading } = useAuth();
   const menuRef = useRef<HTMLUListElement>(null);
   const [fallbackOpen, setFallbackOpen] = useState(false);
@@ -69,7 +66,7 @@ export function AppHeader() {
       <div className="mx-auto flex w-full items-center justify-between gap-2 px-4 py-2.5 sm:gap-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="flex items-center gap-6 lg:gap-10">
           <Link
-            href="/"
+            to="/"
             className="tap-target group inline-flex min-w-0 shrink-0 items-center gap-2.5 rounded-xl px-1 transition"
           >
             <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0d3b8c] to-[#1a65eb] text-base font-extrabold text-white shadow-sm transition group-hover:scale-[1.03]">
@@ -101,7 +98,7 @@ export function AppHeader() {
               {navItems.map((item) => (
                 <li key={item.href}>
                   <Link
-                    href={item.href}
+                    to={item.href}
                     aria-current={item.active ? "page" : undefined}
                     onClick={handleMenuItemClick}
                     className={`tap-target relative flex w-full items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition md:min-h-[40px] md:min-w-0 md:w-auto md:rounded-lg md:px-3 md:py-1.5 ${
@@ -156,14 +153,14 @@ export function AppHeader() {
           {!loading ? (
             user ? (
               <Link
-                href="/me"
+                to="/me"
                 className="tap-target inline-flex max-w-[120px] items-center gap-1.5 truncate rounded-full border border-slate-200 bg-surface-muted px-3 text-xs font-semibold text-ink transition hover:bg-slate-200/70 sm:max-w-[160px] sm:px-3.5 sm:text-sm"
               >
                 <span className="truncate">{user.display_name || tNav("account")}</span>
               </Link>
             ) : (
               <Link
-                href="/login"
+                to="/login"
                 className="tap-target inline-flex shrink-0 items-center gap-1 rounded-full bg-[#1a65eb] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#1554c7] sm:px-5 sm:text-sm"
               >
                 <span>{tNav("signIn")}</span>

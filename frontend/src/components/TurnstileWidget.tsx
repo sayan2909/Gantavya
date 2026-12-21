@@ -1,6 +1,5 @@
-"use client";
-
 import { useEffect, useRef } from "react";
+import { env } from "@/lib/env";
 
 declare global {
   interface Window {
@@ -15,7 +14,7 @@ declare global {
 }
 
 export function TurnstileWidget({ onToken }: { onToken: (token: string | null) => void }) {
-  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
+  const siteKey = env.turnstileSiteKey;
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

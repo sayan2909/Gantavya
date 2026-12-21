@@ -4,13 +4,13 @@ Transport guide for Kolkata with India-wide baseline estimates.
 
 ## Structure
 
-- `backend/`: FastAPI backend (`app/`), SQL migrations (`db/migrations/`), and seed CSVs (`db/seed/`) (Python 3.11, Pydantic v2, psycopg 3, NetworkX)
-- `frontend/`: Next.js 14 App Router frontend (TypeScript, Tailwind CSS, next-intl, TanStack Query, MapLibre GL, Serwist PWA)
+- `backend/`: Node.js Express API (`src/`), SQL migrations (`db/migrations/`), and seed CSVs (`db/seed/`) (Node.js 20+, Express, Zod, pg)
+- `frontend/`: React 18 + Vite + React Router SPA served by a Node.js Express server (`server.js`) (TypeScript, Tailwind CSS, TanStack Query, MapLibre GL)
 - `scripts/`: Deployment smoke tests
 
 ## Environment variables
 
-Copy `.env.example` to `.env` in `backend/` and `.env.local` in `frontend/` (do not commit `.env` files).
+Copy `.env.example` to `.env` in `backend/` and `frontend/` (do not commit `.env` files).
 
 ## Running locally
 
@@ -18,30 +18,29 @@ Copy `.env.example` to `.env` in `backend/` and `.env.local` in `frontend/` (do 
 
 ```bash
 cd backend
-python -m app.db.migrate
-python -m app.services.imports --kind stops --file db/seed/stops.csv
-python -m app.services.imports --kind legs --file db/seed/legs.csv
-python -m app.services.imports --kind fares --file db/seed/fares.csv
-python -m app.services.imports --kind route_pages --file db/seed/route_pages.csv
+npm run migrate
+npm run import -- --kind stops --file db/seed/stops.csv
+npm run import -- --kind legs --file db/seed/legs.csv
+npm run import -- --kind fares --file db/seed/fares.csv
+npm run import -- --kind route_pages --file db/seed/route_pages.csv
 ```
 
 ### Backend
 
 ```bash
 cd backend
-python -m venv .venv
-# Windows PowerShell: .\.venv\Scripts\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+npm install
+npm run dev
 ```
+
+*(When `APP_ENV=local` and `DATABASE_URL` is blank, the backend automatically uses the in-memory demo store seeded from `backend/db/seed/*.csv`.)*
 
 Run checks:
 
 ```bash
 cd backend
-ruff check .
-pytest
+npm run lint
+npm test
 ```
 
 ### Frontend
@@ -61,23 +60,22 @@ npm run typecheck
 npm run build
 ```
 
-## Vercel Settings
+## Deployment Settings (Vite + Node.js)
 
-- **Framework Preset**: Next.js
 - **Root Directory**: `frontend`
 - **Build Command**: `npm run build`
-- **Output Directory**: `.next`
+- **Output Directory**: `dist` (or run `npm start` for the Node.js server)
 - **Environment Variables**:
-  - `NEXT_PUBLIC_API_URL`
-  - `NEXT_PUBLIC_MAP_STYLE_URL`
-  - `NEXT_PUBLIC_SITE_URL`
+  - `NEXT_PUBLIC_API_URL` (or `VITE_API_URL`)
+  - `NEXT_PUBLIC_MAP_STYLE_URL` (or `VITE_MAP_STYLE_URL`)
+  - `NEXT_PUBLIC_SITE_URL` (or `VITE_SITE_URL`)
   - `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (optional)
   - `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (optional, for Google sign-in)
 
 ## Deployment (Section 12)
 
-1. **Database (Supabase)**: Create a Supabase project, enable `postgis` and `pg_trgm`, and copy the Postgres connection string. If using the transaction pooler, keep `prepare_threshold=None` (configured in `backend/app/db/pool.py`). Run `python -m app.db.migrate` and import the seed CSVs.
-2. **Backend (Render)**: Create a Render Web Service from `render.yaml` / `backend/Dockerfile` (non-root user, 1 uvicorn worker). Set all backend environment variables, configure health check path `/health`, and set `CORS_ORIGINS` to your Vercel frontend URL.
+1. **Database (Supabase)**: Create a Supabase project, enable `postgis` and `pg_trgm`, and copy the Postgres connection string. Run `npm run migrate` and import the seed CSVs.
+2. **Backend (Render)**: Create a Render Web Service from `render.yaml` / `backend/Dockerfile` (Node.js 20, non-root user). Set all backend environment variables, configure health check path `/health`, and set `CORS_ORIGINS` to your Vercel frontend URL.
 3. **Frontend (Vercel)**: Import the repository in Vercel with Root Directory `frontend`. Set the `NEXT_PUBLIC_*` environment variables, then redeploy once the final backend URL is known.
 4. **Photos**: Create a public Supabase Storage bucket, compress stop photos (~200 KB), and paste their public URLs into `stops.csv`.
 5. **Scheduled jobs (GitHub Actions)**: Add repository secrets `API_URL`, `INTERNAL_JOB_TOKEN`, and `DATABASE_URL`. `.github/workflows/nightly.yml` recomputes `leg_fares` / trust scores and stores a 7-day `pg_dump` artifact. Test restoring a dump into a scratch database before demo day.
@@ -87,5 +85,5 @@ npm run build
 ### Smoke Test
 
 ```bash
-python scripts/smoke_test.py --api-url https://your-api.onrender.com --web-url https://your-app.vercel.app --route-slug sealdah-to-example-toto-stand
+node scripts/smoke_test.js --api-url https://your-api.onrender.com --web-url https://your-app.vercel.app --route-slug sealdah-to-example-toto-stand
 ```

@@ -1,8 +1,7 @@
-"use client";
-
-import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { useTranslations } from "@/i18n/I18nProvider";
 import { shareJourney, type Journey } from "@/lib/api";
+import { env } from "@/lib/env";
 
 export function ShareButton({ journey }: { journey: Journey }) {
   const t = useTranslations("journey");
@@ -15,8 +14,7 @@ export function ShareButton({ journey }: { journey: Journey }) {
     try {
       const res = await shareJourney(journey);
       const base =
-        process.env.NEXT_PUBLIC_SITE_URL ||
-        (typeof window !== "undefined" ? window.location.origin : "");
+        env.siteUrl || (typeof window !== "undefined" ? window.location.origin : "");
       const fullUrl = `${base.replace(/\/+$/, "")}${res.url}`;
       setShareUrl(fullUrl);
 

@@ -1,6 +1,4 @@
-"use client";
-
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/i18n/I18nProvider";
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
 import type { Journey } from "@/lib/api";
 import { formatFareRange, formatRupees } from "@/lib/format";

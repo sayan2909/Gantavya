@@ -1,22 +1,19 @@
-FROM python:3.11-slim
+FROM node:20-slim
 
 WORKDIR /app
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+ENV NODE_ENV=production
 
-RUN addgroup --system app && adduser --system --ingroup app app
+COPY package.json package-lock.json* ./
+RUN if [ -f package-lock.json ]; then npm ci --omit=dev; else npm install --omit=dev; fi
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-COPY app ./app
+COPY src ./src
 COPY db ./db
 
-RUN chown -R app:app /app
+RUN chown -R node:node /app
 
-USER app
+USER node
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]
+CMD ["node", "src/server.js"]

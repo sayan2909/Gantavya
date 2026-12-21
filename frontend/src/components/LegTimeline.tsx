@@ -1,10 +1,7 @@
-"use client";
-
-import Image from "next/image";
-import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
+import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import type { JourneyLeg } from "@/lib/api";
 import { divideForGroup, formatFareRange, formatRupees, pickStopName } from "@/lib/format";
 import { getDataSaverMode } from "@/lib/offline";
@@ -119,11 +116,12 @@ export function LegTimeline({ legs, groupSize }: LegTimelineProps) {
 
             {!dataSaver && leg.photo_url ? (
               <div className="overflow-hidden rounded-xl border border-border">
-                <Image
+                <img
                   src={leg.photo_url}
                   alt={pickStopName(leg.from, locale)}
                   width={640}
                   height={360}
+                  loading="lazy"
                   className="h-44 w-full object-cover"
                 />
               </div>
@@ -132,7 +130,7 @@ export function LegTimeline({ legs, groupSize }: LegTimelineProps) {
             {leg.from.id ? (
               <div>
                 <Link
-                  href={`/stop/${encodeURIComponent(leg.from.id)}`}
+                  to={`/stop/${encodeURIComponent(leg.from.id)}`}
                   className="inline-flex min-h-[36px] items-center text-xs font-semibold text-highlight underline"
                 >
                   {t("stopDetailsLink")}: {pickStopName(leg.from, locale)}
