@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
+import { DetailPageSkeleton } from "@/components/LoadingUI";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
 import { getStopDetail } from "@/lib/api";
 import { formatFareRange, formatRupees, pickStopName } from "@/lib/format";
@@ -28,7 +29,7 @@ export function StopDetailPage() {
   if (query.isPending) {
     return (
       <main className="mx-auto w-full px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
-        <div className="h-64 animate-pulse rounded-3xl bg-surface-muted" />
+        <DetailPageSkeleton />
       </main>
     );
   }

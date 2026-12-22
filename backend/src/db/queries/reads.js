@@ -272,58 +272,109 @@ export async function listHubStops(conn) {
   return res.rows;
 }
 
-export async function getCoverageStats(conn, zone = "kolkata") {
-  const countsRes = await conn.query(
-    `
-    SELECT
-      (SELECT COUNT(*) FROM stops WHERE status = 'verified' AND zone = $1) AS stops_count,
-      (
-        SELECT COUNT(*)
+export async function getCoverageStats(conn, zone = "all") {
+  const filterByZone = zone && zone !== "all";
+  const countsRes = filterByZone
+    ? await conn.query(
+        `
+        SELECT
+          (SELECT COUNT(*) FROM stops WHERE status = 'verified' AND zone = $1) AS stops_count,
+          (
+            SELECT COUNT(*)
+            FROM legs l
+            JOIN stops s ON s.id = l.from_stop
+            WHERE l.status = 'verified' AND s.zone = $2
+          ) AS legs_count,
+          (
+            SELECT COUNT(*)
+            FROM fare_observations fo
+            JOIN legs l ON l.id = fo.leg_id
+            JOIN stops s ON s.id = l.from_stop
+            WHERE fo.status = 'accepted' AND l.status = 'verified' AND s.zone = $3
+          ) AS fare_observations_count,
+          (
+            SELECT COUNT(*)
+            FROM route_pages rp
+            JOIN stops s ON s.id = rp.from_stop
+            WHERE s.zone = $4
+          ) AS route_pages_count
+        `,
+        [zone, zone, zone, zone],
+      )
+    : await conn.query(
+        `
+        SELECT
+          (SELECT COUNT(*) FROM stops WHERE status = 'verified') AS stops_count,
+          (SELECT COUNT(*) FROM legs WHERE status = 'verified') AS legs_count,
+          (
+            SELECT COUNT(*)
+            FROM fare_observations fo
+            JOIN legs l ON l.id = fo.leg_id
+            WHERE fo.status = 'accepted' AND l.status = 'verified'
+          ) AS fare_observations_count,
+          (SELECT COUNT(*) FROM route_pages) AS route_pages_count
+        `,
+      );
+
+  const mixRes = filterByZone
+    ? await conn.query(
+        `
+        SELECT
+          COALESCE(
+            lf.confidence,
+            CASE
+              WHEN l.fare_type IN ('fixed', 'tariff_card') AND l.official_fare IS NOT NULL
+                THEN 'official'
+              ELSE 'unverified'
+            END
+          ) AS confidence,
+          COUNT(*) AS cnt
         FROM legs l
         JOIN stops s ON s.id = l.from_stop
-        WHERE l.status = 'verified' AND s.zone = $2
-      ) AS legs_count,
-      (
-        SELECT COUNT(*)
-        FROM fare_observations fo
-        JOIN legs l ON l.id = fo.leg_id
-        JOIN stops s ON s.id = l.from_stop
-        WHERE fo.status = 'accepted' AND l.status = 'verified' AND s.zone = $3
-      ) AS fare_observations_count,
-      (
-        SELECT COUNT(*)
-        FROM route_pages rp
-        JOIN stops s ON s.id = rp.from_stop
-        WHERE s.zone = $4
-      ) AS route_pages_count
-    `,
-    [zone, zone, zone, zone],
-  );
+        LEFT JOIN leg_fares lf ON lf.leg_id = l.id
+        WHERE l.status = 'verified' AND s.zone = $1
+        GROUP BY 1
+        `,
+        [zone],
+      )
+    : await conn.query(
+        `
+        SELECT
+          COALESCE(
+            lf.confidence,
+            CASE
+              WHEN l.fare_type IN ('fixed', 'tariff_card') AND l.official_fare IS NOT NULL
+                THEN 'official'
+              ELSE 'unverified'
+            END
+          ) AS confidence,
+          COUNT(*) AS cnt
+        FROM legs l
+        LEFT JOIN leg_fares lf ON lf.leg_id = l.id
+        WHERE l.status = 'verified'
+        GROUP BY 1
+        `,
+      );
 
-  const mixRes = await conn.query(
+  const modeRangesRes = await conn.query(
     `
     SELECT
-      COALESCE(
-        lf.confidence,
-        CASE
-          WHEN l.fare_type IN ('fixed', 'tariff_card') AND l.official_fare IS NOT NULL
-            THEN 'official'
-          ELSE 'unverified'
-        END
-      ) AS confidence,
-      COUNT(*) AS cnt
+      l.mode,
+      COUNT(*)::int AS leg_count,
+      MIN(COALESCE(lf.low, lf.median, l.official_fare, l.seed_fare_low)) AS min_fare,
+      MAX(COALESCE(lf.high, lf.median, l.official_fare, l.seed_fare_high)) AS max_fare
     FROM legs l
-    JOIN stops s ON s.id = l.from_stop
     LEFT JOIN leg_fares lf ON lf.leg_id = l.id
-    WHERE l.status = 'verified' AND s.zone = $1
-    GROUP BY 1
+    WHERE l.status = 'verified' AND l.mode <> 'walk'
+    GROUP BY l.mode
+    ORDER BY leg_count DESC, l.mode ASC
     `,
-    [zone],
   );
 
   return {
-    zone,
+    zone: filterByZone ? zone : "kolkata",
     ...(countsRes.rows[0] || {}),
     mix_rows: mixRes.rows,
+    mode_ranges: modeRangesRes.rows,
   };
 }

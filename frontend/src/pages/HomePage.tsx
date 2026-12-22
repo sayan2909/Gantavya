@@ -3,8 +3,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
 import { TierBadge } from "@/components/TierBadge";
-import { useTranslations } from "@/i18n/I18nProvider";
-import { getCoverage, type Confidence } from "@/lib/api";
+import { useLocale, useTranslations } from "@/i18n/I18nProvider";
+import { getCoverage, getRoutePages, type Confidence } from "@/lib/api";
+import { formatRupeeRangeLabel, pickCorridorImage } from "@/lib/format";
 
 interface CorridorGuide {
   slug: string;
@@ -19,6 +20,7 @@ interface CorridorGuide {
 }
 
 export function HomePage() {
+  const locale = useLocale();
   const t = useTranslations("search");
   const tHome = useTranslations("home");
   const tModes = useTranslations("modes");
@@ -36,64 +38,46 @@ export function HomePage() {
     retry: 1,
   });
 
-  const popularCorridors: CorridorGuide[] = useMemo(
-    () => [
-      {
-        slug: "howrah-to-esplanade",
-        image: "/images/corridor-howrah-photo.jpg",
-        title: tHome("corridor1Name"),
-        desc: tHome("corridor1Desc"),
-        fare: "₹10 – ₹35",
-        badge: tHome("popularBadge"),
-        confidence: "official",
-        nReports: 24,
-        tier: 1,
-      },
-      {
-        slug: "sealdah-to-sector-v",
-        image: "/images/corridor-sectorv-photo.jpg",
-        title: tHome("corridor2Name"),
-        desc: tHome("corridor2Desc"),
-        fare: "₹20 – ₹45",
-        badge: tHome("popularBadge"),
-        confidence: "strong",
-        nReports: 19,
-        tier: 1,
-      },
-      {
-        slug: "ultadanga-to-airport",
-        image: "/images/corridor-airport-photo.jpg",
-        title: tHome("corridor3Name"),
-        desc: tHome("corridor3Desc"),
-        fare: "₹35 – ₹120",
-        badge: tHome("searchBadge"),
-        confidence: "good",
-        nReports: 14,
-        tier: 1,
-      },
-      {
-        slug: "sealdah-to-howrah",
-        image: "/images/corridor-esplanade-photo.jpg",
-        title: tHome("corridor4Name"),
-        desc: tHome("corridor4Desc"),
-        fare: "₹15 – ₹80",
-        badge: tHome("searchBadge"),
-        confidence: "strong",
-        nReports: 21,
-        tier: 1,
-      },
-    ],
-    [tHome],
-  );
+  const { data: routePagesData } = useQuery({
+    queryKey: ["route-pages"],
+    queryFn: () => getRoutePages(),
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  });
 
-  const activeFeatured = popularCorridors[featuredIndex];
+  const popularCorridors: CorridorGuide[] = useMemo(() => {
+    const pages = routePagesData?.route_pages ?? [];
+    return pages.slice(0, 4).map((rp, idx) => {
+      const title = locale === "bn" && rp.title_bn ? rp.title_bn : rp.title;
+      const desc = locale === "bn" && rp.intro_bn ? rp.intro_bn : rp.intro ?? `${rp.from_name} → ${rp.to_name}`;
+      const fareLabel = formatRupeeRangeLabel(rp.min_fare, rp.max_fare) ?? tHome("viewGuide");
+      const confidence: Confidence = rp.confidence ?? "unverified";
+      const nReports = rp.n_reports ?? 0;
+      return {
+        slug: rp.slug,
+        image: pickCorridorImage(rp.slug, idx),
+        title,
+        desc,
+        fare: fareLabel,
+        badge: idx < 2 ? tHome("popularBadge") : tHome("searchBadge"),
+        confidence,
+        nReports,
+        tier: 1 as const,
+      };
+    });
+  }, [locale, routePagesData, tHome]);
+
   const totalFeatured = popularCorridors.length;
+  const safeFeaturedIndex = totalFeatured > 0 ? featuredIndex % totalFeatured : 0;
+  const activeFeatured = totalFeatured > 0 ? popularCorridors[safeFeaturedIndex] : null;
 
   function prevFeatured() {
+    if (totalFeatured === 0) return;
     setFeaturedIndex((prev) => (prev - 1 + totalFeatured) % totalFeatured);
   }
 
   function nextFeatured() {
+    if (totalFeatured === 0) return;
     setFeaturedIndex((prev) => (prev + 1) % totalFeatured);
   }
 
@@ -312,9 +296,9 @@ export function HomePage() {
               <div className="grid h-full grid-cols-1 gap-3 sm:grid-cols-12">
                 <div className="relative min-h-[148px] overflow-hidden rounded-2xl bg-zinc-900 sm:col-span-5">
                   <img
-                    key={activeFeatured.slug}
-                    src={activeFeatured.image}
-                    alt={activeFeatured.title}
+                    key={activeFeatured?.slug ?? "loading"}
+                    src={activeFeatured?.image ?? "/images/kolkata-metro-warm.jpg"}
+                    alt={activeFeatured?.title ?? ""}
                     width={420}
                     height={320}
                     className="bento-fade-in h-full w-full object-cover"
@@ -392,70 +376,89 @@ export function HomePage() {
                 </div>
 
                 <div className="flex flex-col justify-between gap-2 py-1 pr-1 sm:col-span-7">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold text-[#8a6536]">
-                        {activeFeatured.fare}
-                      </span>
-                      <span className="text-[11px] font-bold tabular-nums text-zinc-400">
-                        {String(featuredIndex + 1).padStart(2, "0")} /{" "}
-                        {String(totalFeatured).padStart(2, "0")}
-                      </span>
-                    </div>
-                    <h2
-                      key={`title-${activeFeatured.slug}`}
-                      className="bento-fade-in mt-1 text-base font-extrabold tracking-tight text-zinc-900"
-                    >
-                      {activeFeatured.title}
-                    </h2>
-                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-zinc-600">
-                      {activeFeatured.desc}
-                    </p>
-                  </div>
+                  {activeFeatured ? (
+                    <>
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold text-[#8a6536]">
+                            {activeFeatured.fare}
+                          </span>
+                          <span className="text-[11px] font-bold tabular-nums text-zinc-400">
+                            {String(safeFeaturedIndex + 1).padStart(2, "0")} /{" "}
+                            {String(totalFeatured).padStart(2, "0")}
+                          </span>
+                        </div>
+                        <h2
+                          key={`title-${activeFeatured.slug}`}
+                          className="bento-fade-in mt-1 text-base font-extrabold tracking-tight text-zinc-900"
+                        >
+                          {activeFeatured.title}
+                        </h2>
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-zinc-600">
+                          {activeFeatured.desc}
+                        </p>
+                      </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-1">
-                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <div className="space-y-2">
+                          <Link
+                            to={`/route/${activeFeatured.slug}`}
+                            className="inline-flex items-center gap-1 text-xs font-bold text-zinc-900 transition hover:text-[#8a6536]"
+                          >
+                            <span>{tHome("viewGuide")}</span>
+                            <span aria-hidden="true">→</span>
+                          </Link>
+                          <div className="flex items-center gap-1.5">
+                            {popularCorridors.map((c, idx) => (
+                              <button
+                                key={c.slug}
+                                type="button"
+                                onClick={() => setFeaturedIndex(idx)}
+                                aria-label={`${idx + 1}: ${c.title}`}
+                                className={`h-1 rounded-full transition-all ${
+                                  idx === safeFeaturedIndex ? "w-5 bg-zinc-900" : "w-2.5 bg-zinc-300"
+                                }`}
+                              />
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={prevFeatured}
+                            aria-label={tHome("prevSlide")}
+                            className="tap-target inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 bg-white text-zinc-700 transition hover:bg-stone-100"
+                          >
+                            <span aria-hidden="true">←</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={nextFeatured}
+                            aria-label={tHome("nextSlide")}
+                            className="tap-target inline-flex h-9 w-9 items-center justify-center rounded-full bg-zinc-900 text-white transition hover:bg-zinc-800"
+                          >
+                            <span aria-hidden="true">→</span>
+                          </button>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex h-full flex-col justify-between gap-3 py-2">
+                      <div className="space-y-2">
+                        <div className="shimmer-bone h-3 w-20 rounded-full" />
+                        <div className="shimmer-bone h-5 w-40 rounded-lg" />
+                        <div className="shimmer-bone h-3 w-full rounded-md" />
+                      </div>
                       <Link
-                        to={`/route/${activeFeatured.slug}`}
+                        to="/search"
                         className="inline-flex items-center gap-1 text-xs font-bold text-zinc-900 transition hover:text-[#8a6536]"
                       >
-                        <span>{tHome("viewGuide")}</span>
+                        <span>{tHome("openSearchCta")}</span>
                         <span aria-hidden="true">→</span>
                       </Link>
-                      <div className="flex items-center gap-1.5">
-                        {popularCorridors.map((c, idx) => (
-                          <button
-                            key={c.slug}
-                            type="button"
-                            onClick={() => setFeaturedIndex(idx)}
-                            aria-label={`${idx + 1}: ${c.title}`}
-                            className={`h-1 rounded-full transition-all ${
-                              idx === featuredIndex ? "w-5 bg-zinc-900" : "w-2.5 bg-zinc-300"
-                            }`}
-                          />
-                        ))}
-                      </div>
                     </div>
-
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={prevFeatured}
-                        aria-label={tHome("prevSlide")}
-                        className="tap-target inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 bg-white text-zinc-700 transition hover:bg-stone-100"
-                      >
-                        <span aria-hidden="true">←</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={nextFeatured}
-                        aria-label={tHome("nextSlide")}
-                        className="tap-target inline-flex h-9 w-9 items-center justify-center rounded-full bg-zinc-900 text-white transition hover:bg-zinc-800"
-                      >
-                        <span aria-hidden="true">→</span>
-                      </button>
-                    </div>
-                  </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -474,7 +477,7 @@ export function HomePage() {
                   <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4" />
                 </svg>
                 <p className="text-xl font-extrabold tabular-nums text-zinc-900 sm:text-2xl">
-                  {coverage?.stops_count ?? 16}+
+                  {coverage ? coverage.stops_count : "—"}
                 </p>
                 <p className="text-[11px] font-medium text-zinc-600">{tHome("statStops")}</p>
               </div>
@@ -493,7 +496,7 @@ export function HomePage() {
                   <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" strokeLinecap="round" />
                 </svg>
                 <p className="text-xl font-extrabold tabular-nums text-zinc-900 sm:text-2xl">
-                  {coverage?.legs_count ?? 38}+
+                  {coverage ? coverage.legs_count : "—"}
                 </p>
                 <p className="text-[11px] font-medium text-zinc-600">{tHome("statLegs")}</p>
               </div>
@@ -511,7 +514,7 @@ export function HomePage() {
                   <path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18" />
                 </svg>
                 <p className="text-xl font-extrabold tabular-nums text-zinc-900 sm:text-2xl">
-                  {coverage?.fare_observations_count ?? 120}+
+                  {coverage ? coverage.fare_observations_count : "—"}
                 </p>
                 <p className="text-[11px] font-medium text-zinc-600">{tHome("statReports")}</p>
               </div>

@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AppFooter } from "@/components/AppFooter";
 import { AppHeader } from "@/components/AppHeader";
 import { InstallPrompt } from "@/components/InstallPrompt";
+import { LaunchIntro } from "@/components/LaunchIntro";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { Providers } from "@/components/Providers";
 import { I18nProvider } from "@/i18n/I18nProvider";
@@ -29,6 +30,7 @@ export function App() {
     <BrowserRouter>
       <I18nProvider>
         <Providers>
+          <LaunchIntro />
           <OfflineBanner />
           <AppHeader />
           <InstallPrompt />

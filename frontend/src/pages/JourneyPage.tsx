@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { JourneyGuideView } from "@/components/JourneyGuideView";
+import { DetailPageSkeleton } from "@/components/LoadingUI";
 import { useTranslations } from "@/i18n/I18nProvider";
 import { getJourneySnapshot, type Journey, type SearchResponse } from "@/lib/api";
 
@@ -46,10 +47,7 @@ export function JourneyPage() {
           </Link>
         </div>
       ) : query.isPending ? (
-        <div className="space-y-3">
-          <p className="text-sm text-ink-muted">{t("loading")}</p>
-          <div className="h-64 animate-pulse rounded-3xl bg-surface-muted" />
-        </div>
+        <DetailPageSkeleton label={t("loading")} />
       ) : query.isError || !query.data ? (
         <div className="rounded-3xl border border-border bg-surface p-8 text-center shadow-sm">
           <p className="text-sm text-ink-muted">{t("notFound")}</p>

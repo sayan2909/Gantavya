@@ -231,17 +231,15 @@ export function LoginPage() {
         <div className="absolute inset-x-4 top-4 z-10 flex items-center justify-between gap-2 sm:inset-x-6 sm:top-6 lg:inset-x-8 lg:top-8">
           <Link
             to="/"
-            className="inline-flex items-center gap-2.5 transition hover:opacity-90"
+            className="inline-flex items-center gap-1.5 transition hover:opacity-90"
           >
-            <span className="inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-white p-0.5 shadow-md lg:h-10 lg:w-10">
-              <img
-                src="/images/gantavya-logo.png"
-                alt=""
-                width={40}
-                height={40}
-                className="h-full w-full object-contain"
-              />
-            </span>
+            <img
+              src="/images/gantavya-logo.png"
+              alt=""
+              width={48}
+              height={36}
+              className="h-8 w-auto shrink-0 object-contain [filter:drop-shadow(0_0_2px_rgba(255,255,255,0.9))] lg:h-9"
+            />
             <span className="text-sm font-bold tracking-tight text-white drop-shadow-sm lg:text-base">
               {tApp("name")}
             </span>

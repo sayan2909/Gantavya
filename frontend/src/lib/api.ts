@@ -211,6 +211,13 @@ export const HubsResponseSchema = z.object({
   hubs: z.array(HubItemSchema),
 });
 
+export const CoverageModeRangeSchema = z.object({
+  mode: z.string(),
+  leg_count: z.number().int(),
+  min_fare: z.number().nullable(),
+  max_fare: z.number().nullable(),
+});
+
 export const CoverageResponseSchema = z.object({
   zone: z.string(),
   stops_count: z.number().int(),
@@ -218,6 +225,7 @@ export const CoverageResponseSchema = z.object({
   fare_observations_count: z.number().int(),
   route_pages_count: z.number().int(),
   confidence_mix: z.record(ConfidenceSchema, z.number().int()),
+  mode_ranges: z.array(CoverageModeRangeSchema).optional(),
 });
 
 export const OkResponseSchema = z.object({
@@ -332,7 +340,13 @@ export const RoutePageSummarySchema = z.object({
   title_bn: z.string().nullable(),
   intro: z.string().nullable(),
   intro_bn: z.string().nullable(),
+  leg_count: z.number().int().optional(),
+  min_fare: z.number().nullable().optional(),
+  max_fare: z.number().nullable().optional(),
+  n_reports: z.number().int().optional(),
+  confidence: ConfidenceSchema.nullable().optional(),
 });
+export type RoutePageSummary = z.infer<typeof RoutePageSummarySchema>;
 
 export const RoutePagesResponseSchema = z.object({
   route_pages: z.array(RoutePageSummarySchema),

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
 import { FareBreakdown } from "@/components/FareBreakdown";
+import { MapLoadingPlaceholder } from "@/components/LoadingUI";
 import { LegTimeline } from "@/components/LegTimeline";
 import { ShareButton } from "@/components/ShareButton";
 import { TierBadge } from "@/components/TierBadge";
@@ -264,11 +265,7 @@ export function JourneyGuideView({
 
         {/* Right Main Column: Interactive Map + Step-by-Step Timeline */}
         <div className="space-y-5 lg:col-span-7">
-          <Suspense
-            fallback={
-              <div className="h-72 animate-pulse rounded-[24px] bg-stone-200/70 sm:h-80" />
-            }
-          >
+          <Suspense fallback={<MapLoadingPlaceholder />}>
             <LazyMapView legs={journey.legs} />
           </Suspense>
 

@@ -3,19 +3,30 @@ import { useEffect, useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { GroupSizeStepper, type GroupSize } from "@/components/GroupSizeStepper";
 import { JourneyCard } from "@/components/JourneyCard";
+import { JourneyListSkeleton } from "@/components/LoadingUI";
 import { PreferenceChips, type Preference } from "@/components/PreferenceChips";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
-import { searchJourneys, type SearchRequest } from "@/lib/api";
+import { ApiClientError, searchJourneys, type SearchRequest } from "@/lib/api";
+
+function parseCoords(params: URLSearchParams, prefix: "o" | "d") {
+  const lat = Number(params.get(`${prefix}Lat`));
+  const lng = Number(params.get(`${prefix}Lng`));
+  if (
+    params.has(`${prefix}Lat`) &&
+    params.has(`${prefix}Lng`) &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    (lat !== 0 || lng !== 0)
+  ) {
+    return { lat, lng };
+  }
+  return null;
+}
 
 function parseEndpoint(params: URLSearchParams, prefix: "o" | "d") {
   const stopId = params.get(`${prefix}Stop`);
   if (stopId) return { stop_id: stopId };
-  const lat = Number(params.get(`${prefix}Lat`));
-  const lng = Number(params.get(`${prefix}Lng`));
-  if (Number.isFinite(lat) && Number.isFinite(lng) && params.has(`${prefix}Lat`)) {
-    return { lat, lng };
-  }
-  return null;
+  return parseCoords(params, prefix);
 }
 
 export function ResultsPage() {
@@ -53,10 +64,15 @@ export function ResultsPage() {
   const destName = params.get("dName") || "";
   const keyString = useMemo(() => params.toString(), [params]);
 
+  const originCoords = parseCoords(params, "o");
+  const destCoords = parseCoords(params, "d");
+
   const query = useQuery({
     queryKey: ["journey-search", keyString, locale],
     enabled: Boolean(origin && destination),
-    queryFn: () => {
+    retry: (failureCount, err) =>
+      !(err instanceof ApiClientError && err.status === 404) && failureCount < 2,
+    queryFn: async () => {
       const payload: SearchRequest = {
         origin: origin!,
         destination: destination!,
@@ -66,7 +82,24 @@ export function ResultsPage() {
         ...(avoidModes && avoidModes.length > 0 ? { avoid_modes: avoidModes } : {}),
         lang: locale,
       };
-      return searchJourneys(payload);
+      try {
+        return await searchJourneys(payload);
+      } catch (err) {
+        if (
+          err instanceof ApiClientError &&
+          err.status === 404 &&
+          originCoords &&
+          destCoords &&
+          ("stop_id" in origin! || "stop_id" in destination!)
+        ) {
+          return searchJourneys({
+            ...payload,
+            origin: originCoords,
+            destination: destCoords,
+          });
+        }
+        throw err;
+      }
     },
     staleTime: 60 * 1000,
   });
@@ -157,15 +190,7 @@ export function ResultsPage() {
 
             <div className="space-y-4 lg:col-span-8 xl:col-span-9">
               {query.isPending ? (
-                <div aria-busy="true" className="space-y-3">
-                  <p className="text-sm font-medium text-ink-muted">{t("loading")}</p>
-                  {[1, 2, 3].map((idx) => (
-                    <div
-                      key={idx}
-                      className="h-40 animate-pulse rounded-2xl border border-slate-200 bg-white"
-                    />
-                  ))}
-                </div>
+                <JourneyListSkeleton count={3} label={t("loading")} />
               ) : query.isError ? (
                 <div className="space-y-3 rounded-2xl border border-red-300 bg-red-50 p-6 text-center">
                   <h2 className="text-base font-bold text-red-900">{t("errorTitle")}</h2>

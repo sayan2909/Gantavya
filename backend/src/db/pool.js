@@ -1,6 +1,5 @@
 import pg from "pg";
 import { getSettings } from "../core/config.js";
-import { getDemoConn } from "./demo.js";
 
 const { Pool } = pg;
 
@@ -8,16 +7,42 @@ const { Pool } = pg;
 const pools = new Map();
 
 /**
- * Create a pg Pool safe for Supabase's transaction pooler (no named prepared statements).
+ * Determine whether a Postgres connection string should use TLS (e.g. Supabase).
+ * @param {string} databaseUrl
+ */
+export function shouldUseSsl(databaseUrl) {
+  try {
+    const parsed = new URL(databaseUrl);
+    const host = parsed.hostname.toLowerCase();
+    const sslMode = (parsed.searchParams.get("sslmode") || "").toLowerCase();
+    if (sslMode === "disable") return false;
+    if (sslMode === "require" || sslMode === "verify-ca" || sslMode === "verify-full") {
+      return true;
+    }
+    if (host === "localhost" || host === "127.0.0.1" || host === "::1") {
+      return false;
+    }
+    return host.endsWith(".supabase.co") || host.endsWith(".pooler.supabase.com");
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Create a pg Pool safe for Supabase's transaction pooler (TLS + no named prepared statements).
  * @param {string} databaseUrl
  */
 export function createPool(databaseUrl) {
   if (!databaseUrl) {
     throw new Error("DATABASE_URL is not configured");
   }
+  const useSsl = shouldUseSsl(databaseUrl);
   return new Pool({
     connectionString: databaseUrl,
     max: 10,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 15000,
+    ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
   });
 }
 
@@ -67,7 +92,7 @@ export class PgDbClient {
 }
 
 /**
- * Resolve the active DB connection for an Express request (override, demo store, or Postgres).
+ * Resolve the active DB connection for an Express request (test override or Supabase Postgres).
  * @param {import("express").Request} req
  */
 export function getDbFromRequest(req) {
@@ -75,8 +100,5 @@ export function getDbFromRequest(req) {
     return req.app.locals.dbOverride;
   }
   const settings = req.app.locals.settings || getSettings();
-  if (!settings.databaseUrl && settings.appEnv === "local") {
-    return getDemoConn();
-  }
   return new PgDbClient(getPool(settings.databaseUrl));
 }

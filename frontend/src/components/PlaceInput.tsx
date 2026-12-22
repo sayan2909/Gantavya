@@ -1,4 +1,5 @@
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
+import { ButtonSpinner } from "@/components/LoadingUI";
 import { useEffect, useId, useRef, useState } from "react";
 import { autocompletePlaces, reversePlace, type AutocompleteItem } from "@/lib/api";
 import { pickStopName } from "@/lib/format";
@@ -318,9 +319,9 @@ export function PlaceInput({
   const showAutocomplete = isOpen && (debouncedQuery.length >= 2 || parsedCoords !== null);
 
   return (
-    <div ref={containerRef} className="relative space-y-1.5">
-      <div className="flex items-center justify-between gap-2">
-        <label htmlFor={inputId} className="text-sm font-semibold text-ink">
+    <div ref={containerRef} className="relative min-w-0 space-y-1.5">
+      <div className="flex min-h-[28px] min-w-0 flex-wrap items-center justify-between gap-2">
+        <label htmlFor={inputId} className="text-xs font-bold uppercase tracking-[0.14em] text-zinc-500">
           {label}
         </label>
         {showGps ? (
@@ -328,9 +329,9 @@ export function PlaceInput({
             type="button"
             onClick={handleGps}
             disabled={locating}
-            className="inline-flex min-h-[36px] items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-brand hover:bg-surface-muted disabled:opacity-60"
+            className="inline-flex min-h-[26px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#8a6536]/20 bg-[#f4ece0] px-2.5 py-0.5 text-[11px] font-bold text-[#8a6536] transition hover:border-[#8a6536]/40 hover:bg-[#efe3d2] disabled:opacity-60"
           >
-            <svg aria-hidden="true" className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+            <svg aria-hidden="true" className="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
               <path
                 fillRule="evenodd"
                 d="M10 2a.75.75 0 01.75.75v1.3a6 6 0 015.2 5.2h1.3a.75.75 0 010 1.5h-1.3a6 6 0 01-5.2 5.2v1.3a.75.75 0 01-1.5 0v-1.3a6 6 0 01-5.2-5.2h-1.3a.75.75 0 010-1.5h1.3a6 6 0 015.2-5.2v-1.3A.75.75 0 0110 2zm0 4.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"
@@ -364,11 +365,14 @@ export function PlaceInput({
           if (value) onSelect(null);
           setIsOpen(true);
         }}
-        className="min-h-[48px] w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2.5 text-base text-ink transition placeholder:text-ink-muted focus:border-highlight focus:bg-surface"
+        className="min-h-[46px] w-full min-w-0 rounded-xl border border-stone-200/90 bg-white px-3.5 py-2.5 text-[15px] font-medium text-zinc-900 shadow-[0_1px_2px_rgba(24,24,27,0.03)] transition placeholder:font-normal placeholder:text-zinc-400 focus:border-[#8a6536] focus:outline-none focus:ring-2 focus:ring-[#8a6536]/15 sm:min-h-[48px] sm:text-base"
       />
 
       {gpsStatus ? (
-        <p role="alert" className="text-xs font-medium text-amber-800">
+        <p
+          role="alert"
+          className="text-[11px] font-medium text-amber-800 lg:absolute lg:left-0 lg:top-full lg:z-10 lg:mt-1.5 lg:whitespace-nowrap lg:rounded-full lg:border lg:border-amber-200 lg:bg-amber-50 lg:px-2.5 lg:py-0.5 lg:shadow-sm"
+        >
           {gpsStatus}
         </p>
       ) : null}
@@ -413,7 +417,10 @@ export function PlaceInput({
                   </span>
                 </button>
               ) : isLoading ? (
-                <p className="px-3 py-2 text-sm text-ink-muted">...</p>
+                <div className="flex items-center gap-2 px-3 py-2.5 text-sm text-ink-muted">
+                  <ButtonSpinner tone="dark" />
+                  <span className="shimmer-bone h-3.5 w-32 rounded-md" />
+                </div>
               ) : suggestions.length === 0 ? (
                 <p className="px-3 py-2 text-sm text-ink-muted">{t("noSuggestions")}</p>
               ) : (

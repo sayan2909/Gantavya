@@ -264,6 +264,13 @@ journeysRouter.get(
 );
 
 function rowToRoutePage(row) {
+  let confidence = null;
+  if (row.has_official) confidence = "official";
+  else if (row.has_strong) confidence = "strong";
+  else if (row.has_good) confidence = "good";
+  else if (row.has_early) confidence = "early";
+  else if (Number(row.leg_count || 0) > 0) confidence = "unverified";
+
   return {
     slug: String(row.slug),
     from_stop: String(row.from_stop),
@@ -276,6 +283,11 @@ function rowToRoutePage(row) {
     title_bn: row.title_bn ?? null,
     intro: row.intro ?? null,
     intro_bn: row.intro_bn ?? null,
+    leg_count: row.leg_count !== undefined && row.leg_count !== null ? Number(row.leg_count) : undefined,
+    min_fare: row.min_fare !== undefined && row.min_fare !== null ? Number(row.min_fare) : null,
+    max_fare: row.max_fare !== undefined && row.max_fare !== null ? Number(row.max_fare) : null,
+    n_reports: row.n_reports !== undefined && row.n_reports !== null ? Number(row.n_reports) : 0,
+    confidence,
   };
 }
 
@@ -296,11 +308,37 @@ journeysRouter.get(
         rp.title,
         rp.title_bn,
         rp.intro,
-        rp.intro_bn
+        rp.intro_bn,
+        COUNT(l.id)::int AS leg_count,
+        MIN(COALESCE(lf.low, lf.median, l.official_fare, l.seed_fare_low)) AS min_fare,
+        MAX(COALESCE(lf.high, lf.median, l.official_fare, l.seed_fare_high)) AS max_fare,
+        COALESCE(SUM(COALESCE(lf.n_reports, 0)), 0)::int AS n_reports,
+        BOOL_OR(
+          COALESCE(
+            lf.confidence,
+            CASE
+              WHEN l.fare_type IN ('fixed', 'tariff_card') AND l.official_fare IS NOT NULL
+                THEN 'official'
+              ELSE 'unverified'
+            END
+          ) = 'official'
+        ) AS has_official,
+        BOOL_OR(lf.confidence = 'strong') AS has_strong,
+        BOOL_OR(lf.confidence = 'good') AS has_good,
+        BOOL_OR(lf.confidence = 'early') AS has_early
       FROM route_pages rp
       JOIN stops fs ON fs.id = rp.from_stop
       JOIN stops ts ON ts.id = rp.to_stop
-      ORDER BY rp.slug ASC
+      LEFT JOIN legs l
+        ON l.from_stop = rp.from_stop
+       AND l.to_stop = rp.to_stop
+       AND l.status = 'verified'
+      LEFT JOIN leg_fares lf ON lf.leg_id = l.id
+      GROUP BY
+        rp.slug, rp.from_stop, rp.to_stop,
+        fs.name, fs.name_bn, ts.name, ts.name_bn,
+        rp.title, rp.title_bn, rp.intro, rp.intro_bn
+      ORDER BY COUNT(l.id) DESC, rp.slug ASC
       `,
     );
     res.json({ route_pages: result.rows.map(rowToRoutePage) });

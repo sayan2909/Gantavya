@@ -82,16 +82,14 @@ export function AppFooter() {
           <div className="grid grid-cols-1 gap-6 border-t border-white/10 py-6 lg:grid-cols-12">
             <div className="flex flex-col justify-between gap-3 lg:col-span-4">
               <div className="space-y-2">
-                <Link to="/" className="inline-flex items-center gap-2.5">
-                  <span className="inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5 shadow-sm">
-                    <img
-                      src="/images/gantavya-logo.png"
-                      alt=""
-                      width={36}
-                      height={36}
-                      className="h-full w-full object-contain"
-                    />
-                  </span>
+                <Link to="/" className="inline-flex items-center gap-1.5">
+                  <img
+                    src="/images/gantavya-logo.png"
+                    alt=""
+                    width={42}
+                    height={32}
+                    className="h-8 w-auto shrink-0 object-contain [filter:drop-shadow(0_0_2px_rgba(255,255,255,0.85))]"
+                  />
                   <span className="text-xs font-extrabold uppercase tracking-[0.22em] text-white">
                     {tApp("name")}
                   </span>

@@ -174,6 +174,14 @@ stopsRouter.get(
       fare_observations_count: Number(stats.fare_observations_count || 0),
       route_pages_count: Number(stats.route_pages_count || 0),
       confidence_mix: mix,
+      mode_ranges: (stats.mode_ranges || [])
+        .filter((r) => r && r.mode)
+        .map((r) => ({
+          mode: String(r.mode),
+          leg_count: Number(r.leg_count || 0),
+          min_fare: r.min_fare !== null && r.min_fare !== undefined ? Number(r.min_fare) : null,
+          max_fare: r.max_fare !== null && r.max_fare !== undefined ? Number(r.max_fare) : null,
+        })),
     });
   }),
 );

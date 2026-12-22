@@ -1,4 +1,5 @@
 import { useTranslations } from "@/i18n/I18nProvider";
+import { ButtonSpinner } from "@/components/LoadingUI";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { submitTripFeedback, type Journey } from "@/lib/api";
 import { enqueueOfflineMutation } from "@/lib/offline";
@@ -190,9 +191,10 @@ export function TripFeedbackSheet({ journey, searchId }: TripFeedbackSheetProps)
               <button
                 type="submit"
                 disabled={submitting}
-                className="tap-target w-full rounded-full bg-brand px-4 py-3 text-sm font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover disabled:opacity-60"
+                className="tap-target inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand px-4 py-3 text-sm font-bold text-brand-ink shadow-sm transition hover:bg-brand-hover disabled:opacity-60"
               >
-                {submitting ? "..." : t("submitFeedback")}
+                {submitting ? <ButtonSpinner /> : null}
+                <span>{t("submitFeedback")}</span>
               </button>
             </form>
           )}

@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { PlaceInput, type SelectedPlace } from "@/components/PlaceInput";
@@ -5,6 +6,7 @@ import { ReportFareSheet } from "@/components/ReportFareSheet";
 import { TurnstileWidget } from "@/components/TurnstileWidget";
 import { useTranslations } from "@/i18n/I18nProvider";
 import {
+  getCoverage,
   submitProblemReport,
   suggestLeg,
   suggestStop,
@@ -46,7 +48,15 @@ export function ContributePage() {
   const t = useTranslations("contribute");
   const tCommon = useTranslations("common");
   const tModes = useTranslations("modes");
+  const tHome = useTranslations("home");
   const { user } = useAuth();
+
+  const { data: coverage } = useQuery({
+    queryKey: ["coverage-summary"],
+    queryFn: () => getCoverage(),
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  });
 
   useEffect(() => {
     document.title = `${t("title")} · Gantavya`;
@@ -230,8 +240,8 @@ export function ContributePage() {
   }
 
   return (
-    <main className="mx-auto w-full space-y-6 px-4 py-7 sm:px-6 lg:px-10 xl:px-14">
-      <header className="page-enter relative overflow-hidden rounded-[28px] border border-white/80 bg-[#f6f3ee] p-6 shadow-[0_20px_54px_-24px_rgba(24,24,27,0.2)] sm:p-10">
+    <main className="mx-auto w-full space-y-6 px-4 py-6 sm:px-6 lg:px-10 xl:px-14">
+      <header className="page-enter relative overflow-hidden rounded-[26px] border border-white/85 bg-[#f6f3ee] p-6 shadow-[0_20px_54px_-24px_rgba(24,24,27,0.2)] sm:px-8 sm:py-8">
         <img
           src="/images/kolkata-ferry-warm.jpg"
           alt=""
@@ -239,14 +249,31 @@ export function ContributePage() {
           height={900}
           className="hero-ambient-zoom absolute inset-0 h-full w-full object-cover object-center"
         />
-        <div aria-hidden="true" className="editorial-hero-scrim absolute inset-0" />
-        <div className="relative z-10 space-y-2">
-          <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl">
-            {t("title")}
-          </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-zinc-700 sm:text-base">
-            {t("subtitle")}
-          </p>
+        <div aria-hidden="true" className="editorial-hero-scrim-strong absolute inset-0" />
+        <div className="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#8a6536]">
+                Community Data Network
+              </p>
+              {coverage ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-white/90 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 shadow-sm backdrop-blur-sm">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <span className="tabular-nums">{coverage.stops_count}</span>
+                  <span>{tHome("statStops")}</span>
+                  <span aria-hidden="true" className="text-stone-300">·</span>
+                  <span className="tabular-nums">{coverage.fare_observations_count}</span>
+                  <span>{tHome("statReports")}</span>
+                </span>
+              ) : null}
+            </div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl">
+              {t("title")}
+            </h1>
+            <p className="max-w-2xl text-xs leading-relaxed text-zinc-700 sm:text-sm">
+              {t("subtitle")}
+            </p>
+          </div>
         </div>
       </header>
 
@@ -259,14 +286,61 @@ export function ContributePage() {
         </p>
       ) : null}
 
-      <div className="flex flex-wrap gap-2" role="tablist">
+      {/* Unified Segmented Tab Dock */}
+      <div
+        role="tablist"
+        className="flex gap-1 overflow-x-auto rounded-2xl border border-stone-200/80 bg-[#f3eee5] p-1.5 shadow-sm sm:grid sm:grid-cols-5 sm:overflow-visible"
+      >
         {(
           [
-            { id: "fare", label: t("tabFare") },
-            { id: "problem", label: t("tabProblem") },
-            { id: "missing", label: t("tabMissing") },
-            { id: "addStop", label: t("tabAddStop") },
-            { id: "addRoute", label: t("tabAddRoute") },
+            {
+              id: "fare",
+              label: t("tabFare"),
+              icon: (
+                <svg aria-hidden="true" className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              ),
+            },
+            {
+              id: "problem",
+              label: t("tabProblem"),
+              icon: (
+                <svg aria-hidden="true" className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              ),
+            },
+            {
+              id: "missing",
+              label: t("tabMissing"),
+              icon: (
+                <svg aria-hidden="true" className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <path d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              ),
+            },
+            {
+              id: "addStop",
+              label: t("tabAddStop"),
+              icon: (
+                <svg aria-hidden="true" className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <path d="M12 21s-6-5.3-6-10.5a6 6 0 1 1 12 0C18 15.7 12 21 12 21z" />
+                  <circle cx="12" cy="10.5" r="2" />
+                </svg>
+              ),
+            },
+            {
+              id: "addRoute",
+              label: t("tabAddRoute"),
+              icon: (
+                <svg aria-hidden="true" className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <circle cx="6" cy="18" r="2.5" />
+                  <circle cx="18" cy="6" r="2.5" />
+                  <path d="M8.5 18H13a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h4.5" strokeLinecap="round" />
+                </svg>
+              ),
+            },
           ] as const
         ).map((item) => (
           <button
@@ -275,13 +349,14 @@ export function ContributePage() {
             role="tab"
             aria-selected={tab === item.id}
             onClick={() => setTab(item.id)}
-            className={`tap-target min-w-[8rem] flex-1 rounded-full border px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
+            className={`tap-target inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-bold transition ${
               tab === item.id
-                ? "border-zinc-900 bg-zinc-900 text-white shadow-sm"
-                : "border-stone-200/80 bg-white/85 text-zinc-700 hover:bg-white hover:text-zinc-950"
+                ? "bg-zinc-900 text-white shadow-[0_4px_12px_-4px_rgba(24,24,27,0.45)]"
+                : "text-zinc-600 hover:bg-white/70 hover:text-zinc-950"
             }`}
           >
-            {item.label}
+            {item.icon}
+            <span>{item.label}</span>
           </button>
         ))}
       </div>
@@ -626,13 +701,13 @@ export function ContributePage() {
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-20 lg:col-span-4">
-          <div className="editorial-card overflow-hidden rounded-[24px] border border-white/80 bg-white shadow-sm">
-            <div className="relative aspect-[16/10] w-full overflow-hidden">
+          <div className="editorial-card overflow-hidden rounded-[24px] border border-white/85 bg-white shadow-sm">
+            <div className="relative aspect-[16/9] w-full overflow-hidden">
               <img
                 src="/images/banner-commute-photo.jpg"
                 alt=""
                 width={640}
-                height={400}
+                height={360}
                 loading="lazy"
                 className="h-full w-full object-cover"
               />
@@ -644,29 +719,98 @@ export function ContributePage() {
                 {t("openSheet")}
               </p>
             </div>
-            <div className="space-y-2 p-5">
-              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#8a6536]">
-                {t("tabFare")}
-              </p>
-              <p className="text-xs leading-relaxed text-zinc-600">{t("signInRequiredBody")}</p>
+            <div className="space-y-4 p-5">
+              {coverage ? (
+                <div className="grid grid-cols-3 gap-2 rounded-2xl border border-stone-200/70 bg-[#faf8f4] p-3 text-center">
+                  <div>
+                    <p className="text-base font-extrabold tabular-nums text-zinc-900">
+                      {coverage.stops_count}
+                    </p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
+                      {tHome("statStops")}
+                    </p>
+                  </div>
+                  <div className="border-x border-stone-200/80">
+                    <p className="text-base font-extrabold tabular-nums text-zinc-900">
+                      {coverage.legs_count}
+                    </p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
+                      {tHome("statLegs")}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-base font-extrabold tabular-nums text-[#8a6536]">
+                      {coverage.fare_observations_count}
+                    </p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
+                      {tHome("statReports")}
+                    </p>
+                  </div>
+                </div>
+              ) : null}
+
+              <div className="space-y-1">
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#8a6536]">
+                  {t("tabFare")}
+                </p>
+                <p className="text-xs leading-relaxed text-zinc-600">{t("signInRequiredBody")}</p>
+              </div>
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-[24px] border border-stone-200/80 bg-zinc-900 p-5 text-white shadow-lg">
-            <div className="flex items-center gap-3">
+          {/* How Verification Works */}
+          <div className="space-y-3 rounded-[24px] border border-white/85 bg-white p-5 shadow-sm">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#8a6536]">
+              How it helps
+            </p>
+            <ul className="space-y-2.5 text-xs text-zinc-700">
+              <li className="flex items-start gap-2.5">
+                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[10px] font-bold text-white">
+                  1
+                </span>
+                <span>Outlier & sanity checks keep reported fares fair and realistic.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#f4ece0] text-[10px] font-bold text-[#8a6536]">
+                  2
+                </span>
+                <span>Multiple riders agreeing upgrades route confidence to Good & Strong.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[10px] font-bold text-emerald-800">
+                  3
+                </span>
+                <span>Works offline too — queued reports sync automatically when back online.</span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Interactive Add Stop/Route Dark Card */}
+          <button
+            type="button"
+            onClick={() => setTab("addStop")}
+            className="group flex w-full items-center justify-between gap-3 rounded-[24px] border border-stone-200/80 bg-zinc-900 p-5 text-left text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-zinc-800"
+          >
+            <div className="flex min-w-0 items-center gap-3">
               <img
                 src="/images/kolkata-heritage-warm.jpg"
                 alt=""
                 width={64}
                 height={64}
-                className="h-12 w-12 rounded-full object-cover ring-2 ring-white/25"
+                className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-white/25"
               />
-              <div>
-                <p className="text-sm font-bold text-white">{t("missingStopTitle")}</p>
-                <p className="text-xs text-zinc-300">{t("subtitle")}</p>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold text-white">{t("missingStopTitle")}</p>
+                <p className="line-clamp-2 text-xs text-zinc-300">{t("subtitle")}</p>
               </div>
             </div>
-          </div>
+            <span
+              aria-hidden="true"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-sm font-bold text-zinc-900 transition group-hover:scale-105"
+            >
+              ↗
+            </span>
+          </button>
         </aside>
       </div>
     </main>

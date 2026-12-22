@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { JourneyGuideView } from "@/components/JourneyGuideView";
+import { DetailPageSkeleton } from "@/components/LoadingUI";
 import { useTranslations } from "@/i18n/I18nProvider";
 import { getSharedJourney } from "@/lib/api";
 
@@ -26,7 +27,7 @@ export function SharedJourneyPage() {
       </div>
 
       {query.isPending ? (
-        <div className="h-64 animate-pulse rounded-3xl bg-surface-muted" />
+        <DetailPageSkeleton />
       ) : query.isError || !query.data ? (
         <div className="rounded-3xl border border-border bg-surface p-8 text-center shadow-sm">
           <p className="text-sm text-ink-muted">{t("notFound")}</p>

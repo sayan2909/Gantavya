@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
+import { HubsGridSkeleton } from "@/components/LoadingUI";
 import { getHubs, getRoutePages } from "@/lib/api";
 import { pickStopName } from "@/lib/format";
 
@@ -50,11 +51,7 @@ export function HubsPage() {
       </header>
 
       {hubsQuery.isPending ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-36 animate-pulse rounded-3xl bg-surface-muted" />
-          ))}
-        </div>
+        <HubsGridSkeleton count={8} />
       ) : hubs.length === 0 ? (
         <p className="rounded-3xl border border-border bg-surface p-6 text-sm text-ink-muted shadow-sm">
           {t("empty")}

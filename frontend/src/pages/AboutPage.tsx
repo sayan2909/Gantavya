@@ -22,10 +22,10 @@ export function AboutPage() {
   });
 
   const stats = [
-    { label: tHome("statStops"), value: `${coverage?.stops_count ?? 16}+` },
-    { label: tHome("statLegs"), value: `${coverage?.legs_count ?? 38}+` },
-    { label: tHome("statReports"), value: `${coverage?.fare_observations_count ?? 120}+` },
-    { label: tHome("statRoutes"), value: `${coverage?.route_pages_count ?? 4}+` },
+    { label: tHome("statStops"), value: coverage ? String(coverage.stops_count) : "—" },
+    { label: tHome("statLegs"), value: coverage ? String(coverage.legs_count) : "—" },
+    { label: tHome("statReports"), value: coverage ? String(coverage.fare_observations_count) : "—" },
+    { label: tHome("statRoutes"), value: coverage ? String(coverage.route_pages_count) : "—" },
   ];
 
   const steps = [
@@ -41,11 +41,11 @@ export function AboutPage() {
   ];
 
   const confidences: Array<{ level: Confidence; reports: number; desc: string }> = [
-    { level: "official", reports: 0, desc: t("confOfficialDesc") },
-    { level: "strong", reports: 18, desc: t("confStrongDesc") },
-    { level: "good", reports: 7, desc: t("confGoodDesc") },
-    { level: "early", reports: 2, desc: t("confEarlyDesc") },
-    { level: "unverified", reports: 0, desc: t("confUnverifiedDesc") },
+    { level: "official", reports: coverage?.confidence_mix.official ?? 0, desc: t("confOfficialDesc") },
+    { level: "strong", reports: coverage?.confidence_mix.strong ?? 0, desc: t("confStrongDesc") },
+    { level: "good", reports: coverage?.confidence_mix.good ?? 0, desc: t("confGoodDesc") },
+    { level: "early", reports: coverage?.confidence_mix.early ?? 0, desc: t("confEarlyDesc") },
+    { level: "unverified", reports: coverage?.confidence_mix.unverified ?? 0, desc: t("confUnverifiedDesc") },
   ];
 
   const features = [
@@ -247,11 +247,18 @@ export function AboutPage() {
                   key={item.level}
                   className="space-y-2 rounded-2xl border border-stone-200/70 bg-[#f6f3ee] p-4"
                 >
-                  <ConfidenceBadge
-                    confidence={item.level}
-                    nReports={item.reports}
-                    showReportCount={item.reports > 0}
-                  />
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <ConfidenceBadge
+                      confidence={item.level}
+                      nReports={item.reports}
+                      showReportCount={false}
+                    />
+                    {coverage ? (
+                      <span className="text-[11px] font-bold tabular-nums text-zinc-500">
+                        {item.reports} {tHome("statLegs")}
+                      </span>
+                    ) : null}
+                  </div>
                   <p className="text-xs leading-relaxed text-zinc-700">{item.desc}</p>
                 </li>
               ))}

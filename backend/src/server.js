@@ -3,6 +3,10 @@ import { createSettings } from "./core/config.js";
 import { closeAllPools } from "./db/pool.js";
 
 const settings = createSettings();
+if (!settings.databaseUrl) {
+  console.error("Error: DATABASE_URL is required. Configure your Supabase connection string in backend/.env.");
+  process.exit(1);
+}
 const app = createApp(settings, { registerDefaultNotFound: false });
 attachErrorHandlers(app);
 

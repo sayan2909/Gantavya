@@ -53,6 +53,15 @@ export function AppHeader() {
     }
   }, [pathname]);
 
+  function handleToggleMenu() {
+    const el = menuRef.current as (HTMLUListElement & { togglePopover?: () => void }) | null;
+    if (supportsPopover && el && typeof el.togglePopover === "function") {
+      el.togglePopover();
+    } else {
+      setFallbackOpen((v) => !v);
+    }
+  }
+
   function handleMenuItemClick() {
     setFallbackOpen(false);
     const el = menuRef.current as (HTMLUListElement & { hidePopover?: () => void }) | null;
@@ -70,17 +79,15 @@ export function AppHeader() {
       <div className="mx-auto flex w-full items-center justify-between gap-2 px-4 py-2.5 sm:gap-4 sm:px-6 lg:px-10 xl:px-14">
         <Link
           to="/"
-          className="tap-target group inline-flex min-w-0 shrink-0 items-center gap-2.5 rounded-xl px-1 transition"
+          className="tap-target group inline-flex min-w-0 shrink-0 items-center gap-1.5 rounded-xl px-1 transition"
         >
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-stone-200/80 bg-white p-0.5 shadow-sm transition group-hover:scale-[1.03]">
-            <img
-              src="/images/gantavya-logo.png"
-              alt=""
-              width={40}
-              height={40}
-              className="h-full w-full object-contain"
-            />
-          </span>
+          <img
+            src="/images/gantavya-logo.png"
+            alt=""
+            width={48}
+            height={36}
+            className="h-8 w-auto shrink-0 object-contain transition group-hover:scale-[1.04] sm:h-9"
+          />
           <span className="truncate text-xs font-extrabold uppercase tracking-[0.22em] text-zinc-900 sm:text-sm">
             {tApp("name")}
           </span>
@@ -140,15 +147,8 @@ export function AppHeader() {
 
           <button
             type="button"
-            {...(supportsPopover
-              ? ({
-                  popoverTarget: "site-menu",
-                  popoverTargetAction: "toggle",
-                } as Record<string, unknown>)
-              : {
-                  onClick: () => setFallbackOpen((v) => !v),
-                  "aria-expanded": fallbackOpen,
-                })}
+            onClick={handleToggleMenu}
+            aria-expanded={!supportsPopover ? fallbackOpen : undefined}
             aria-controls="site-menu"
             aria-label={tNav("menu")}
             className="site-menu-trigger tap-target inline-flex items-center justify-center rounded-full border border-stone-200/90 bg-white/80 px-2.5 text-zinc-900 shadow-sm transition hover:bg-white md:hidden"

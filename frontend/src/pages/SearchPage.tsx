@@ -3,17 +3,19 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
 import { GroupSizeStepper, type GroupSize } from "@/components/GroupSizeStepper";
+import { ButtonSpinner } from "@/components/LoadingUI";
 import { PlaceInput, type SelectedPlace } from "@/components/PlaceInput";
 import { type Preference } from "@/components/PreferenceChips";
 import { TierBadge } from "@/components/TierBadge";
 import { useLocale, useTranslations } from "@/i18n/I18nProvider";
-import { getHubs, searchJourneys, type Confidence, type SearchRequest } from "@/lib/api";
-import { pickStopName } from "@/lib/format";
+import { ApiClientError, getCoverage, getHubs, getRoutePages, searchJourneys, type Confidence, type SearchRequest } from "@/lib/api";
+import { formatRupeeRangeLabel, pickCorridorImage, pickStopName } from "@/lib/format";
 
 function endpointParams(prefix: "o" | "d", place: SelectedPlace, params: URLSearchParams) {
   if (place.id) {
     params.set(`${prefix}Stop`, place.id);
-  } else {
+  }
+  if (Number.isFinite(place.lat) && Number.isFinite(place.lng) && (place.lat !== 0 || place.lng !== 0)) {
     params.set(`${prefix}Lat`, String(place.lat));
     params.set(`${prefix}Lng`, String(place.lng));
   }
@@ -198,8 +200,38 @@ export function SearchPage() {
     try {
       const response = await queryClient.fetchQuery({
         queryKey: ["journey-search", params.toString(), locale],
-        queryFn: () => searchJourneys(payload),
+        queryFn: async () => {
+          try {
+            return await searchJourneys(payload);
+          } catch (err) {
+            const hasOriginCoords =
+              Number.isFinite(origin.lat) &&
+              Number.isFinite(origin.lng) &&
+              (origin.lat !== 0 || origin.lng !== 0);
+            const hasDestCoords =
+              Number.isFinite(destination.lat) &&
+              Number.isFinite(destination.lng) &&
+              (destination.lat !== 0 || destination.lng !== 0);
+            if (
+              err instanceof ApiClientError &&
+              err.status === 404 &&
+              (origin.id || destination.id) &&
+              hasOriginCoords &&
+              hasDestCoords
+            ) {
+              params.delete("oStop");
+              params.delete("dStop");
+              return searchJourneys({
+                ...payload,
+                origin: { lat: origin.lat, lng: origin.lng },
+                destination: { lat: destination.lat, lng: destination.lng },
+              });
+            }
+            throw err;
+          }
+        },
         staleTime: 60 * 1000,
+        retry: false,
       });
       queryClient.setQueryData(["search-snapshot", response.search_id], response);
     } catch {
@@ -217,6 +249,20 @@ export function SearchPage() {
     setErrorMsg(null);
   }
 
+  const { data: coverage } = useQuery({
+    queryKey: ["coverage-summary"],
+    queryFn: () => getCoverage(),
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  });
+
+  const { data: routePagesData } = useQuery({
+    queryKey: ["route-pages"],
+    queryFn: () => getRoutePages(),
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  });
+
   const popularCorridors: Array<{
     slug: string;
     image: string;
@@ -226,87 +272,39 @@ export function SearchPage() {
     confidence: Confidence;
     nReports: number;
     tier: 1 | 2 | 3;
-  }> = [
-    {
-      slug: "howrah-to-esplanade",
-      image: "/images/corridor-howrah-photo.jpg",
-      title: tHome("corridor1Name"),
-      desc: tHome("corridor1Desc"),
-      fare: "₹10 – ₹35",
-      confidence: "official",
-      nReports: 24,
-      tier: 1,
-    },
-    {
-      slug: "sealdah-to-sector-v",
-      image: "/images/corridor-sectorv-photo.jpg",
-      title: tHome("corridor2Name"),
-      desc: tHome("corridor2Desc"),
-      fare: "₹20 – ₹45",
-      confidence: "strong",
-      nReports: 19,
-      tier: 1,
-    },
-    {
-      slug: "ultadanga-to-airport",
-      image: "/images/corridor-airport-photo.jpg",
-      title: tHome("corridor3Name"),
-      desc: tHome("corridor3Desc"),
-      fare: "₹35 – ₹120",
-      confidence: "good",
-      nReports: 14,
-      tier: 1,
-    },
-    {
-      slug: "sealdah-to-howrah",
-      image: "/images/kolkata-heritage-warm.jpg",
-      title: tHome("corridor4Name"),
-      desc: tHome("corridor4Desc"),
-      fare: "₹15 – ₹80",
-      confidence: "strong",
-      nReports: 21,
-      tier: 1,
-    },
-  ];
+  }> = (routePagesData?.route_pages ?? []).slice(0, 4).map((rp, idx) => ({
+    slug: rp.slug,
+    image: pickCorridorImage(rp.slug, idx),
+    title: locale === "bn" && rp.title_bn ? rp.title_bn : rp.title,
+    desc: locale === "bn" && rp.intro_bn ? rp.intro_bn : rp.intro ?? `${rp.from_name} → ${rp.to_name}`,
+    fare: formatRupeeRangeLabel(rp.min_fare, rp.max_fare) ?? tHome("viewGuide"),
+    confidence: rp.confidence ?? "unverified",
+    nReports: rp.n_reports ?? 0,
+    tier: 1,
+  }));
 
-  const modeGuide = [
-    {
-      key: "metro" as const,
-      image: "/images/kolkata-metro-warm.jpg",
-      basis: tCommon("perPerson"),
-      typical: "₹5 – ₹25",
-    },
-    {
-      key: "city_bus" as const,
-      image: "/images/mode-city-bus.jpg",
-      basis: tCommon("perPerson"),
-      typical: "₹10 – ₹30",
-    },
-    {
-      key: "toto" as const,
-      image: "/images/mode-toto.jpg",
-      basis: tCommon("perPerson"),
-      typical: "₹10 – ₹20",
-    },
-    {
-      key: "shared_auto" as const,
-      image: "/images/mode-auto.jpg",
-      basis: tCommon("perPerson"),
-      typical: "₹12 – ₹30",
-    },
-    {
-      key: "ferry" as const,
-      image: "/images/kolkata-ferry-warm.jpg",
-      basis: tCommon("perPerson"),
-      typical: "₹6 – ₹15",
-    },
-    {
-      key: "yellow_taxi" as const,
-      image: "/images/kolkata-heritage-warm.jpg",
-      basis: tCommon("perVehicle"),
-      typical: "₹40+",
-    },
-  ];
+  const modeMeta: Record<string, { image: string; basis: string }> = {
+    metro: { image: "/images/kolkata-metro-warm.jpg", basis: tCommon("perPerson") },
+    city_bus: { image: "/images/mode-city-bus.jpg", basis: tCommon("perPerson") },
+    toto: { image: "/images/mode-toto.jpg", basis: tCommon("perPerson") },
+    shared_auto: { image: "/images/mode-auto.jpg", basis: tCommon("perPerson") },
+    ferry: { image: "/images/kolkata-ferry-warm.jpg", basis: tCommon("perPerson") },
+    yellow_taxi: { image: "/images/kolkata-heritage-warm.jpg", basis: tCommon("perVehicle") },
+    local_train: { image: "/images/kolkata-metro-warm.jpg", basis: tCommon("perPerson") },
+    auto: { image: "/images/mode-auto.jpg", basis: tCommon("perVehicle") },
+    app_cab: { image: "/images/kolkata-heritage-warm.jpg", basis: tCommon("perVehicle") },
+  };
+
+  const liveModeRanges = coverage?.mode_ranges ?? [];
+  const modeGuide = liveModeRanges
+    .filter((m) => m.mode in modeMeta)
+    .slice(0, 6)
+    .map((m) => ({
+      key: m.mode as "metro" | "city_bus" | "toto" | "shared_auto" | "ferry" | "yellow_taxi" | "local_train" | "auto" | "app_cab",
+      image: modeMeta[m.mode].image,
+      basis: modeMeta[m.mode].basis,
+      typical: formatRupeeRangeLabel(m.min_fare, m.max_fare) ?? "—",
+    }));
 
   const tips = [
     { num: "01", title: t("tip1Title"), body: t("tip1Body") },
@@ -315,7 +313,7 @@ export function SearchPage() {
   ];
 
   return (
-    <main className="bg-[#efeae2] pb-16">
+    <main className="overflow-x-clip bg-[#efeae2] pb-16">
       {/* Framed Scenic Hero Header */}
       <section className="px-3 pt-4 sm:px-5 lg:px-8">
         <div className="page-enter relative mx-auto w-full overflow-hidden rounded-[28px] border border-white/80 bg-[#f6f3ee] px-5 pb-20 pt-8 shadow-[0_24px_64px_-24px_rgba(24,24,27,0.2)] sm:px-8 sm:pb-24 sm:pt-10 lg:px-10">
@@ -348,191 +346,307 @@ export function SearchPage() {
       <section
         id="route-planner"
         ref={plannerRef}
-        className="relative z-20 mx-auto -mt-12 w-full px-4 sm:-mt-14 sm:px-6 lg:px-12"
+        className="relative z-20 mx-auto -mt-12 w-full px-3 sm:-mt-14 sm:px-6 lg:px-12"
       >
         <search>
           <form onSubmit={handleSubmit} aria-labelledby="search-heading">
-            <fieldset className="inline-flex flex-wrap gap-1 rounded-t-2xl border border-b-0 border-stone-200/80 bg-white/95 p-1.5 shadow-sm backdrop-blur-md">
-              <legend className="sr-only">{t("preferenceLabel")}</legend>
-              {PREF_TABS.map((opt) => {
-                const active = preference === opt.value;
-                return (
-                  <label
-                    key={opt.value}
-                    className={`tap-target inline-flex cursor-pointer items-center justify-center rounded-xl px-4 py-1.5 text-xs font-bold transition sm:min-h-[38px] sm:text-sm ${
-                      active
-                        ? "bg-zinc-900 text-white shadow-sm"
-                        : "text-zinc-600 hover:bg-stone-100 hover:text-zinc-950"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="preference"
-                      value={opt.value}
-                      checked={active}
-                      onChange={() => setPreference(opt.value)}
-                      className="sr-only"
-                    />
-                    <span>{t(opt.key)}</span>
-                  </label>
-                );
-              })}
-            </fieldset>
+            <div className="surface-elevated overflow-visible rounded-[28px] border border-white/90 bg-white/95 p-4 shadow-[0_24px_60px_-24px_rgba(24,24,27,0.22)] backdrop-blur-md sm:p-5 lg:p-6">
+              {/* Header Bar: Segmented Preference Control + Live DB Badge + Filters */}
+              <div className="mb-4 flex flex-col gap-3 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-wrap items-center gap-3">
+                  <fieldset className="grid w-full grid-cols-3 gap-1 rounded-2xl border border-stone-200/80 bg-[#f3eee5] p-1 sm:inline-flex sm:w-auto">
+                    <legend className="sr-only">{t("preferenceLabel")}</legend>
+                    {PREF_TABS.map((opt) => {
+                      const active = preference === opt.value;
+                      return (
+                        <label
+                          key={opt.value}
+                          className={`tap-target inline-flex min-h-[38px] cursor-pointer items-center justify-center rounded-xl px-2 py-1.5 text-xs font-bold transition sm:px-4 sm:text-sm ${
+                            active
+                              ? "bg-zinc-900 text-white shadow-[0_4px_12px_-4px_rgba(24,24,27,0.45)]"
+                              : "text-zinc-600 hover:bg-white/60 hover:text-zinc-950"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="preference"
+                            value={opt.value}
+                            checked={active}
+                            onChange={() => setPreference(opt.value)}
+                            className="sr-only"
+                          />
+                          <span className="truncate">{t(opt.key)}</span>
+                        </label>
+                      );
+                    })}
+                  </fieldset>
 
-            <div className="surface-elevated rounded-[24px] rounded-tl-none border border-white/80 bg-white/95 p-4 backdrop-blur-md sm:p-6">
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-end">
-                <div className="lg:col-span-4">
-                  <PlaceInput
-                    label={t("fromLabel")}
-                    placeholder={t("fromPlaceholder")}
-                    value={origin}
-                    onSelect={(place) => {
-                      setOrigin(place);
-                      if (errorMsg) setErrorMsg(null);
-                    }}
-                    showGps
-                  />
+                  {coverage ? (
+                    <div className="hidden items-center gap-2 rounded-full border border-stone-200/80 bg-[#faf8f4] px-3.5 py-1.5 text-xs font-semibold text-zinc-600 lg:inline-flex">
+                      <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,0.18)]" />
+                      <span className="tabular-nums text-zinc-900">{coverage.stops_count}</span>
+                      <span>{tHome("statStops")}</span>
+                      <span aria-hidden="true" className="text-stone-300">·</span>
+                      <span className="tabular-nums text-zinc-900">{coverage.legs_count}</span>
+                      <span>{tHome("statLegs")}</span>
+                    </div>
+                  ) : null}
                 </div>
 
-                <div className="flex justify-center lg:col-span-1 lg:pb-0.5">
-                  <button
-                    type="button"
-                    onClick={handleSwapPlaces}
-                    aria-label={t("swapPlaces")}
-                    title={t("swapPlaces")}
-                    className="tap-target inline-flex h-11 w-11 items-center justify-center rounded-full border border-stone-200 bg-[#f6f3ee] text-zinc-700 transition hover:border-zinc-900 hover:bg-white hover:text-zinc-950"
-                  >
-                    <svg
-                      aria-hidden="true"
-                      className="h-4 w-4"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                    >
-                      <path
-                        d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </button>
-                </div>
-
-                <div className="lg:col-span-4">
-                  <PlaceInput
-                    label={t("toLabel")}
-                    placeholder={t("toPlaceholder")}
-                    value={destination}
-                    onSelect={(place) => {
-                      setDestination(place);
-                      if (errorMsg) setErrorMsg(null);
-                    }}
-                  />
-                </div>
-
-                <div className="lg:col-span-3">
-                  <GroupSizeStepper value={groupSize} onChange={setGroupSize} />
-                </div>
-              </div>
-
-              {/* Expandable Advanced Search Filters */}
-              <div className="mt-4">
                 <button
                   type="button"
                   aria-expanded={filtersOpen}
                   aria-controls="search-advanced-filters"
                   onClick={() => setFiltersOpen((open) => !open)}
-                  className="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-stone-200 bg-[#f6f3ee] px-3.5 py-1 text-xs font-bold text-zinc-800 transition hover:bg-stone-200/70"
+                  className={`hidden min-h-[40px] shrink-0 items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-bold shadow-sm transition sm:inline-flex ${
+                    filtersOpen || activeFilterCount > 0
+                      ? "border-[#8a6536]/35 bg-[#f4ece0] text-[#8a6536]"
+                      : "border-stone-200/90 bg-[#faf8f4] text-zinc-800 hover:border-zinc-400 hover:bg-white"
+                  }`}
                 >
+                  <svg
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 text-[#8a6536]"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  >
+                    <path d="M4 6h16M7 12h10M10 18h4" />
+                  </svg>
                   <span>{t("filtersToggle")}</span>
                   {activeFilterCount > 0 ? (
                     <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-zinc-900 px-1.5 text-[10px] font-bold text-white">
                       {activeFilterCount}
                     </span>
                   ) : null}
-                  <span aria-hidden="true" className="text-[10px]">
+                  <span aria-hidden="true" className="text-[10px] text-zinc-500">
                     {filtersOpen ? "▲" : "▼"}
                   </span>
                 </button>
+              </div>
 
-                {filtersOpen ? (
-                  <div
-                    id="search-advanced-filters"
-                    className="mt-3 space-y-4 rounded-2xl border border-stone-200/80 bg-[#f6f3ee]/80 p-4"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <fieldset className="space-y-1.5">
-                        <legend className="text-xs font-bold uppercase tracking-wider text-zinc-600">
-                          {t("maxTransfersLabel")}
-                        </legend>
-                        <div className="flex flex-wrap gap-1.5">
-                          {(
-                            [
-                              { value: null, label: t("transfersAny") },
-                              { value: 0, label: t("transfersDirect") },
-                              { value: 1, label: t("transfersOne") },
-                              { value: 2, label: t("transfersTwo") },
-                            ] as const
-                          ).map((opt) => {
-                            const selected = maxTransfers === opt.value;
-                            return (
-                              <button
-                                key={String(opt.value)}
-                                type="button"
-                                onClick={() => setMaxTransfers(opt.value)}
-                                className={`min-h-[36px] rounded-full border px-3.5 text-xs font-semibold transition ${
-                                  selected
-                                    ? "border-zinc-900 bg-zinc-900 text-white"
-                                    : "border-stone-200 bg-white text-zinc-700 hover:border-zinc-400"
-                                }`}
-                              >
-                                {opt.label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </fieldset>
-
-                      {activeFilterCount > 0 ? (
-                        <button
-                          type="button"
-                          onClick={clearFilters}
-                          className="text-xs font-bold text-[#8a6536] underline hover:text-zinc-900"
-                        >
-                          {t("clearFilters")}
-                        </button>
-                      ) : null}
+              {/* Unified Inline Route Ticket Capsule (Razor-Aligned on Desktop, Connected Rail on Mobile) */}
+              <div className="rounded-2xl border border-stone-200/90 bg-[#faf8f4] p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] sm:p-4 lg:p-4">
+                <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.45fr)_auto_minmax(0,1.45fr)_minmax(130px,0.75fr)_auto] lg:items-start lg:gap-3">
+                  {/* From */}
+                  <div className="flex min-w-0 gap-3 lg:block">
+                    <div
+                      aria-hidden="true"
+                      className="flex flex-col items-center pt-8 lg:hidden"
+                    >
+                      <span className="h-3 w-3 shrink-0 rounded-full border-[2.5px] border-zinc-900 bg-white shadow-sm" />
+                      <span className="my-1 w-px flex-1 border-l-[1.5px] border-dashed border-[#8a6536]/45" />
                     </div>
+                    <div className="min-w-0 flex-1">
+                      <PlaceInput
+                        label={t("fromLabel")}
+                        placeholder={t("fromPlaceholder")}
+                        value={origin}
+                        onSelect={(place) => {
+                          setOrigin(place);
+                          if (errorMsg) setErrorMsg(null);
+                        }}
+                        showGps
+                      />
+                    </div>
+                  </div>
 
+                  {/* Swap Divider / Button */}
+                  <div className="relative flex items-center pl-6 lg:mt-[36px] lg:justify-center lg:pl-0">
+                    <div
+                      aria-hidden="true"
+                      className="h-px flex-1 bg-stone-200/90 lg:hidden"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleSwapPlaces}
+                      aria-label={t("swapPlaces")}
+                      title={t("swapPlaces")}
+                      className="tap-target group -my-2 ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-stone-200/90 bg-white text-zinc-800 shadow-[0_6px_16px_-6px_rgba(24,24,27,0.2)] transition hover:border-zinc-900 hover:bg-zinc-900 hover:text-white active:scale-95 lg:my-0 lg:ml-0 lg:h-11 lg:w-11"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        className="h-4 w-4 transition-transform duration-300 group-hover:rotate-180"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                      >
+                        <path
+                          d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+
+                  {/* To */}
+                  <div className="flex min-w-0 gap-3 lg:block">
+                    <div
+                      aria-hidden="true"
+                      className="flex flex-col items-center pt-8 lg:hidden"
+                    >
+                      <span className="inline-flex h-3 w-3 shrink-0 items-center justify-center rounded-full bg-[#8a6536] ring-4 ring-[#8a6536]/15" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <PlaceInput
+                        label={t("toLabel")}
+                        placeholder={t("toPlaceholder")}
+                        value={destination}
+                        onSelect={(place) => {
+                          setDestination(place);
+                          if (errorMsg) setErrorMsg(null);
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Travellers + Mobile Filter Trigger */}
+                  <div className="grid min-w-0 grid-cols-12 items-end gap-3 pt-1 lg:block lg:pt-0">
+                    <div className="col-span-7 min-w-0">
+                      <GroupSizeStepper value={groupSize} onChange={setGroupSize} />
+                    </div>
+                    <div className="col-span-5 min-w-0 sm:hidden">
+                      <button
+                        type="button"
+                        aria-expanded={filtersOpen}
+                        aria-controls="search-advanced-filters"
+                        onClick={() => setFiltersOpen((open) => !open)}
+                        className={`inline-flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold shadow-[0_1px_2px_rgba(24,24,27,0.03)] transition ${
+                          filtersOpen || activeFilterCount > 0
+                            ? "border-[#8a6536]/35 bg-[#f4ece0] text-[#8a6536]"
+                            : "border-stone-200/90 bg-white text-zinc-800"
+                        }`}
+                      >
+                        <svg
+                          aria-hidden="true"
+                          className="h-3.5 w-3.5 shrink-0 text-[#8a6536]"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                        >
+                          <path d="M4 6h16M7 12h10M10 18h4" />
+                        </svg>
+                        <span className="truncate">{t("filtersToggle")}</span>
+                        {activeFilterCount > 0 ? (
+                          <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-zinc-900 px-1 text-[10px] font-bold text-white">
+                            {activeFilterCount}
+                          </span>
+                        ) : null}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Inline Primary Submit Button */}
+                  <div className="pt-1 lg:mt-[34px] lg:pt-0">
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="tap-target inline-flex min-h-[50px] w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-zinc-900 px-7 py-3 text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(24,24,27,0.48)] transition hover:bg-zinc-800 active:scale-[0.99] disabled:opacity-60 lg:min-h-[48px] lg:rounded-xl lg:px-8"
+                    >
+                      {submitting ? (
+                        <ButtonSpinner />
+                      ) : (
+                        <svg
+                          aria-hidden="true"
+                          className="h-4 w-4 shrink-0"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.4"
+                        >
+                          <circle cx="11" cy="11" r="7" />
+                          <path d="M21 21l-4.35-4.35" strokeLinecap="round" />
+                        </svg>
+                      )}
+                      <span className="whitespace-nowrap">{t("submit")}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Expandable Advanced Search Filters */}
+              {filtersOpen ? (
+                <div
+                  id="search-advanced-filters"
+                  className="mt-4 space-y-4 rounded-2xl border border-stone-200/80 bg-[#f6f3ee]/85 p-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <fieldset className="space-y-1.5">
                       <legend className="text-xs font-bold uppercase tracking-wider text-zinc-600">
-                        {t("avoidModesLabel")}
+                        {t("maxTransfersLabel")}
                       </legend>
                       <div className="flex flex-wrap gap-1.5">
-                        {AVOIDABLE_MODES.map((mode) => {
-                          const selected = avoidModes.includes(mode);
+                        {(
+                          [
+                            { value: null, label: t("transfersAny") },
+                            { value: 0, label: t("transfersDirect") },
+                            { value: 1, label: t("transfersOne") },
+                            { value: 2, label: t("transfersTwo") },
+                          ] as const
+                        ).map((opt) => {
+                          const selected = maxTransfers === opt.value;
                           return (
                             <button
-                              key={mode}
+                              key={String(opt.value)}
                               type="button"
-                              aria-pressed={selected}
-                              onClick={() => toggleAvoidMode(mode)}
+                              onClick={() => setMaxTransfers(opt.value)}
                               className={`min-h-[36px] rounded-full border px-3.5 text-xs font-semibold transition ${
                                 selected
-                                  ? "border-[#8a6536] bg-[#8a6536] text-white"
+                                  ? "border-zinc-900 bg-zinc-900 text-white"
                                   : "border-stone-200 bg-white text-zinc-700 hover:border-zinc-400"
                               }`}
                             >
-                              {tModes.has(mode) ? tModes(mode) : mode}
+                              {opt.label}
                             </button>
                           );
                         })}
                       </div>
                     </fieldset>
+
+                    {activeFilterCount > 0 ? (
+                      <button
+                        type="button"
+                        onClick={clearFilters}
+                        className="text-xs font-bold text-[#8a6536] underline hover:text-zinc-900"
+                      >
+                        {t("clearFilters")}
+                      </button>
+                    ) : null}
                   </div>
-                ) : null}
-              </div>
+
+                  <fieldset className="space-y-1.5">
+                    <legend className="text-xs font-bold uppercase tracking-wider text-zinc-600">
+                      {t("avoidModesLabel")}
+                    </legend>
+                    <div className="flex flex-wrap gap-1.5">
+                      {AVOIDABLE_MODES.map((mode) => {
+                        const selected = avoidModes.includes(mode);
+                        return (
+                          <button
+                            key={mode}
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() => toggleAvoidMode(mode)}
+                            className={`min-h-[36px] rounded-full border px-3.5 text-xs font-semibold transition ${
+                              selected
+                                ? "border-[#8a6536] bg-[#8a6536] text-white"
+                                : "border-stone-200 bg-white text-zinc-700 hover:border-zinc-400"
+                            }`}
+                          >
+                            {tModes.has(mode) ? tModes(mode) : mode}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                </div>
+              ) : null}
 
               {errorMsg ? (
                 <p
@@ -544,42 +658,6 @@ export function SearchPage() {
                   {errorMsg}
                 </p>
               ) : null}
-
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-stone-100 pt-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#8a6536]">
-                    {tHome("popularBadge")}:
-                  </span>
-                  {popularCorridors.map((corridor) => (
-                    <Link
-                      key={corridor.slug}
-                      to={`/route/${corridor.slug}`}
-                      className="inline-flex min-h-[34px] items-center rounded-full border border-stone-200 bg-[#f6f3ee] px-3 py-1 text-xs font-semibold text-zinc-800 transition hover:border-zinc-900 hover:bg-white hover:text-zinc-950"
-                    >
-                      {corridor.title}
-                    </Link>
-                  ))}
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="tap-target inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-zinc-900 px-7 py-3 text-sm font-bold text-white shadow-md transition hover:bg-zinc-800 disabled:opacity-60 sm:w-auto"
-                >
-                  <svg
-                    aria-hidden="true"
-                    className="h-4 w-4 shrink-0"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                  >
-                    <circle cx="11" cy="11" r="7" />
-                    <path d="M21 21l-4.35-4.35" strokeLinecap="round" />
-                  </svg>
-                  <span>{submitting ? "..." : t("submit")}</span>
-                </button>
-              </div>
             </div>
           </form>
         </search>
